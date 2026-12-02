@@ -5,8 +5,8 @@ type Project = Readonly<{ title: string; category: string; description: string; 
 export const site = {
   name: 'Dev Innovations Labs',
   url: 'https://devinnovations.co.in/',
-  title: 'Digital Product Engineering | Dev Innovations Labs',
-  description: 'Dev Innovations Labs designs, builds and scales web, mobile, AI and Web3 products, from early ideas to dependable digital experiences.',
+  title: 'Web, Mobile, AI & Web3 Product Engineering | Dev Innovations Labs',
+  description: 'Dev Innovations Labs helps startups and enterprises build scalable web, mobile, AI and Web3 solutions through thoughtful design and reliable product engineering.',
 } as const;
 
 export const navigation = [
@@ -19,12 +19,12 @@ export const navigation = [
 ] as const satisfies readonly NavItem[];
 
 export const services = [
-  { icon: 'code', title: 'Web development', description: 'Fast, accessible websites and robust web applications, engineered for real business needs.', tags: ['Web apps', 'Next.js', 'E-commerce'] },
-  { icon: 'mobile', title: 'Mobile app development', description: 'Thoughtful Android and iOS experiences, built around usability, reliability and performance.', tags: ['Android', 'iOS', 'Cross-platform'] },
-  { icon: 'ai', title: 'AI & automation', description: 'Practical AI features and intelligent workflows that solve problems worth solving.', tags: ['AI integration', 'Automation', 'LLMs'] },
-  { icon: 'product', title: 'Product engineering & UI/UX', description: 'Turn a promising idea into a validated, intuitive digital product, from discovery to delivery.', tags: ['Product design', 'MVP', 'Prototyping'] },
-  { icon: 'cloud', title: 'Cloud & DevOps', description: 'A dependable infrastructure foundation with deployment, observability and growth in mind.', tags: ['Cloud', 'CI/CD', 'Backend'] },
-  { icon: 'web3', title: 'Web3 & blockchain', description: 'Explore purposeful decentralized experiences with a focus on secure engineering and usability.', tags: ['Blockchain', 'dApps', 'Web3'] },
+  { icon: 'code', title: 'Web development', description: 'Build fast, accessible websites and scalable web applications that support your business goals.', tags: ['Web apps', 'Next.js', 'E-commerce'] },
+  { icon: 'mobile', title: 'Mobile app development', description: 'Create engaging Android and iOS experiences with intuitive design, reliability and performance.', tags: ['Android', 'iOS', 'Cross-platform'] },
+  { icon: 'ai', title: 'AI & automation', description: 'Unlock new possibilities with practical AI integrations and intelligent automation that streamline everyday workflows.', tags: ['AI integration', 'Automation', 'LLMs'] },
+  { icon: 'product', title: 'Product engineering & UI/UX', description: 'Bring your vision to life with thoughtful product design, intuitive interfaces and validated prototypes.', tags: ['Product design', 'MVP', 'Prototyping'] },
+  { icon: 'cloud', title: 'Cloud & DevOps', description: 'Build a dependable cloud foundation with streamlined deployments, observability and room to grow.', tags: ['Cloud', 'CI/CD', 'Backend'] },
+  { icon: 'web3', title: 'Web3 & blockchain', description: 'Create decentralized digital experiences with secure engineering, blockchain innovation and intuitive usability.', tags: ['Blockchain', 'dApps', 'Web3'] },
 ] as const satisfies readonly Service[];
 
 export const projects: readonly Project[] = [
@@ -44,10 +44,10 @@ export const products = [{
 }] as const;
 
 export const process = [
-  { title: 'Discover', description: 'Understand the problem, the people and what success actually means.' },
-  { title: 'Design', description: 'Shape the experience, validate the direction and prototype the important parts.' },
-  { title: 'Build & validate', description: 'Engineer a reliable foundation, then test the product against real use cases.' },
-  { title: 'Launch & improve', description: 'Release thoughtfully, learn from feedback and keep making the product better.' },
+  { title: 'Discover', description: 'Align on your goals, audience and opportunities to create a clear roadmap.' },
+  { title: 'Design', description: 'Bring your vision to life through thoughtful design and validated prototypes.' },
+  { title: 'Build & validate', description: 'Build a reliable, scalable foundation and validate it through real use cases.' },
+  { title: 'Launch & improve', description: 'Launch with confidence, learn from feedback and evolve your product alongside your business.' },
 ] as const;
 
 export const contact = {

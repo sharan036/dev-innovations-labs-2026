@@ -17,13 +17,13 @@ export function Hero() {
       <div className="shell hero-grid">
         <div className="hero-copy">
           <p className="eyebrow"><span className="small-line" /> DIGITAL PRODUCT ENGINEERING</p>
-          <h1 id="hero-heading">Engineering<br className="wide-only"/> ideas into <span>digital<br className="wide-only"/> products.</span></h1>
-          <p className="hero-description">We design, develop and scale meaningful digital experiences. From ambitious ideas to reliable products, we build technology with purpose.</p>
+          <h1 id="hero-heading">Building<br className="wide-only"/> a brighter <span>digital<br className="wide-only"/> future.</span></h1>
+          <p className="hero-description">We bring your ideas to life with scalable web, mobile, AI and Web3 solutions, combining creativity and technical expertise to help your business grow.</p>
           <div className="hero-actions">
             <a className="button button-cyan hero-primary" href="#contact"><span className="button-orbit"><ChevronRight size={17} aria-hidden="true"/></span>Start a project</a>
             <a className="button button-outline" href="#work">Explore our work</a>
           </div>
-          <div className="hero-note"><span className="small-square" /> Built for startups, growing businesses and ambitious teams.</div>
+          <div className="hero-note"><span className="small-square" /> Partnering with startups, growing businesses and enterprises.</div>
         </div>
         <InnovationScene />
       </div>
@@ -40,7 +40,7 @@ export function Services() {
       <div className="shell">
         <div className="section-intro">
           <div><p className="eyebrow"><span className="small-line"/> WHAT WE DO</p><h2 id="services-heading">Technology that<br/> <span className="accent-text">moves you forward.</span></h2></div>
-          <p className="section-description">From strategy and design to engineering and launch, we bring the right expertise to every stage of your digital journey.</p>
+          <p className="section-description">From vision to launch, our technology services are tailored to your goals, helping you create digital experiences that deliver lasting value.</p>
         </div>
         <div className="services-grid">
           {services.map(service => {
@@ -66,8 +66,8 @@ export function Work() {
       <span id="projects" className="legacy-anchor" aria-hidden="true"/>
       <div className="shell">
         <div className="section-intro">
-          <div><p className="eyebrow"><span className="small-line"/> SELECTED WORK</p><h2 id="work-heading">Built with intent.<br/><span className="accent-text">Made for people.</span></h2></div>
-          <p className="section-description">A look at projects across digital experiences, commerce and emerging technology.</p>
+          <div><p className="eyebrow"><span className="small-line"/> SELECTED WORK</p><h2 id="work-heading">Ideas in action.<br/><span className="accent-text">Built for people.</span></h2></div>
+          <p className="section-description">Explore how we bring creativity and engineering together across digital experiences, commerce and emerging technology.</p>
         </div>
         <div className="work-grid">
           {projects.map(({ title, category, description, image, alt, url, theme, destination }) => (
@@ -84,7 +84,7 @@ export function Work() {
             </article>
           ))}
         </div>
-        <p className="work-caption">HeartFelt and TheROAC use live-homepage screenshots. Other project artwork is conceptual illustration, not product screenshots.</p>
+        <p className="work-caption">HeartFelt and TheROAC feature live-homepage screenshots. Original concept illustrations accompany the other projects.</p>
       </div>
     </section>
   );
@@ -100,8 +100,8 @@ export function Products() {
       <div className="shell product-grid">
         <div className="product-copy">
           <p className="eyebrow eyebrow-light"><span className="small-line"/> FROM OUR LABS</p>
-          <h2 id="product-heading">We build our own<br/> <span>products, too.</span></h2>
-          <p className="product-description">The best lessons come from building. We bring the curiosity, craft and product thinking we practice in our own projects to every collaboration.</p>
+          <h2 id="product-heading">Innovation from<br/> <span>our own labs.</span></h2>
+          <p className="product-description">Our own products reflect our curiosity, creativity and love for building. We bring the same thoughtful craftsmanship and product expertise to every collaboration.</p>
           <div className="product-details">
             <div className="product-icon"><Cat size={27} aria-hidden="true"/></div>
             <div><p className="product-type">{product.category}</p><h3>{product.title}</h3><p>{product.description}</p></div>
@@ -128,8 +128,8 @@ export function Process() {
     <section id="process" className="section process-section" aria-labelledby="process-heading">
       <div className="shell">
         <div className="section-intro">
-          <div><p className="eyebrow"><span className="small-line"/> HOW WE WORK</p><h2 id="process-heading">Good products don’t<br/><span className="accent-text">happen by accident.</span></h2></div>
-          <p className="section-description">A clear, collaborative process is how we turn complexity into progress — one meaningful decision at a time.</p>
+          <div><p className="eyebrow"><span className="small-line"/> HOW WE WORK</p><h2 id="process-heading">Great ideas become<br/><span className="accent-text">great products.</span></h2></div>
+          <p className="section-description">We work closely with you at every stage, bringing clear goals, thoughtful design and reliable engineering together to realize your vision.</p>
         </div>
         <ol className="process-list">
           {process.map((step, i) => <li key={step.title}><div className="process-node"><span>{String(i + 1).padStart(2, '0')}</span></div><h3>{step.title}</h3><p>{step.description}</p></li>)}
@@ -143,10 +143,10 @@ export function About() {
   return (
     <section id="about" className="about-section" aria-labelledby="about-heading">
       <div className="shell about-grid">
-        <div><p className="eyebrow"><span className="small-line"/> THE DIL DIFFERENCE</p><h2 id="about-heading">Thoughtful people.<br/> <span className="accent-text">Purposeful technology.</span></h2></div>
-        <div><p className="about-description">We believe that great products emerge at the intersection of creative thinking, sound engineering and care for the people who use them.</p>
+        <div><p className="eyebrow"><span className="small-line"/> THE DIL DIFFERENCE</p><h2 id="about-heading">Your partner in<br/> <span className="accent-text">digital innovation.</span></h2></div>
+        <div><p className="about-description">We believe technology can transform the world. Our mission is to empower businesses through creativity, technical excellence and meaningful digital experiences.</p>
         <ul className="principles">
-          {['Clarity before complexity', 'Design with the end user in mind', 'Build for quality, not shortcuts', 'Keep learning and improving'].map(value => <li key={value}><Check size={19} strokeWidth={2} aria-hidden="true"/>{value}</li>)}
+          {['Clear strategy and shared goals', 'Human-centered design', 'Quality and care in every detail', 'Continuous learning and innovation'].map(value => <li key={value}><Check size={19} strokeWidth={2} aria-hidden="true"/>{value}</li>)}
         </ul></div>
       </div>
     </section>
@@ -159,8 +159,8 @@ export function Contact() {
       <div className="shell contact-grid">
         <div className="contact-copy">
           <p className="eyebrow"><span className="small-line"/> LET’S BUILD SOMETHING</p>
-          <h2 id="contact-heading">Your next idea.<br/>Our next challenge.</h2>
-          <p>Tell us what you’re working on. Let’s explore how we can help you turn it into something real.</p>
+          <h2 id="contact-heading">Your next idea.<br/>Let’s build it.</h2>
+          <p>Share your vision with us. Together, we can turn it into a digital experience that helps your business grow.</p>
           <div className="contact-actions">
             <a className="button button-dark" href={`mailto:${contact.email}?subject=Project%20inquiry`}><Mail size={19} aria-hidden="true"/> Send an inquiry</a>
             <a className="button button-contact-outline" href={contact.whatsapp}><MessageCircle size={19} aria-hidden="true"/> Chat on WhatsApp</a>
@@ -178,7 +178,7 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="shell footer-grid">
-        <div className="footer-brand"><Brand footer/><p>Building digital products with purpose, creativity and engineering discipline.</p></div>
+        <div className="footer-brand"><Brand footer/><p>Your technology partner for innovative digital products and meaningful business growth.</p></div>
         <div><h3>Explore</h3><ul>{navigation.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul></div>
         <div><h3>Connect</h3><ul><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a href={contact.whatsapp}>WhatsApp</a></li><li><a href="#contact">Start a project</a></li></ul><div className="socials"><a href={contact.linkedin}>LinkedIn</a><a href={contact.github}>GitHub</a><a href={contact.instagram}>Instagram</a></div></div>
       </div>

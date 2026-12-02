@@ -1,6 +1,6 @@
 # Dev Innovations Labs — Website v2
 
-**Engineering ideas into digital products.**
+**Building a brighter digital future.**
 
 Dev Innovations Labs is a digital product engineering company. This repository contains the original company website and a new, original website being built from scratch: a customer-facing platform for showcasing capabilities, client work and products, generating qualified inquiries, publishing genuine openings, and supporting secure operational workflows.
 
@@ -23,6 +23,8 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 ## 1. Vision
 
 Create a credible, distinctive, responsive website for startups and businesses looking for engineering partners. It should help visitors understand what we build, see genuine delivery evidence, and contact us easily.
+
+Marketing voice: inspired by the existing DIL website, use positive, partnership-led messaging that emphasizes business goals, innovation and dependable delivery. Keep claims grounded in approved capabilities and preserve factual disclosures.
 
 Proposed business positioning: **digital product engineering** with a focus on web/mobile development, product design, AI & automation, cloud/DevOps and Web3. Confirm additional specialties, portfolio details, team claims and published offers with the owner before launch.
 
