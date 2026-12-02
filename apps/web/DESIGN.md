@@ -2,7 +2,7 @@
 
 ## Design contract
 
-- Marketing architecture: single homepage with existing section anchors. No duplicate service, work, product, about, process or contact pages. Keep the established landing layout intact.
+- Marketing architecture: single homepage with existing section anchors. No duplicate service, work, product, about, process, hiring or contact pages. Keep the established landing layout intact.
 
 - Audience: founders and organizations looking for web, mobile, AI, product and emerging technology engineering.
 - Job: understand DIL's offer, see actual work and owned-product experience, choose email or WhatsApp to begin a project.
@@ -24,3 +24,7 @@ The original dark landing remains the initial appearance. The header's sun/moon 
 ## Header motion
 
 The owner requested the motion behavior from ThreeUI's [Kage header](https://threeui.com/kage-landing-page). The original registered HTML from our earlier comparison verified SHA-256 `c8e06b90397ac246baf0ab6f32f5f6b570acc6fe03c7009f711b579fb72d9f49`. Adapt the interaction principles, not the temple visual identity or source code: keep DIL's original logo, labels, typography, button shapes, layout, color palette and responsive menu. Roll the same accessible English label into a cyan version, apply a fixed translucent surface beyond 40px and hide the bar on deliberate downward scrolling beyond 120px (rather than the earlier 80%-of-viewport threshold) and reveal it on upward scrolling, with an 8px scroll-direction threshold. The active link tracks the actual section anchors. The mobile dropdown has a right-to-left clipped reveal and morphing icon; collapsed links are inert, Escape returns focus, and desktop resize closes the menu. Reduced-motion users retain an always-available, stationary bar. Anchor scroll padding accounts for the header height. No ThreeUI template, assets or runtime are included.
+
+## Homepage conversion sections
+
+Hiring precedes the existing contact anchor. Its original editorial split layout pairs a compact career-area list with a form; the contact section keeps its headline and direct contact alternatives alongside a project inquiry form. Both reuse existing surfaces, heading/body fonts, cyan, semantic text and border tokens. Required labels, help text, keyboard focus, loading/disabled state and inline server errors are shown in both themes. The narrower desktop nav gap accommodates the Hiring link without changing the 120px behavior. Forms stack on tablets/mobile; no new marketing route or dependency. Roles are legacy interests, not unverified vacancy/benefit promises.

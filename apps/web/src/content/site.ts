@@ -15,6 +15,7 @@ export const navigation = [
   { label: 'Products', href: '#products' },
   { label: 'Our process', href: '#process' },
   { label: 'About', href: '#about' },
+  { label: 'Hiring', href: '#hiring' },
 ] as const satisfies readonly NavItem[];
 
 export const services = [

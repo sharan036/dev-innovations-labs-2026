@@ -14,7 +14,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expect(page.getByRole('button', { name: 'Light mode' })).toHaveAttribute('aria-pressed', 'false');
       await expect(page.getByRole('heading', { level: 1 })).toContainText(/Engineering.*ideas into.*digital.*products/s);
-      await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(6);
+      await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(7);
       await expect(page.locator('#services article')).toHaveCount(6);
       await expect(page.locator('#work article')).toHaveCount(6);
       await expect(page.getByRole('link', { name: 'Visit project: HeartFelt' })).toHaveAttribute('href', 'https://theheartfelt.in/');

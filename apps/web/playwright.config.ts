@@ -19,6 +19,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: `npm run ${process.env.PLAYWRIGHT_DEV_SERVER === '1' ? 'dev' : 'start'} -- --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
+    env: { DIL_SUBMISSIONS_ENABLED: 'false' },
     reuseExistingServer: !process.env.CI,
   },
 });

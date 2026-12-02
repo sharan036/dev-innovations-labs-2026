@@ -4,7 +4,7 @@ import { navigation, services, projects, products, contact, process, site } from
 
 const unique = (values) => new Set(values).size === values.length;
 test('landing navigation has unique valid deep links', () => {
-  assert.equal(navigation.length, 5);
+  assert.equal(navigation.length, 6);
   assert.ok(unique(navigation.map(({ href }) => href)));
   assert.ok(navigation.every(({ href }) => /^#[a-z][a-z-]*$/.test(href)));
 });

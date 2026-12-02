@@ -5,7 +5,7 @@ Date: 2026-12-02 (IST)
 Branch: `development`  
 Canonical public domain: https://devinnovations.co.in/
 
-Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about` and `#contact`; also 404, robots and sitemap. The seven former services URLs redirect to the services anchor. The conditional routes and directory hierarchy below are not a list of implemented routes.
+Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about`, `#hiring` and `#contact`; also 404, robots and sitemap. The seven former services URLs redirect to the services anchor. The conditional routes and directory hierarchy below are not a list of implemented routes.
 
 ## 1. Information architecture
 
@@ -20,17 +20,17 @@ Dev Innovations Labs
 │   ├── Products                          #products
 │   ├── Process                           #process
 │   ├── About                             #about
-│   └── Contact                           #contact
+│   ├── Hiring / career interests         #hiring
+│   └── Contact / project inquiry        #contact
 ├── Legal (planned, reviewed policies)
 │   ├── Existing app-specific legal       /privacy-policy, /terms
 │   └── Website privacy/terms              /legal/* if separately needed
 ├── Certificate verification (planned)    /verify/[certId]
-├── Careers (only approved jobs)           /careers[/[slug]]
 ├── Insights (only approved articles)      /insights[/[slug]]
 └── Admin (private, gated release)         /admin/*
 ```
 
-Navigation remains anchor-based on the homepage, with the primary "Start a project" action pointing to contact. Former service routes are temporary redirects to the services section rather than pages. Exclude private, unapproved and empty routes from navigation and the sitemap. No standalone services, projects, products, about, process or contact marketing pages.
+Navigation remains anchor-based on the homepage, with the primary "Start a project" action pointing to contact. Former service routes are temporary redirects to the services section rather than pages. Exclude private, unapproved and empty routes from navigation and the sitemap. No standalone services, projects, products, about, process, hiring or contact marketing pages.
 
 ### Homepage section hierarchy
 
@@ -43,13 +43,14 @@ Navigation remains anchor-based on the homepage, with the primary "Start a proje
 7. Delivery method: Discover → Design → Build → Validate → Launch → Improve.
 8. Why DIL: accountable engineering and support; genuine proof where available.
 9. Approved testimonials and insights (omit until sufficient genuine content).
-10. Final consultation CTA, contact details and footer.
+10. Hiring and career-interest form with vetted role choices.
+11. Final consultation CTA, validated inquiry form, direct contact details and footer.
 
 ### Content guidance
 
 - Keep capability summaries, approved proof of work and product information within their homepage sections. Use real images, verified claims and external product links as appropriate.
 - Separate routes below are conditional on owner approval and genuinely distinct content.
-- Career: title/location/engagement type, responsibilities, requirements, application disclosure and secure submission; omit empty/stale listings.
+- Hiring: reuse the legacy role IDs as career interests, disclose that availability is unconfirmed, and keep the application in the homepage section. Never claim salary or benefits without owner approval.
 - Article: title, author/attribution, published/updated dates, reading content, related service or project and sharing metadata.
 
 ## 2. Proposed application architecture
@@ -91,9 +92,6 @@ dev-innovations-labs-2026/
 │       │   │   ├── sitemap.ts
 │       │   │   ├── page.tsx            # single marketing homepage
 │       │   │   ├── (distinct)/         # future approved routes only
-│       │   │   │   ├── careers/
-│       │   │   │   │   ├── page.tsx
-│       │   │   │   │   └── [slug]/page.tsx
 │       │   │   │   ├── insights/
 │       │   │   │   │   ├── page.tsx
 │       │   │   │   │   └── [slug]/page.tsx
@@ -112,7 +110,7 @@ dev-innovations-labs-2026/
 │       │   │   │   └── certificates/page.tsx
 │       │   │   └── api/                # server-side request boundaries
 │       │   │       ├── contact/route.ts
-│       │   │       ├── applications/route.ts
+│       │   │       ├── hiring/route.ts
 │       │   │       ├── verify/[certId]/route.ts
 │       │   │       └── admin/...        # only after security/API design
 │       │   ├── components/
@@ -172,8 +170,8 @@ Browser / public site
 
 - Audit existing Cloud Run APIs, authentication and data ownership before deciding whether to retain, proxy or rebuild. Keep authoritative records in their current systems until a separately approved migration. No direct browser secrets. Do not add new database infrastructure by default; PostgreSQL is a reasonable candidate only if a new backend is warranted.
 - Authentication/session/MFA and authorization must be enforced server-side at every relevant endpoint. Secure cookies and expiry, CSRF protection where applicable, least-privilege roles, audit trail, rate limits, rigorous validation, safe logging and secrets rotation. No admin area may launch without verified controls; keep private findings outside this public repo.
-- Contact: validate server-side, protect against spam/abuse and duplicate submissions, return clear outcomes without exposing raw upstream errors. No silent fake submission success.
-- Careers: validated type/size limits, private storage, scanning/retention policy and recruiter-only access for resumes; avoid logging candidate PII.
+- Contact: implemented same-origin bounded form route, field validation, consent, honeypot, per-instance cap and timed forwarding to the existing `/contactus` JSON contract. Live forwarding is disabled by default. The backend and hosting still need verified abuse handling, spreadsheet RAW writes and privacy controls.
+- Hiring: implemented a homepage role-interest form and `/api/hiring` adapter to the legacy multipart contract, preserving IDs/titles/location and the backend-owned sheet/tab. Optional PDF has size, extension, MIME and signature checks. Before enabling forwarding, verify actual sheet routing, private storage, scanning/retention, recruiter-only access and data handling. No new sheet, tab or direct browser credentials.
 - Certificates: server-generated unique IDs and authenticated issuance, private artifact storage where appropriate, minimal public verification, no exposure of internal lists or applicant data. Do not migrate real records through fixtures.
 - Admin dashboard is a separate milestone. Do not reproduce the legacy prototype auth design. Exclude nonpublic content from indexation but do not rely on robots.txt for security.
 
@@ -186,7 +184,7 @@ Browser / public site
 | `/services?type=webdevelopment`, `mobiledevelopment`, `cloudsolutions`, `aimachinelearning` | temporary redirects to the same homepage services section |
 | `/services?type=cybersecurity`, `/services?type=dataanalytics` | new-app generic redirect only; legacy Vite retains the original content. Confirm approved equivalents before production cutover |
 | `/projects`, `/#projects` | plan compatibility with `/#work` before cutover; no duplicate directory |
-| `/careers` | preserve genuine approved job/application functionality if needed |
+| `/careers` | temporary redirect to `/#hiring`; no extra marketing page |
 | `/privacy-policy`, `/terms` | preserve existing app-specific content/URL; separate website legal routes are proposed and require accurate reviewed copy |
 | `/verify/:certId` | preserve path including existing QR links; verify compatibility against authorized test data |
 | legacy admin/TFA/dashboard URLs | secure transition only after real server-side authentication and authorization are in place; never redirect to unprotected admin data |
@@ -213,7 +211,7 @@ Technical references: [Next.js App Router](https://nextjs.org/docs/app), [layout
 | M0 Research and plan | competitor research, README, sitemap, source architecture, continuity memory | docs reviewed and committed |
 | M1 Foundation | isolated fresh app, Node and dependencies, design tokens, route foundations, CI | clean install/lint/typecheck/build, original design foundations, legacy app unchanged |
 | M2 Core marketing | one homepage with anchor navigation, services, work, products, about/process and contact, responsive UI | real approved content, route smoke tests, original design, accessible mobile/desktop |
-| M3 Conversion | inquiry functionality in the homepage contact section, distinct legal/careers/insights only where approved | mock/staging validation and error states, privacy review, approved job/content data |
+| M3 Conversion | homepage inquiry and hiring functionality, distinct legal/insights only where approved | mock/staging validation and error states, privacy review, approved job/content data |
 | M4 Secure operations | backend contract audit, secure admin/auth, certificate verification/issuance | server-side authorization, privacy and data integrity gates, compatible old QR links |
 | M5 SEO/performance/release | redirects, sitemap, metadata, accessibility/performance verification, staging | launch checklist and owner-approved content, staging green, rollback ready |
 | M6 Cutover | production release under explicit authorization | correct deployed revision, route/API smoke tests, monitoring and rollback verified |

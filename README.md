@@ -30,17 +30,18 @@ Proposed business positioning: **digital product engineering** with a focus on w
 
 | Module | Purpose |
 | --- | --- |
-| Home (`/`) | Single marketing page: brand promise, services, work, products, process, about and contact |
+| Home (`/`) | Single marketing page: brand promise, services, work, products, process, about, hiring and contact |
 | `/#services` | Six existing capability summaries |
 | `/#work`, `/#products` | Approved projects and products, genuine images and official links |
 | `/#process`, `/#about` | Delivery approach and company overview |
-| `/#contact` | Email/WhatsApp contact; a validated inquiry form is a later functional improvement if approved |
+| `/#hiring` | Career-interest form, ten legacy role IDs, optional PDF résumé; role availability must be confirmed |
+| `/#contact` | Validated inquiry form and original email/WhatsApp alternatives |
 | Legal | Distinct policies, preserving historical product-specific URLs (planned, subject to review) |
 | Certificate verification | Preserve existing QR links and minimal public verification (planned) |
-| Careers / insights | Only if approved, with genuine listings or distinct original content |
+| Insights | Only if approved, with genuine distinct original content |
 | Admin | Later, fully authorized internal workflows; never release the prototype insecurely |
 
-**Single-page decision:** The owner has rejected separate marketing directory and detail pages that duplicate existing homepage sections. Former service URLs redirect temporarily to `/#services`; they are not additional pages. No duplicate work, product, company, process or contact pages will be built. Separate routes require approval and a distinct purpose.
+**Single-page decision:** The owner has rejected separate marketing directory and detail pages that duplicate existing homepage sections. Former service URLs redirect temporarily to `/#services`; they are not additional pages. No duplicate work, product, company, process, hiring or contact pages will be built. Separate routes require approval and a distinct purpose.
 
 ## 3. Architecture and recommended stack
 
@@ -136,7 +137,17 @@ npm run test:e2e
 npm run start
 ```
 
-The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. The homepage is the only marketing page. Legal, approved careers and backend workflows are not yet implemented.
+The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about, hiring and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. Hiring and inquiry forms now live on the homepage, with email and WhatsApp alternatives. The homepage is the only marketing page; `/careers` temporarily redirects to `/#hiring`. Legal and secure admin functionality remain planned. Search engines and live submission forwarding are disabled by default; see `.env.example` and the integration notes below.
+
+### Contact and hiring integration
+
+The new server-side `POST /api/contact` (JSON forwarded to the existing `/contactus`) and `POST /api/hiring` (multipart forwarded to the existing `/hiring`) adapters preserve the legacy Cloud Run destinations and payload contracts. No Google Sheet or tab is created, renamed, cleared or directly accessed. The backend remains responsible for its existing sheet/tab routing, and that private mapping has not been independently verified. Contact and hiring payloads stay distinct because their legacy schemas differ.
+
+- Contact: name, email, subject/service and project details.
+- Hiring: legacy role ID, name, email, phone, LinkedIn, cover letter and optional PDF résumé (2 MiB). Role title and location are derived on the server from the original registry; the list represents career interests rather than a verified set of vacancies.
+- Both: consent, honeypot, origin/size/field validation, a small per-instance request cap, timed server-side forwarding, accessible pending/error/success states, no automatic mutation retries or exposure of upstream errors. Tests use fictional payloads and mocks. No live test records are written to the sheet.
+
+`DIL_SUBMISSIONS_ENABLED=false` is the safe preview default. After confirming the actual backend sheet/tab mapping, write permissions, raw spreadsheet cell handling, privacy, résumé scanning/storage/retention, and production abuse protection, set the server-only `DIL_SUBMISSIONS_ENABLED=true` on the approved runtime. Do not add sheet credentials or IDs to the browser or public repo. The existing backend does the actual write; no new database or service is required. Avoid real submissions in tests. Submission success reflects the legacy API's 2xx acknowledgement, not a separately verified spreadsheet row. If forwarding is unavailable, use email/WhatsApp. See [ADR 0006](docs/adr/0006-homepage-submissions.md).
 
 ### Appearance
 
@@ -165,8 +176,8 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] Create a persistent project memory.
 - [x] Research competitor websites and define rebuild requirements and information architecture.
 - [x] M1 — scaffold the isolated new application, original design system and CI configuration.
-- [x] M2 — implement the single-page marketing website with service, work, product, process, about and contact sections; owner-approved content and legacy compatibility review remain before release.
-- [ ] M3 — plan and implement approved, distinct functionality: improve inquiries within the existing contact section, preserve required legal content, and add careers or insights only if approved and supported by genuine content.
+- [x] M2 — implement the single-page marketing website with service, work, product, process, about, hiring and contact sections; owner-approved content and legacy compatibility review remain before release.
+- [ ] M3 — conversion and legal (homepage contact and hiring UI + existing API adapters implemented with mock verification; actual sheet mapping, deployment configuration and privacy/backend review pending; preserve required legal content).
 - [ ] M4 — complete verified backend/auth/certificate/admin integrations.
 - [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
 - [ ] M6 — controlled cutover on approved hosting, explicit release approval and rollback plan.

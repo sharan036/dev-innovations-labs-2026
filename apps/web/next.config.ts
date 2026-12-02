@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   // Former service pages are now sections of the single marketing page.
   async redirects() {
-    return [
+    return [...[
       '/services',
       '/services/web-development',
       '/services/mobile-app-development',
@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
       '/services/product-engineering',
       '/services/cloud-devops',
       '/services/web3-blockchain',
-    ].map(source => ({ source, destination: '/#services', permanent: false }));
+    ].map(source => ({ source, destination: '/#services', permanent: false })),
+      { source: '/careers', destination: '/#hiring', permanent: false },
+    ];
   },
   async headers() {
     return [{

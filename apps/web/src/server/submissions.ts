@@ -1,0 +1,160 @@
+import type { Position } from '../content/hiring';
+
+export type SubmissionKind = 'contact' | 'hiring';
+export type ContactData = Readonly<{ name: string; email: string; subject: string; message: string }>;
+export type HiringData = Readonly<{ name: string; email: string; phone: string; linkedin: string; coverLetter: string; id: string; title: string; location: string; resume?: File }>;
+type Errors = Record<string, string>;
+type Validation<T> = { ok: true; data: T } | { ok: false; errors: Errors };
+
+export const resumeLimit = 2 * 1024 * 1024;
+const legacyBase = 'https://app-3rconxdx6q-uc.a.run.app';
+
+function textField(form: FormData, key: string, errors: Errors, min: number, max: number, multiline = false): string {
+  const values = form.getAll(key);
+  const raw = values[0];
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (values.length !== 1 || value.length < min || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) || (!multiline && /[\r\n\t]/.test(value))) {
+    errors[key] = 'Enter a valid value between ' + min + ' and ' + max + ' characters.';
+  }
+  return value;
+}
+
+function basicFields(form: FormData, errors: Errors) {
+  const name = textField(form, 'name', errors, 1, 100);
+  const email = textField(form, 'email', errors, 3, 255);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
+  if (form.getAll('consent').length !== 1 || form.get('consent') !== 'yes') errors.consent = 'Please confirm you agree to share these details.';
+  if (form.getAll('website_url').length > 1 || (form.has('website_url') && form.get('website_url') !== '')) errors.form = 'Unable to accept this submission.';
+  return { name, email };
+}
+
+export function validateContact(form: FormData): Validation<ContactData> {
+  const errors: Errors = {};
+  const basic = basicFields(form, errors);
+  const subject = textField(form, 'subject', errors, 1, 200);
+  const message = textField(form, 'message', errors, 10, 2000, true);
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: { ...basic, subject, message } };
+}
+
+export async function validateHiring(form: FormData, positions: readonly Position[]): Promise<Validation<HiringData>> {
+  const errors: Errors = {};
+  const basic = basicFields(form, errors);
+  const phone = textField(form, 'phone', errors, 7, 25);
+  if (!/^\+?[\d ().-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) errors.phone = 'Enter a valid phone number.';
+  const linkedin = textField(form, 'linkedin', errors, 8, 500);
+  try {
+    const url = new URL(linkedin);
+    if (url.protocol !== 'https:' || url.username || url.password || !['linkedin.com', 'www.linkedin.com'].includes(url.hostname) || !url.pathname.startsWith('/in/') || url.pathname.length <= 4) throw new Error();
+  } catch { errors.linkedin = 'Enter an HTTPS LinkedIn profile URL.'; }
+  const role = textField(form, 'role', errors, 1, 30);
+  const position = positions.find(item => item.id === role);
+  if (!position) errors.role = 'Choose a role from the list.';
+  const coverLetter = textField(form, 'coverLetter', errors, 10, 2000, true);
+  const files = form.getAll('resume');
+  const uploaded = files[0];
+  let resume: File | undefined;
+  if (files.length > 1 || (uploaded !== undefined && !(uploaded instanceof File))) {
+    errors.resume = 'Choose a single PDF resume.';
+  } else if (uploaded instanceof File && (uploaded.size > 0 || uploaded.name !== '')) {
+    const validName = /^[^/\\\u0000-\u001f\u007f]{1,190}\.pdf$/i.test(uploaded.name);
+    if (uploaded.size === 0 || uploaded.size > resumeLimit || uploaded.type !== 'application/pdf' || !validName ||
+        await uploaded.slice(0, 5).text() !== '%PDF-') errors.resume = 'Choose a valid PDF resume up to 2 MB.';
+    else resume = uploaded;
+  }
+  if (Object.keys(errors).length || !position) return { ok: false, errors };
+  return { ok: true, data: { ...basic, phone, linkedin, coverLetter, id: position.id, title: position.title, location: position.location, ...(resume ? { resume } : {}) } };
+}
+
+// Limit actual streamed bytes, not only the client-supplied Content-Length.
+export async function readBoundedForm(request: Request, limit: number): Promise<FormData> {
+  const type = request.headers.get('content-type') ?? '';
+  const length = request.headers.get('content-length');
+  if (!/^multipart\/form-data;\s*boundary=/i.test(type) || (length !== null && (!/^\d+$/.test(length) || Number(length) > limit)) || !request.body) throw new Error('Invalid request body');
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) { await reader.cancel(); throw new Error('Request too large'); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new Response(bytes, { headers: { 'content-type': type } }).formData();
+}
+
+// Preserve the old backend's exact payload formats and destinations. No client-supplied URL,
+// sheet ID, tab name, role title, or location is trusted. No retries on mutations.
+export async function sendLegacy(kind: 'contact', data: ContactData, fetcher?: typeof fetch): Promise<boolean>;
+export async function sendLegacy(kind: 'hiring', data: HiringData, fetcher?: typeof fetch): Promise<boolean>;
+export async function sendLegacy(kind: SubmissionKind, data: ContactData | HiringData, fetcher: typeof fetch = fetch): Promise<boolean> {
+  let body: BodyInit;
+  const headers = new Headers();
+  if (kind === 'hiring' && 'id' in data) {
+    const multipart = new FormData();
+    for (const [key, value] of Object.entries(data)) multipart.set(key, value);
+    body = multipart;
+  } else {
+    headers.set('content-type', 'application/json');
+    body = JSON.stringify(data);
+  }
+  try {
+    const response = await fetcher(legacyBase + (kind === 'contact' ? '/contactus' : '/hiring'), {
+      method: 'POST', body, headers, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(kind === 'contact' ? 10_000 : 20_000),
+    });
+    const accepted = response.ok;
+    await response.body?.cancel().catch(() => undefined);
+    return accepted;
+  } catch { return false; }
+}
+
+// A small per-instance safety gate, not a replacement for distributed abuse controls
+// at the hosting edge and the authoritative backend. Stores no applicant/inquiry data.
+export function createSubmissionHandler(positions: readonly Position[], enabled: () => boolean, fetcher: typeof fetch = fetch, clock: () => number = Date.now) {
+  const windowMs = 60_000;
+  const limits: Record<SubmissionKind, { start: number; count: number }> = {
+    contact: { start: 0, count: 0 }, hiring: { start: 0, count: 0 },
+  };
+  function admit(kind: SubmissionKind) {
+    const entry = limits[kind];
+    const now = clock();
+    if (now - entry.start >= windowMs) { entry.start = now; entry.count = 0; }
+    if (entry.count >= 30) return false;
+    entry.count += 1;
+    return true;
+  }
+  const reply = (status: number, body: object) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+
+  return async function handleSubmission(request: Request, kind: SubmissionKind) {
+    const origin = request.headers.get('origin');
+    const requestURL = new URL(request.url);
+    // Next can normalize a loopback hostname internally; the actual Host header
+    // is a browser-controlled destination, unlike an arbitrary forwarded-host header.
+    const host = request.headers.get('host');
+    const allowedOrigins = new Set([requestURL.origin, 'https://devinnovations.co.in']);
+    if (host && /^[a-z0-9.\-]+(?::\d+)?$/i.test(host)) allowedOrigins.add(requestURL.protocol + '//' + host);
+    if (!origin || !allowedOrigins.has(origin) || request.headers.get('sec-fetch-site') === 'cross-site') return reply(403, { message: 'This request must originate from the website.' });
+    if (!enabled()) return reply(503, { message: 'Online submissions are not enabled yet. Please use our email contact instead.' });
+    if (!admit(kind)) return reply(429, { message: 'Too many requests. Please wait a minute or use email.' });
+    let form: FormData;
+    try { form = await readBoundedForm(request, kind === 'contact' ? 16_384 : resumeLimit + 65_536); }
+    catch { return reply(400, { message: 'Invalid or oversized submission. Check the fields and try again.' }); }
+    let accepted = false;
+    if (kind === 'contact') {
+      const result = validateContact(form);
+      if (!result.ok) return reply(422, { message: 'Review the highlighted fields.', errors: result.errors });
+      accepted = await sendLegacy('contact', result.data, fetcher);
+    } else {
+      const result = await validateHiring(form, positions);
+      if (!result.ok) return reply(422, { message: 'Review the highlighted fields.', errors: result.errors });
+      accepted = await sendLegacy('hiring', result.data, fetcher);
+    }
+    if (!accepted) return reply(502, { message: 'We could not confirm receipt. Please try again later or contact us by email.' });
+    return reply(200, { accepted: true, message: kind === 'contact' ? 'Your inquiry has been received.' : 'Your application has been received.' });
+  };
+}

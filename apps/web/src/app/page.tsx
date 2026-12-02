@@ -1,5 +1,6 @@
 import { Header } from '@/components/layout/header';
 import { Hero, Services, Work, Products, Process, About, Contact, Footer } from '@/components/sections/landing';
+import { Hiring } from '@/components/sections/hiring';
 import { site, contact } from '@/content/site';
 
 const organization = {
@@ -17,7 +18,7 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <Header />
-      <main id="main-content"><Hero/><Services/><Work/><Products/><Process/><About/><Contact/></main>
+      <main id="main-content"><Hero/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
       <Footer/>
     </>
   );
