@@ -1,18 +1,18 @@
 {
   "colors": {
-    "ink": "#101C24",
+    "ink": "#EEF5F8",
     "inkStrong": "#080E14",
-    "navy": "#0B1822",
-    "navyLight": "#102D40",
+    "navy": "#0A1721",
+    "navyLight": "#102936",
     "cyan": "#03B1E3",
-    "cyanText": "#007C98",
-    "cyanPale": "#E6F8FC",
-    "surface": "#F7F9FA",
+    "cyanText": "#83DDF3",
+    "cyanPale": "#DDF7FF",
+    "surface": "#0B141D",
     "white": "#FFFFFF",
-    "muted": "#52616A",
-    "line": "#DCE4E8"
+    "muted": "#A7B6C2",
+    "line": "#253640"
   },
   "typography": { "heading": "Space Grotesk Variable", "body": "Inter Variable", "bodySizePx": 16 },
-  "layout": { "maxWidthPx": 1280, "mobileBreakpointPx": 600, "navBreakpointPx": 900, "radiusPx": 12 },
-  "motion": { "transitionMs": 180, "reduceMotion": true }
+  "layout": { "maxWidthPx": 1280, "mobileBreakpointPx": 600, "navBreakpointPx": 900, "radiusPx": 14 },
+  "motion": { "transitionMs": 200, "reduceMotion": true, "maximumPixelRatio": 1.5, "targetFrameRate": 30 }
 }

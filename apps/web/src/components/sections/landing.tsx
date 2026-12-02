@@ -1,8 +1,8 @@
 import Image from 'next/image';
-import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, type LucideIcon } from 'lucide-react';
+import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, type LucideIcon } from 'lucide-react';
 import { services, projects, products, process, contact, navigation } from '@/content/site';
 import { Brand } from '@/components/layout/brand';
-import { EngineeringVisual } from './engineering-visual';
+import { InnovationScene } from './innovation-scene';
 
 const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
   code: Code2, mobile: Smartphone, ai: Sparkles, product: Boxes, cloud: Cloud, web3: Network,
@@ -11,18 +11,19 @@ const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
 export function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-heading">
+      <div className="hero-landscape" aria-hidden="true"/>
       <div className="shell hero-grid">
         <div className="hero-copy">
           <p className="eyebrow"><span className="small-line" /> DIGITAL PRODUCT ENGINEERING</p>
           <h1 id="hero-heading">Engineering<br className="wide-only"/> ideas into <span>digital<br className="wide-only"/> products.</span></h1>
           <p className="hero-description">We design, develop and scale meaningful digital experiences. From ambitious ideas to reliable products, we build technology with purpose.</p>
           <div className="hero-actions">
-            <a className="button button-dark" href="#contact">Start a project</a>
+            <a className="button button-cyan hero-primary" href="#contact"><span className="button-orbit"><ChevronRight size={17} aria-hidden="true"/></span>Start a project</a>
             <a className="button button-outline" href="#work">Explore our work</a>
           </div>
           <div className="hero-note"><span className="small-square" /> Built for startups, growing businesses and ambitious teams.</div>
         </div>
-        <EngineeringVisual />
+        <InnovationScene />
       </div>
       <div className="shell hero-stripe" aria-label="Core capabilities">
         <span>STRATEGY</span><span className="stripe-divider"/><span>DESIGN</span><span className="stripe-divider"/><span>ENGINEERING</span><span className="stripe-divider"/><span>DELIVERY</span>
@@ -44,7 +45,7 @@ export function Services() {
             const Icon = icons[service.icon];
             return (
               <article key={service.title} className="service">
-                <div className="service-icon"><Icon size={26} strokeWidth={1.7} aria-hidden="true"/></div>
+                <div className="service-orb" aria-hidden="true"><div className="service-icon"><Icon size={39} strokeWidth={1.5}/></div></div>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
                 <div className="tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div>

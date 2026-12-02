@@ -27,6 +27,8 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       expect(broken).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
       expect(errors).toEqual([]);
+      await expect(page.locator('.innovation-scene')).toHaveAttribute('data-renderer', 'fallback');
+      await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
       await page.screenshot({ path: `test-results/landing-${width}.png`, fullPage: true });
     });
 
@@ -51,3 +53,54 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
     });
   });
 }
+
+
+test('reduced-motion fallback is interactive, without requiring WebGL', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const scene = page.locator('.innovation-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'fallback');
+  await expect(scene).toHaveAttribute('data-motion', 'paused');
+  const artwork = page.locator('.scene-fallback-art');
+  await expect(artwork).toHaveAttribute('style', /rotate\(0deg\)/);
+  await page.getByRole('button', { name: 'Rotate illustration right' }).click();
+  await expect(artwork).toHaveAttribute('style', /rotate\(12deg\)/);
+  await page.getByRole('button', { name: 'Rotate illustration left' }).click();
+  await expect(artwork).toHaveAttribute('style', /rotate\(0deg\)/);
+  await page.getByRole('button', { name: 'Play motion' }).click();
+  await expect(scene).toHaveAttribute('data-motion', 'running');
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  await expect(scene).toHaveAttribute('data-motion', 'paused');
+});
+
+test('normal-motion illustration renders with WebGL when available and gracefully falls back otherwise', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader error|THREE\.WebGLProgram/i.test(message.text())) errors.push(message.text());
+  });
+  await page.goto('/');
+  const scene = page.locator('.innovation-scene');
+  await expect(scene).toHaveAttribute('data-motion', 'running');
+  const hasWebGL = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2');
+    if (!context) return false;
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  });
+  if (process.env.PLAYWRIGHT_REQUIRE_WEBGL === '1') expect(hasWebGL).toBeTruthy();
+  if (hasWebGL) {
+    await expect(scene).toHaveAttribute('data-renderer', 'webgl', { timeout: 15000 });
+    await expect(scene.locator('canvas')).toBeVisible();
+  } else {
+    await expect(scene).toHaveAttribute('data-renderer', 'fallback');
+    await expect(scene.locator('.scene-fallback-art')).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Rotate illustration right' }).click();
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  await expect(scene).toHaveAttribute('data-motion', 'paused');
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: 'test-results/innovation-motion.png' });
+});

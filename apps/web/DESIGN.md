@@ -5,13 +5,12 @@
 - Audience: founders and organizations looking for web, mobile, AI, product and emerging technology engineering.
 - Job: understand DIL's offer, see actual work and owned-product experience, choose email or WhatsApp to begin a project.
 - Primary action: Start a project → Contact. Secondary: Explore our work. Existing public product/project URLs are real links; no fake forms.
-- Visual tone: technical editorial, high contrast, white/near-white surfaces, cyan accents, deep navy panels, precise grid and layered engineering illustration. Use the original supplied transparent logo on white.
-- Source: uploaded brand artwork (sampled cyan #03B1E3); legacy Space Grotesk typography and approved existing project assets; competitor research for hierarchy, not copying.
-- Target viewports: 390x844, 768x1024, 1440x900. Accessible controls, responsive flow, meaningful headings; reduced motion.
-- Content states: marketing content statically rendered; dynamic loading/empty/partial/error/permission/success are not applicable to static cards; external links lead to real services, no simulated submission. Mobile menu open/closed, Escape/focus and links are testable.
-- Design tokens: see design-tokens.json and src/app/globals.css. Dark panel cyan is vivid; on white use darker teal for readable text.
+- Visual direction: immersive dark editorial landing page inspired by the publicly visible [Saltmere](https://threeui.com/landing-pages/saltmere) presentation: full-bleed atmospheric environment, particle sculpture, translucent controls, refined typography and dark divided sections. Saltmere is a paid Pro template; no gated package, code, source, models, imagery or copy was accessed or reused. DIL's scene, content, layouts and assets are original.
+- Brand: supplied transparent logo stays byte-for-byte unchanged, on a light plate for legibility; cyan #03B1E3 and pale cyan accents, near-black, navy and off-white text. Space Grotesk headings and Inter body. CSS and design-tokens.json define semantic colors.
+- Hero: original procedural silicon-canyon vector and glowing 3D knot visual; the knot is an abstract metaphor for connected engineering, not a real product or metric. Three.js is loaded client-side only where motion is enabled. Static SVG art remains for no-WebGL and reduced-motion; rotate, play and pause buttons have labels and keyboard focus. Scene disposes resources, caps pixel ratio and frame draw rate, stops rendering offscreen/hidden, and handles context loss without blocking content. Source artwork is reproducible with `python3 scripts/generate-scene-assets.py`.
+- Target viewports: 390x844, 768x1024, 1440x900. Responsive flow, visible focus, meaningful headings, reduced motion and no live backend requests.
 - Purrcels puzzle motif is an original illustration, not an in-game screenshot. Existing client project images are inherited from the legacy repository; confirm permissions before cutover.
 
 ## Design-system reuse
 
-Use the shared .shell, .section, .eyebrow, .button, layout and type tokens; do not hardcode random brand colors. Keep client JavaScript minimal. Review actual desktop/mobile rather than relying on source alone.
+Use the shared .shell, .section, .eyebrow, .button, glass surfaces, typography and color tokens. Keep static content as Server Components and use the isolated client component for motion. Preserve existing business data, navigation and URLs. Review actual desktop/mobile rather than relying on source alone.

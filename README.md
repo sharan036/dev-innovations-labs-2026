@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** M1 foundation and first landing page implemented in `apps/web/`; legacy site retained, no deployment.
+- **Status:** M1 foundation and immersive 3D landing page implemented in `apps/web/`; legacy site retained, no deployment.
 
 ## Documentation
 
@@ -113,7 +113,7 @@ npm run build
 
 ### New app (recommended)
 
-Use Node.js 24 (tested with 24.22.3) and the app-specific npm lockfile. The landing page uses Next.js 16, React 19, strict TypeScript, Tailwind CSS 4, local variable fonts and the supplied logo. The two apps are independent.
+Use Node.js 24 (tested with 24.22.3) and the app-specific npm lockfile. The landing page uses Next.js 16, React 19, strict TypeScript, Tailwind CSS 4, local variable fonts, the supplied logo and a progressively enhanced Three.js particle illustration. The two apps are independent.
 
 ```sh
 cd apps/web
