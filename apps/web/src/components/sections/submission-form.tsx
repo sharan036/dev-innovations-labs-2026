@@ -68,7 +68,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
       <div><p className="form-kicker">{hiring ? 'CAREER INTEREST' : 'PROJECT INQUIRY'}</p><h3 id={prefix + 'form-title'}>{hiring ? 'Introduce yourself.' : 'Tell us what you need.'}</h3></div>
       <span className="form-index" aria-hidden="true">{hiring ? '01' : '02'}</span>
     </div>
-    <p className="form-detail">Fields marked * are required.</p>
+    <p className="form-detail">Fields marked * are required. Read our <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">website data-use notice (opens in a new tab)</a> before sharing your information.</p>
     <fieldset disabled={pending} className="form-fields">
       <div className="form-row">
         <InputField id={prefix+'name'} name="name" label="Full name" placeholder="Your name" autoComplete="name" required maxLength={100} error={errors.name}/>

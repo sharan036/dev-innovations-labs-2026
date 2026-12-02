@@ -1,15 +1,15 @@
 # Website project hierarchy and architecture — rebuild v2
 
-Status: **M1 foundation and M2 single-page marketing site implemented; distinct functional routes and integrations require approval.**
+Status: **M1 foundation and M2 single-page marketing implemented; M3 forms and legal compatibility implemented with live forwarding/review gated.**
 Date: 2026-12-02 (IST)  
 Branch: `development`  
 Canonical public domain: https://devinnovations.co.in/
 
-Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about`, `#hiring` and `#contact`; also 404, robots and sitemap. The seven former services URLs redirect to the services anchor. The conditional routes and directory hierarchy below are not a list of implemented routes.
+Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about`, `#hiring` and `#contact`; also legacy app policies, the website data-use notice, POST contact/hiring adapters (forwarding disabled by default), 404, robots and sitemap. Former service URLs, careers and projects redirect to their homepage anchors. Future functional routes and proposed directories are marked below.
 
 ## 1. Information architecture
 
-The owner-approved architecture is a single marketing page. Do not create extra pages that repeat the same sections. Separate functional, legal and distinct-content routes below are only candidates for later approved milestones, not current routes.
+The owner-approved architecture is a single marketing page. Do not create extra pages that repeat the same sections. Legal compatibility routes are implemented; remaining functional and distinct-content routes are candidates for later approved milestones.
 
 ```text
 Dev Innovations Labs
@@ -22,9 +22,9 @@ Dev Innovations Labs
 │   ├── About                             #about
 │   ├── Hiring / career interests         #hiring
 │   └── Contact / project inquiry        #contact
-├── Legal (planned, reviewed policies)
-│   ├── Existing app-specific legal       /privacy-policy, /terms
-│   └── Website privacy/terms              /legal/* if separately needed
+├── Legal / data use (implemented)
+│   ├── BeerMug Filling app policy/terms   /privacy-policy, /terms
+│   └── Website preview data-use notice   /legal/privacy
 ├── Certificate verification (planned)    /verify/[certId]
 ├── Insights (only approved articles)      /insights[/[slug]]
 └── Admin (private, gated release)         /admin/*
@@ -91,15 +91,13 @@ dev-innovations-labs-2026/
 │       │   │   ├── robots.ts
 │       │   │   ├── sitemap.ts
 │       │   │   ├── page.tsx            # single marketing homepage
+│       │   │   ├── legal/privacy/page.tsx  # implemented preview disclosure
+│       │   │   ├── privacy-policy/page.tsx  # preserved app policy
+│       │   │   ├── terms/page.tsx           # preserved app terms
 │       │   │   ├── (distinct)/         # future approved routes only
-│       │   │   │   ├── insights/
-│       │   │   │   │   ├── page.tsx
-│       │   │   │   │   └── [slug]/page.tsx
-│       │   │   │   ├── legal/
-│       │   │   │   │   ├── privacy/page.tsx
-│       │   │   │   │   └── terms/page.tsx
-│       │   │   │   ├── privacy-policy/page.tsx
-│       │   │   │   └── terms/page.tsx
+│       │   │   │   └── insights/
+│       │   │   │       ├── page.tsx
+│       │   │   │       └── [slug]/page.tsx
 │       │   │   ├── verify/[certId]/page.tsx
 │       │   │   ├── (auth)/admin/login/page.tsx
 │       │   │   ├── (private)/admin/    # later; server authorization
@@ -183,9 +181,10 @@ Browser / public site
 | `/services` and the six former service detail URLs | temporary 307 redirects to `/#services` in the new app |
 | `/services?type=webdevelopment`, `mobiledevelopment`, `cloudsolutions`, `aimachinelearning` | temporary redirects to the same homepage services section |
 | `/services?type=cybersecurity`, `/services?type=dataanalytics` | new-app generic redirect only; legacy Vite retains the original content. Confirm approved equivalents before production cutover |
-| `/projects`, `/#projects` | plan compatibility with `/#work` before cutover; no duplicate directory |
+| `/projects`, `/#projects` | temporary redirect to `/#work` and preserved legacy anchor at the work section |
 | `/careers` | temporary redirect to `/#hiring`; no extra marketing page |
-| `/privacy-policy`, `/terms` | preserve existing app-specific content/URL; separate website legal routes are proposed and require accurate reviewed copy |
+| `/privacy-policy`, `/terms` | existing BeerMug Filling documents preserved, unchanged content and original links with scoped branding |
+| `/legal/privacy` | factual website preview data-use notice; separate from app policies, noindex until final review |
 | `/verify/:certId` | preserve path including existing QR links; verify compatibility against authorized test data |
 | legacy admin/TFA/dashboard URLs | secure transition only after real server-side authentication and authorization are in place; never redirect to unprotected admin data |
 
@@ -211,7 +210,7 @@ Technical references: [Next.js App Router](https://nextjs.org/docs/app), [layout
 | M0 Research and plan | competitor research, README, sitemap, source architecture, continuity memory | docs reviewed and committed |
 | M1 Foundation | isolated fresh app, Node and dependencies, design tokens, route foundations, CI | clean install/lint/typecheck/build, original design foundations, legacy app unchanged |
 | M2 Core marketing | one homepage with anchor navigation, services, work, products, about/process and contact, responsive UI | real approved content, route smoke tests, original design, accessible mobile/desktop |
-| M3 Conversion | homepage inquiry and hiring functionality, distinct legal/insights only where approved | mock/staging validation and error states, privacy review, approved job/content data |
+| M3 Conversion | homepage inquiry and hiring functionality, preserved legacy legal content, website preview disclosure; distinct insights only where approved | mock/staging validation and error states, privacy review, approved job/content data |
 | M4 Secure operations | backend contract audit, secure admin/auth, certificate verification/issuance | server-side authorization, privacy and data integrity gates, compatible old QR links |
 | M5 SEO/performance/release | redirects, sitemap, metadata, accessibility/performance verification, staging | launch checklist and owner-approved content, staging green, rollback ready |
 | M6 Cutover | production release under explicit authorization | correct deployed revision, route/API smoke tests, monitoring and rollback verified |

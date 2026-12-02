@@ -28,3 +28,7 @@ The owner requested the motion behavior from ThreeUI's [Kage header](https://thr
 ## Homepage conversion sections
 
 Hiring precedes the existing contact anchor. Its original editorial split layout pairs a compact career-area list with a form; the contact section keeps its headline and direct contact alternatives alongside a project inquiry form. Both reuse existing surfaces, heading/body fonts, cyan, semantic text and border tokens. Required labels, help text, keyboard focus, loading/disabled state and inline server errors are shown in both themes. The narrower desktop nav gap accommodates the Hiring link without changing the 120px behavior. Forms stack on tablets/mobile; no new marketing route or dependency. Roles are legacy interests, not unverified vacancy/benefit promises.
+
+## Legal document layout
+
+Use a simple top bar with logo, theme choice and Return home action, a readable single-column document with scope callout and related links, and the existing typography and tokens in both themes. Two preserved app policies and the website preview data-use notice have their own canonical URLs rather than being marketed as duplicate sections. Explicitly distinguish app policies from website form data; keep the homepage unchanged apart from the related footer/form links and legacy work anchor.

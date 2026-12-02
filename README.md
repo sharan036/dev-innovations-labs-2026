@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** M1 foundation and M2 single-page marketing experience implemented in `apps/web/`; legacy site retained, no deployment.
+- **Status:** M1 foundation, M2 single-page marketing and M3 homepage forms/legacy legal content implemented in `apps/web/`; live backend forwarding and final legal review are gated, legacy site retained, no deployment.
 
 ## Documentation
 
@@ -36,7 +36,7 @@ Proposed business positioning: **digital product engineering** with a focus on w
 | `/#process`, `/#about` | Delivery approach and company overview |
 | `/#hiring` | Career-interest form, ten legacy role IDs, optional PDF résumé; role availability must be confirmed |
 | `/#contact` | Validated inquiry form and original email/WhatsApp alternatives |
-| Legal | Distinct policies, preserving historical product-specific URLs (planned, subject to review) |
+| Legal / data use | Existing BeerMug Filling app policy and terms at original URLs; separate website data-use preview notice |
 | Certificate verification | Preserve existing QR links and minimal public verification (planned) |
 | Insights | Only if approved, with genuine distinct original content |
 | Admin | Later, fully authorized internal workflows; never release the prototype insecurely |
@@ -137,7 +137,7 @@ npm run test:e2e
 npm run start
 ```
 
-The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about, hiring and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. Hiring and inquiry forms now live on the homepage, with email and WhatsApp alternatives. The homepage is the only marketing page; `/careers` temporarily redirects to `/#hiring`. Legal and secure admin functionality remain planned. Search engines and live submission forwarding are disabled by default; see `.env.example` and the integration notes below.
+The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about, hiring and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. Hiring and inquiry forms now live on the homepage, with email and WhatsApp alternatives. The homepage is the only marketing page; `/careers` temporarily redirects to `/#hiring`. The original BeerMug Filling policy and terms are preserved at their existing URLs. A separate preview data-use notice describes the website forms; a final website privacy/retention review and secure admin functionality remain pending. Search engines and live submission forwarding are disabled by default; see `.env.example` and the integration notes below.
 
 ### Contact and hiring integration
 
@@ -148,6 +148,12 @@ The new server-side `POST /api/contact` (JSON forwarded to the existing `/contac
 - Both: consent, honeypot, origin/size/field validation, a small per-instance request cap, timed server-side forwarding, accessible pending/error/success states, no automatic mutation retries or exposure of upstream errors. Tests use fictional payloads and mocks. No live test records are written to the sheet.
 
 `DIL_SUBMISSIONS_ENABLED=false` is the safe preview default. After confirming the actual backend sheet/tab mapping, write permissions, raw spreadsheet cell handling, privacy, résumé scanning/storage/retention, and production abuse protection, set the server-only `DIL_SUBMISSIONS_ENABLED=true` on the approved runtime. Do not add sheet credentials or IDs to the browser or public repo. The existing backend does the actual write; no new database or service is required. Avoid real submissions in tests. Submission success reflects the legacy API's 2xx acknowledgement, not a separately verified spreadsheet row. If forwarding is unavailable, use email/WhatsApp. See [ADR 0006](docs/adr/0006-homepage-submissions.md).
+
+### Existing legal content and URL compatibility
+
+The rebuilt site preserves `/privacy-policy` and `/terms` as the original **BeerMug Filling mobile app** policy and terms (the policy date remains 2024-02-06). Text and external links are carried over from the legacy repository without rewriting or asserting that they apply to the company website. Footer links identify their product scope. The separate `/legal/privacy` website data-use notice is an accurate preview disclosure, accessible from both forms in a new tab without clearing the visitor’s entries; it is not a final approved legal policy. Final website privacy/retention, data processing, hosting and applicable legal review remain required before activation. The preview website data-use notice stays noindex. With approved indexing enabled, the sitemap lists the homepage and the two legacy product documents, not the draft website notice.
+
+Legacy `/projects` redirects temporarily to `/#work`; the older `/#projects` fragment also has a target at the work section. No new project directory. The legacy data analytics and cybersecurity scope, verification QR links and private admin operations still require compatibility/security review before cutover.
 
 ### Appearance
 
@@ -177,7 +183,7 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] Research competitor websites and define rebuild requirements and information architecture.
 - [x] M1 — scaffold the isolated new application, original design system and CI configuration.
 - [x] M2 — implement the single-page marketing website with service, work, product, process, about, hiring and contact sections; owner-approved content and legacy compatibility review remain before release.
-- [ ] M3 — conversion and legal (homepage contact and hiring UI + existing API adapters implemented with mock verification; actual sheet mapping, deployment configuration and privacy/backend review pending; preserve required legal content).
+- [ ] M3 — conversion and legal (homepage contact and hiring UI + existing API adapters implemented with mock verification; actual sheet mapping, deployment configuration and privacy/backend review pending; legacy app legal content and preview website data-use notice implemented; final legal review remains pending).
 - [ ] M4 — complete verified backend/auth/certificate/admin integrations.
 - [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
 - [ ] M6 — controlled cutover on approved hosting, explicit release approval and rollback plan.

@@ -8,3 +8,4 @@
 | [0004](0004-static-capability-routes.md) | Static capability routes and shared marketing chrome | Superseded | 2026-12-02 |
 | [0005](0005-single-page-marketing.md) | Keep marketing on one homepage | Accepted | 2026-12-02 |
 | [0006](0006-homepage-submissions.md) | Homepage inquiries and hiring via existing backend | Accepted for development | 2026-12-02 |
+| [0007](0007-legacy-legal-and-work-links.md) | Preserve legacy legal and work URLs | Accepted for development | 2026-12-02 |

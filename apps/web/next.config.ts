@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       '/services/web3-blockchain',
     ].map(source => ({ source, destination: '/#services', permanent: false })),
       { source: '/careers', destination: '/#hiring', permanent: false },
+      { source: '/projects', destination: '/#work', permanent: false },
     ];
   },
   async headers() {

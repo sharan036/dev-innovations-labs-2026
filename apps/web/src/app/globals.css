@@ -519,3 +519,32 @@ html { scroll-padding-top: calc(var(--header-height) + 26px); }
   .submission-form { padding: 20px; }
   .contact-copy .contact-actions { width: 100%; }
 }
+
+/* Legal and historical URL compatibility: restrained, readable documents. */
+.legacy-anchor { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.footer-legal-links { display: flex; flex-wrap: wrap; gap: 12px 21px; justify-content: flex-end; }
+.form-detail a,.legal-scope a,.legal-prose a { color: var(--cyan-text); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal-topbar { border-bottom: 1px solid var(--line); background: var(--surface); }
+.legal-topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding-block: 14px; }
+.legal-actions { display: flex; align-items: center; gap: 12px; }
+.legal-shell { max-width: 900px; padding-block: clamp(50px,7vw,96px); }
+.legal-intro { margin-bottom: 32px; }
+.legal-intro h1 { font-size: clamp(2.5rem,5vw,4.6rem); font-weight: 450; letter-spacing: -.06em; }
+.legal-scope { color: var(--muted); border-left: 2px solid var(--cyan); padding: 14px 18px; background: var(--surface); margin-top: 23px; font-size: .94rem; line-height: 1.7; }
+.legal-prose { color: var(--ink); font-size: 1rem; line-height: 1.78; display: flow-root; }
+.legal-prose h2 { font-size: clamp(1.42rem,2.8vw,1.9rem); font-weight: 500; margin: 33px 0 13px; }
+.legal-prose p { margin: 0 0 17px; }
+.legal-prose ul { list-style: disc; padding-inline-start: 24px; margin: 9px 0 17px; }
+.legal-prose li { margin-bottom: 7px; }
+.legal-prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 28px; }
+.legal-related { margin-top: 42px; display: flex; gap: 15px 24px; flex-wrap: wrap; color: var(--cyan-text); font-size: .87rem; border-top: 1px solid var(--line); padding-top: 24px; }
+.legal-related a { text-decoration: underline; text-underline-offset: 4px; }
+.legal-footer { padding-top: 0; }
+.legal-footer .footer-bottom { border-top: 0; }
+@media(max-width:600px) {
+  .footer-bottom { flex-direction: column; align-items: flex-start; padding-block: 18px; }
+  .footer-legal-links { justify-content: flex-start; }
+  .legal-actions { gap: 7px; }
+  .legal-actions .button { min-height: 44px; padding-inline: 13px; font-size: .79rem; white-space: nowrap; }
+  .legal-topbar-inner { gap: 8px; }
+}

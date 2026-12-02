@@ -62,6 +62,7 @@ export function Services() {
 export function Work() {
   return (
     <section id="work" className="section work-section" aria-labelledby="work-heading">
+      <span id="projects" className="legacy-anchor" aria-hidden="true"/>
       <div className="shell">
         <div className="section-intro">
           <div><p className="eyebrow"><span className="small-line"/> SELECTED WORK</p><h2 id="work-heading">Built with intent.<br/><span className="accent-text">Made for people.</span></h2></div>
@@ -180,7 +181,7 @@ export function Footer() {
         <div><h3>Explore</h3><ul>{navigation.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul></div>
         <div><h3>Connect</h3><ul><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a href={contact.whatsapp}>WhatsApp</a></li><li><a href="#contact">Start a project</a></li></ul><div className="socials"><a href={contact.linkedin}>LinkedIn</a><a href={contact.github}>GitHub</a><a href={contact.instagram}>Instagram</a></div></div>
       </div>
-      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span><a href="#home">Back to top</a></div>
+      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span><div className="footer-legal-links"><a href="/legal/privacy">Website data-use notice</a><a href="/privacy-policy">BeerMug privacy policy</a><a href="/terms">BeerMug terms</a><a href="#home">Back to top</a></div></div>
     </footer>
   );
 }
