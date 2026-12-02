@@ -14,7 +14,7 @@ export function Hero() {
       <div className="hero-landscape" aria-hidden="true"/>
       <div className="shell hero-grid">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="small-line" /> 00 / DIGITAL PRODUCT ENGINEERING</p>
+          <p className="eyebrow"><span className="small-line" /> DIGITAL PRODUCT ENGINEERING</p>
           <h1 id="hero-heading">Engineering<br className="wide-only"/> ideas into <span>digital<br className="wide-only"/> products.</span></h1>
           <p className="hero-description">We design, develop and scale meaningful digital experiences. From ambitious ideas to reliable products, we build technology with purpose.</p>
           <div className="hero-actions">
@@ -25,18 +25,9 @@ export function Hero() {
         </div>
         <InnovationScene />
       </div>
-      <div className="shell hero-brandline" aria-hidden="true">
-        <div className="hero-wordmark"><span>DEV</span><span>LABS.</span></div>
-        <div className="hero-signature"><span className="small-line"/> IDEA TO IMPACT<br/>THE INNOVATION JOURNEY</div>
+      <div className="shell hero-stripe" aria-label="Core capabilities">
+        <span>STRATEGY</span><span className="stripe-divider"/><span>DESIGN</span><span className="stripe-divider"/><span>ENGINEERING</span><span className="stripe-divider"/><span>DELIVERY</span>
       </div>
-      <nav className="shell hero-stripe" aria-label="Explore the landing page">
-        {[
-          { href: '#services', index: '01', label: 'Capabilities' },
-          { href: '#work', index: '02', label: 'Selected work' },
-          { href: '#products', index: '03', label: 'Our products' },
-          { href: '#process', index: '04', label: 'Our process' },
-        ].map(chapter => <a className="hero-chapter" href={chapter.href} key={chapter.href}><span className="chapter-index">{chapter.index}</span><span>{chapter.label}</span><ChevronRight size={16} aria-hidden="true"/></a>)}
-      </nav>
     </section>
   );
 }
@@ -46,20 +37,18 @@ export function Services() {
     <section id="services" className="section section-services" aria-labelledby="services-heading">
       <div className="shell">
         <div className="section-intro">
-          <div><p className="eyebrow"><span className="small-line"/> 01 / WHAT WE DO</p><h2 id="services-heading">Technology that<br/> <span className="accent-text">moves you forward.</span></h2></div>
+          <div><p className="eyebrow"><span className="small-line"/> WHAT WE DO</p><h2 id="services-heading">Technology that<br/> <span className="accent-text">moves you forward.</span></h2></div>
           <p className="section-description">From strategy and design to engineering and launch, we bring the right expertise to every stage of your digital journey.</p>
         </div>
         <div className="services-grid">
-          {services.map((service, index) => {
+          {services.map(service => {
             const Icon = icons[service.icon];
             return (
               <article key={service.title} className="service">
-                <span className="service-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <div className="service-orb" aria-hidden="true"><div className="service-icon"><Icon size={34} strokeWidth={1.5}/></div></div>
-                <div className="service-body"><h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                  <div className="tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                </div>
+                <div className="service-orb" aria-hidden="true"><div className="service-icon"><Icon size={39} strokeWidth={1.5}/></div></div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <div className="tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
               </article>
             );
           })}
@@ -74,7 +63,7 @@ export function Work() {
     <section id="work" className="section work-section" aria-labelledby="work-heading">
       <div className="shell">
         <div className="section-intro">
-          <div><p className="eyebrow"><span className="small-line"/> 02 / SELECTED WORK</p><h2 id="work-heading">Built with intent.<br/><span className="accent-text">Made for people.</span></h2></div>
+          <div><p className="eyebrow"><span className="small-line"/> SELECTED WORK</p><h2 id="work-heading">Built with intent.<br/><span className="accent-text">Made for people.</span></h2></div>
           <p className="section-description">A look at projects across digital experiences, commerce and emerging technology.</p>
         </div>
         <div className="work-grid">
@@ -107,7 +96,7 @@ export function Products() {
     <section id="products" className="section product-section" aria-labelledby="product-heading">
       <div className="shell product-grid">
         <div className="product-copy">
-          <p className="eyebrow eyebrow-light"><span className="small-line"/> 03 / FROM OUR LABS</p>
+          <p className="eyebrow eyebrow-light"><span className="small-line"/> FROM OUR LABS</p>
           <h2 id="product-heading">We build our own<br/> <span>products, too.</span></h2>
           <p className="product-description">The best lessons come from building. We bring the curiosity, craft and product thinking we practice in our own projects to every collaboration.</p>
           <div className="product-details">
@@ -136,7 +125,7 @@ export function Process() {
     <section id="process" className="section process-section" aria-labelledby="process-heading">
       <div className="shell">
         <div className="section-intro">
-          <div><p className="eyebrow"><span className="small-line"/> 04 / HOW WE WORK</p><h2 id="process-heading">Good products don’t<br/><span className="accent-text">happen by accident.</span></h2></div>
+          <div><p className="eyebrow"><span className="small-line"/> HOW WE WORK</p><h2 id="process-heading">Good products don’t<br/><span className="accent-text">happen by accident.</span></h2></div>
           <p className="section-description">A clear, collaborative process is how we turn complexity into progress — one meaningful decision at a time.</p>
         </div>
         <ol className="process-list">
@@ -151,7 +140,7 @@ export function About() {
   return (
     <section id="about" className="about-section" aria-labelledby="about-heading">
       <div className="shell about-grid">
-        <div><p className="eyebrow"><span className="small-line"/> 05 / THE DIL DIFFERENCE</p><h2 id="about-heading">Thoughtful people.<br/> <span className="accent-text">Purposeful technology.</span></h2></div>
+        <div><p className="eyebrow"><span className="small-line"/> THE DIL DIFFERENCE</p><h2 id="about-heading">Thoughtful people.<br/> <span className="accent-text">Purposeful technology.</span></h2></div>
         <div><p className="about-description">We believe that great products emerge at the intersection of creative thinking, sound engineering and care for the people who use them.</p>
         <ul className="principles">
           {['Clarity before complexity', 'Design with the end user in mind', 'Build for quality, not shortcuts', 'Keep learning and improving'].map(value => <li key={value}><Check size={19} strokeWidth={2} aria-hidden="true"/>{value}</li>)}
@@ -165,7 +154,7 @@ export function Contact() {
   return (
     <section id="contact" className="contact-section" aria-labelledby="contact-heading">
       <div className="shell contact-grid">
-        <div><p className="eyebrow"><span className="small-line"/> 06 / LET’S BUILD SOMETHING</p><h2 id="contact-heading">Your next idea.<br/>Our next challenge.</h2><p>Tell us what you’re working on. Let’s explore how we can help you turn it into something real.</p></div>
+        <div><p className="eyebrow"><span className="small-line"/> LET’S BUILD SOMETHING</p><h2 id="contact-heading">Your next idea.<br/>Our next challenge.</h2><p>Tell us what you’re working on. Let’s explore how we can help you turn it into something real.</p></div>
         <div className="contact-actions">
           <a className="button button-dark" href={`mailto:${contact.email}?subject=Project%20inquiry`}><Mail size={19} aria-hidden="true"/> Send an inquiry</a>
           <a className="button button-contact-outline" href={contact.whatsapp}><MessageCircle size={19} aria-hidden="true"/> Chat on WhatsApp</a>

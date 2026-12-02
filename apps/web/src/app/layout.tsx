@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { site } from '@/content/site';
-import { themeBootstrap } from '@/lib/theme';
-import { ThemePreferenceSync } from '@/components/layout/theme-toggle';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './globals.css';
@@ -22,6 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  // The pre-paint script intentionally sets data-theme before React hydration.
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }}/></head><body><ThemePreferenceSync/>{children}</body></html>;
+  return <html lang="en"><body>{children}</body></html>;
 }

@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
-import { useTheme } from '@/lib/theme-store';
-import type { Theme } from '@/lib/theme';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
 function subscribeMotion(callback: () => void) {
@@ -16,17 +14,16 @@ function serverMotionPreference() { return true; }
 
 /** Progressive enhancement: all copy, navigation, and the vector illustration are SSR-safe. */
 export function InnovationScene() {
-  const theme = useTheme();
   const reducedMotion = useSyncExternalStore(subscribeMotion, motionPreference, serverMotionPreference);
   const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
   const [angle, setAngle] = useState(0);
   const running = motionOverride ?? !reducedMotion;
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasHost = useRef<HTMLDivElement>(null);
-  const state = useRef<{ angle: number; running: boolean; theme: Theme }>({ angle: 0, running: false, theme });
+  const state = useRef({ angle: 0, running: false });
   const enhance = !reducedMotion || motionOverride === true;
 
-  useEffect(() => { state.current = { angle, running, theme }; }, [angle, running, theme]);
+  useEffect(() => { state.current = { angle, running }; }, [angle, running]);
 
   useEffect(() => {
     const stage = stageRef.current;
