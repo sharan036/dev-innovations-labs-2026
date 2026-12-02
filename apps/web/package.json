@@ -6,13 +6,16 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "predev": "node scripts/prepare-dev.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-test-coverage tests/unit/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "refresh:portfolio": "node scripts/refresh-portfolio.mjs",
+    "dev:clean": "node scripts/prepare-dev.mjs --clean && npm run dev"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",

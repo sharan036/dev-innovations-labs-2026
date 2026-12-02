@@ -14,7 +14,17 @@ test('six launch capabilities have complete distinct content', () => {
   assert.ok(services.every(({ title, description, tags }) => title && description && tags.length > 0));
 });
 test('portfolio and product references use HTTPS destinations and real names', () => {
-  assert.ok(projects.length >= 2);
+  assert.deepEqual(projects.map(({ title, url }) => [title, url]), [
+    ['HeartFelt', 'https://theheartfelt.in/'],
+    ['TheROAC', 'https://www.theroac.com/'],
+    ['DIL Agent', 'https://agent.devinnovations.co.in/'],
+    ['LeadOps', 'https://sharan036.github.io/LeadOps/'],
+    ['ChatBridge', 'https://chromewebstore.google.com/detail/gjplnkmabalogapddcpmpmncmidkmdkl?utm_source=item-share-cb'],
+    ['MODRAN', 'https://github.com/sharan036/soulbound-flare'],
+  ]);
+  assert.ok(projects.every(({ url, destination }) => destination === (new URL(url).hostname === 'github.com' ? 'github' : new URL(url).hostname === 'chromewebstore.google.com' ? 'store' : 'website')));
+  assert.deepEqual(projects.slice(0, 2).map(({ image }) => image), ['/work/heartfelt.jpg', '/work/roac.jpg']);
+  assert.ok(projects.slice(2).every(({ alt }) => /illustration/i.test(alt)));
   assert.ok(unique(projects.map(({ title }) => title)));
   assert.ok(projects.every(({ url, image, alt }) => new URL(url).protocol === 'https:' && image.startsWith('/work/') && alt));
   assert.equal(products[0].title, 'Purrcels');

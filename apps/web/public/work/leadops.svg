@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760" role="img" aria-label="LEADOPS concept illustration">
+  <defs>
+    <radialGradient id="bg" cx=".55" cy=".37" r=".8"><stop stop-color="#f7ca92" stop-opacity=".24"/><stop offset="1" stop-color="#08131d"/></radialGradient>
+    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f7ca92" stop-opacity=".64"/><stop offset="1" stop-color="#132a38" stop-opacity=".8"/></linearGradient>
+    <pattern id="grid" width="57" height="57" patternUnits="userSpaceOnUse"><path d="M57 0H0V57" fill="none" stroke="#a1d4e0" stroke-opacity=".07"/></pattern>
+  </defs>
+  <rect width="1500" height="760" fill="#08131d"/>
+  <rect width="1500" height="760" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1500" height="760" fill="url(#grid)"/>
+  <path d="M52 88V52H88M1412 52h36v36M52 672v36h36M1412 708h36v-36" stroke="#f7ca92" stroke-opacity=".7" stroke-width="2" fill="none"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="84" y="112" fill="#c2e0eb" font-size="23" letter-spacing="5">DEV INNOVATIONS LABS / PROJECT</text>
+    <text x="84" y="659" font-size="55" font-weight="700" fill="#f2fbff">LEADOPS</text>
+    <text x="87" y="694" font-size="20" letter-spacing="3" fill="#f7ca92">BUSINESS AUTOMATION</text>
+    <text x="1415" y="694" text-anchor="end" fill="#adc6d1" font-size="17" letter-spacing="2">CONCEPT ILLUSTRATION</text>
+  </g>
+
+  <g transform="translate(360 206)" stroke="#f7ca92" stroke-width="2">
+    <path d="M122 96H278Q308 96 308 126V162H403M122 248H278Q308 248 308 218V184H403M601 173H718" fill="none" stroke-opacity=".7" stroke-dasharray="7 8"/>
+    <rect x="0" y="30" width="225" height="137" rx="18" fill="#182b35"/>
+    <rect x="0" y="182" width="225" height="137" rx="18" fill="#182b35"/>
+    <g fill="none" stroke-width="4"><circle cx="48" cy="79" r="17"/><path d="M20 134q28-39 56 0"/><circle cx="48" cy="231" r="17"/><path d="M20 286q28-39 56 0"/><path d="M100 78h95m-95 26h70m-70 124h95m-95 26h70" stroke-opacity=".7"/></g>
+    <rect x="403" y="98" width="198" height="151" rx="20" fill="url(#metal)" stroke="#ffe2b6" stroke-width="3"/>
+    <path d="M450 176h99m-22-24 24 24-24 24" stroke="#fff2de" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="m701 159 18 14-18 14" fill="none" stroke-width="4"/>
+    <g transform="translate(741 106)"><rect width="161" height="134" rx="19" fill="#172b35"/><path d="M33 42h95v56H33Zm0 0 47 32 48-32" fill="none" stroke-width="4"/></g>
+    <g fill="#ffdfa9"><circle cx="308" cy="173" r="8"/><circle cx="660" cy="173" r="6"/></g>
+  </g>
+</svg>

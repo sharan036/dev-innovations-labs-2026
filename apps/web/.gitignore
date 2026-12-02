@@ -8,3 +8,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 coverage/
+
+# Temporary images from interrupted portfolio refreshes
+public/work/*.pending.jpg

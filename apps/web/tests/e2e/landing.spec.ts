@@ -10,7 +10,16 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       await expect(page.getByRole('heading', { level: 1 })).toContainText(/Engineering.*ideas into.*digital.*products/s);
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(6);
       await expect(page.locator('#services article')).toHaveCount(6);
-      await expect(page.locator('#work article')).toHaveCount(3);
+      await expect(page.locator('#work article')).toHaveCount(6);
+      await expect(page.getByRole('link', { name: 'Visit project: HeartFelt' })).toHaveAttribute('href', 'https://theheartfelt.in/');
+      await expect(page.getByRole('link', { name: 'Visit project: TheROAC' })).toHaveAttribute('href', 'https://www.theroac.com/');
+      await expect(page.getByRole('img', { name: /HeartFelt live homepage/ })).toBeVisible();
+      await expect(page.getByRole('img', { name: /TheROAC live homepage/ })).toBeVisible();
+      await expect(page.locator('#work').getByRole('heading', { name: 'Neuros' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Visit project: DIL Agent' })).toHaveAttribute('href', 'https://agent.devinnovations.co.in/');
+      await expect(page.getByRole('link', { name: 'Visit project: LeadOps' })).toHaveAttribute('href', 'https://sharan036.github.io/LeadOps/');
+      await expect(page.getByRole('link', { name: 'View in Chrome Web Store: ChatBridge' })).toHaveAttribute('href', 'https://chromewebstore.google.com/detail/gjplnkmabalogapddcpmpmncmidkmdkl?utm_source=item-share-cb');
+      await expect(page.getByRole('link', { name: 'View on GitHub: MODRAN' })).toHaveAttribute('href', 'https://github.com/sharan036/soulbound-flare');
       await expect(page.getByRole('link', { name: 'Explore Purrcels' })).toHaveAttribute('href', 'https://purrcels.devinnovations.co.in/');
       await expect(page.getByRole('link', { name: 'Send an inquiry' })).toHaveAttribute('href', /^mailto:hr@devinnovations\.co\.in/);
       await expect(page.getByRole('link', { name: 'Chat on WhatsApp' })).toHaveAttribute('href', /^https:\/\/api\.whatsapp\.com\//);
@@ -78,7 +87,7 @@ test('normal-motion illustration renders with WebGL when available and gracefull
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
-    if (message.type() === 'error' && /shader error|THREE\.WebGLProgram/i.test(message.text())) errors.push(message.text());
+    if (message.type() === 'error' && /shader error|THREE\.WebGLProgram|Module not found|Can't resolve 'three'/i.test(message.text())) errors.push(message.text());
   });
   await page.goto('/');
   const scene = page.locator('.innovation-scene');

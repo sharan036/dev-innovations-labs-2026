@@ -1,6 +1,6 @@
 type NavItem = Readonly<{ label: string; href: `#${string}` }>;
 type Service = Readonly<{ icon: 'code' | 'mobile' | 'ai' | 'product' | 'cloud' | 'web3'; title: string; description: string; tags: readonly string[] }>;
-type Project = Readonly<{ title: string; category: string; description: string; image: string; alt: string; url: string; theme: 'warm' | 'blue' | 'violet' }>;
+type Project = Readonly<{ title: string; category: string; description: string; image: string; alt: string; url: string; theme: 'warm' | 'blue' | 'violet'; destination: 'website' | 'github' | 'store' }>;
 
 export const site = {
   name: 'Dev Innovations Labs',
@@ -27,9 +27,12 @@ export const services = [
 ] as const satisfies readonly Service[];
 
 export const projects = [
-  { title: 'HeartFelt', category: 'Mobile & web application', description: 'Digital keepsakes designed to preserve the moments that matter.', image: '/work/heartfelt.png', alt: 'HeartFelt website project screenshot', url: 'https://theheartfelt.in/', theme: 'warm' },
-  { title: 'ROAC', category: 'Marketplace platform', description: 'A multi-vendor marketplace bringing commerce and connected experiences together.', image: '/work/roac.png', alt: 'Rise of All Carriers website project screenshot', url: 'https://www.theroac.com/', theme: 'blue' },
-  { title: 'Neuros', category: 'AI-focused web application', description: 'A contemporary web experience focused on artificial intelligence.', image: '/work/neuros.png', alt: 'Neuros website project screenshot', url: 'https://neurosai.in/home/', theme: 'violet' },
+  { title: 'HeartFelt', category: 'Mobile & web application', description: 'Digital keepsakes designed to preserve the moments that matter.', image: '/work/heartfelt.jpg', alt: 'HeartFelt live homepage showing digital memorials and QR albums', url: 'https://theheartfelt.in/', theme: 'warm', destination: 'website' },
+  { title: 'TheROAC', category: 'Career & learning platform', description: 'A platform for discovering jobs and internships, building practical skills and tracking applications.', image: '/work/roac.jpg', alt: 'TheROAC live homepage showing career opportunities and learning pathways', url: 'https://www.theroac.com/', theme: 'blue', destination: 'website' },
+  { title: 'DIL Agent', category: 'Agent web application', description: 'Explore the Dev Innovations Labs Agent web experience.', image: '/work/agent.svg', alt: 'Concept illustration of a connected agent network', url: 'https://agent.devinnovations.co.in/', theme: 'blue', destination: 'website' },
+  { title: 'LeadOps', category: 'Business automation', description: 'A lead-management tool for importing contacts and organizing WhatsApp and email follow-ups.', image: '/work/leadops.svg', alt: 'Concept illustration of a lead follow-up workflow', url: 'https://sharan036.github.io/LeadOps/', theme: 'warm', destination: 'website' },
+  { title: 'ChatBridge', category: 'AI productivity · Chrome extension', description: 'A conversation handoff tool for exporting and continuing AI chats across ChatGPT, Claude and Gemini.', image: '/work/chatbridge.svg', alt: 'Concept illustration of conversation threads connected by a bridge', url: 'https://chromewebstore.google.com/detail/gjplnkmabalogapddcpmpmncmidkmdkl?utm_source=item-share-cb', theme: 'blue', destination: 'store' },
+  { title: 'MODRAN', category: 'Web3 · Research prototype', description: 'A decentralized lending prototype exploring SoulBound identity, simulated credit scoring and gasless transactions.', image: '/work/modran.svg', alt: 'Concept illustration of tokens and connected blockchain nodes', url: 'https://github.com/sharan036/soulbound-flare', theme: 'violet', destination: 'github' },
 ] as const satisfies readonly Project[];
 
 export const products = [{

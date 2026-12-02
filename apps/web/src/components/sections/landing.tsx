@@ -67,21 +67,21 @@ export function Work() {
           <p className="section-description">A look at projects across digital experiences, commerce and emerging technology.</p>
         </div>
         <div className="work-grid">
-          {projects.map(({ title, category, description, image, alt, url, theme }) => (
+          {projects.map(({ title, category, description, image, alt, url, theme, destination }) => (
             <article key={title} className="work-card">
-              <a className={`work-image work-image--${theme}`} href={url} aria-label={`Visit ${title} website`}>
-                <Image src={image} alt={alt} width={1500} height={760} sizes="(max-width: 720px) 100vw, (max-width: 1050px) 45vw, 33vw" />
+              <a className={`work-image work-image--${theme}`} href={url} aria-label={`Explore ${title}`}>
+                <span className="work-preview"><Image src={image} alt={alt} fill sizes="(max-width: 720px) 100vw, (max-width: 1050px) 45vw, 33vw" /></span>
               </a>
               <div className="work-meta">
                 <p className="card-category">{category}</p>
                 <h3>{title}</h3>
                 <p>{description}</p>
-                <a className="text-link" href={url}>Visit project <span className="link-dot" aria-hidden="true"/></a>
+                <a className="text-link" href={url} aria-label={`${destination === 'github' ? 'View on GitHub' : destination === 'store' ? 'View in Chrome Web Store' : 'Visit project'}: ${title}`}>{destination === 'github' ? 'View on GitHub' : destination === 'store' ? 'View in Chrome Web Store' : 'Visit project'} <span className="link-dot" aria-hidden="true"/></a>
               </div>
             </article>
           ))}
         </div>
-        <p className="work-caption">Project images from the Dev Innovations Labs portfolio.</p>
+        <p className="work-caption">HeartFelt and TheROAC use live-homepage screenshots. Other project artwork is conceptual illustration, not product screenshots.</p>
       </div>
     </section>
   );

@@ -122,6 +122,8 @@ npm run dev
 # Open http://localhost:3000
 ```
 
+If Next.js reports `Can't resolve 'three'` after pulling changes, stop the running dev server, then run `npm ci` and `npm run dev:clean` from `apps/web/`. The normal `npm run dev` preflight checks the local pinned Three.js package and refreshes only generated `.next/dev` output when the package manifest, lockfile, or Node environment changes. `dev:clean` explicitly refreshes dev output; production build output is preserved.
+
 Verification and local production preview:
 
 ```sh
@@ -134,7 +136,20 @@ npm run test:e2e
 npm run start
 ```
 
-The first page has navigation, six capability summaries, three existing portfolio projects, the Purrcels product spotlight, process, about and contact links. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
+The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps and ChatBridge use the owner-provided destinations; MODRAN links to its public GitHub prototype. HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
+
+### Refresh live portfolio screenshots
+
+The two live-homepage images are local JPEG assets, so the landing page never embeds a third-party live iframe or calls a screenshot service at runtime. To update them from the current public websites:
+
+```sh
+cd apps/web
+npm ci
+npx playwright install chromium
+npm run refresh:portfolio
+```
+
+The on-demand Playwright script opens each public homepage at 1440×900 and waits for the expected heading, fonts and visible images. It saves both captures before replacing the existing JPEGs. Visually review the images and commit them only when both are correct. No screenshot service or API key is required; this command needs access to the public sites.
 
 ## 6. Roadmap
 
