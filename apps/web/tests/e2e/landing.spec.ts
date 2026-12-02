@@ -13,8 +13,14 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expect(page.getByRole('button', { name: 'Light mode' })).toHaveAttribute('aria-pressed', 'false');
-      await expect(page.getByRole('heading', { level: 1 })).toContainText(/Engineering.*ideas into.*digital.*products/s);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(/Building.*a brighter.*digital.*future/s);
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(7);
+      await expect(page.locator('#process-heading')).toContainText(/Great ideas become.*great products/s);
+      await expect(page.locator('#about-heading')).toContainText(/Your partner in.*digital innovation/s);
+      await expect(page.locator('#about .principles')).toContainText('Quality and care in every detail');
+      await expect(page.locator('#contact-heading')).toContainText(/Your next idea.*Let’s build it/s);
+      await expect(page.locator('.work-caption')).toContainText('Original concept illustrations accompany the other projects.');
+      await expect(page.locator('.hiring-note')).toContainText('available opportunities');
       await expect(page.locator('#services article')).toHaveCount(6);
       await expect(page.locator('#work article')).toHaveCount(6);
       await expect(page.getByRole('link', { name: 'Visit project: HeartFelt' })).toHaveAttribute('href', 'https://theheartfelt.in/');
