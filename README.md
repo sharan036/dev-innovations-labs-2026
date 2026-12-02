@@ -216,3 +216,28 @@ The admin sign-in, authenticator setup/challenge, private certificate workspace 
 
 
 To review all authenticated UI states before real enrollment, run `npm run test:operations-ui` from `apps/web` after installing Playwright Chromium. This creates and removes an isolated local-only test copy and captures synthetic desktop/mobile screenshots under `test-results/operations-visual/`; it does not use Firebase credentials or execute real mutations. `npm run test:e2e` exercises the normal app without fixture routes.
+
+### Certificate image, PDF and private Drive export
+
+From `/admin-login`, complete Google sign-in and managed TOTP, then **select an existing certificate** or issue a new one. Upload a PNG/JPEG template (10 MB, 16 megapixels, at least 200 × 200) to compose its canonical verification QR at the bottom-right. Preview the result, download the original-resolution PNG or a one-page PDF preserving its aspect ratio, or explicitly save the composed PNG to your Google Drive. Re-exporting an existing certificate never adds a duplicate Sheets record. Source templates, generated PDFs, QR data and Drive tokens are not sent to the website backend or stored in browser persistence.
+
+Drive upload is optional and off by default. Enable the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com?project=beermuggame-e46d3), then create a **Web application** OAuth client via Google Auth Platform in the approved project. Configure the app branding, consent audience/test users as appropriate and the non-sensitive `https://www.googleapis.com/auth/drive.file` scope. Add exact authorized JavaScript origins `http://localhost`, `http://localhost:3000`, and the approved production origin `https://devinnovations.co.in`. For local use set in `apps/web/.env.local`:
+
+```env
+DIL_CERTIFICATE_DRIVE_ENABLED=true
+GOOGLE_DRIVE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
+```
+
+Do not add a client secret or service account key. Restart Next.js after changing local configuration. On **Save PNG to Drive**, Google prompts for consent to create files in the selected account. The app rechecks the secure administrator session, then transfers only the composed PNG directly to Google using a short-lived access token and the `drive.file` scope. New files use the selected account's My Drive defaults; the app does not publish them or create sharing permissions. Verify account and sharing/retention policy before uploading real recipient artwork. Successful uploads expose the confirmed Drive file link; uncertain results are not retried automatically. Check Drive before retrying. Local PNG/PDF exports remain available even without OAuth setup. The legacy placeholder upload endpoint is intentionally not used. See [ADR 0010](docs/adr/0010-private-certificate-artwork-export.md).
+
+### Private Firebase Cloud Storage certificate archive
+
+The optional primary archive saves the composed PNG (up to 8 MiB) under `gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/<certId>.png` from the same authenticated workspace. It never replaces existing objects or changes old certificates. The server forwards bytes only after TOTP verification to the fixed backend archive route; the backend verifies the registered certificate and uses a create-only Cloud Storage write. No browser Storage credentials or Drive consent is needed. PNG/PDF downloads remain local; Google Drive export stays optional and is hidden when unconfigured.
+
+Enable only after deploying the matching Dev-backend archive route and approving the HeartFelt bucket's privacy, effective IAM, Firebase Storage rules and retention. The existing Cloud Functions runtime identity needs a conditional `roles/storage.objectCreator` grant restricted to the archive prefix; uniform bucket-level access must already be enabled. Do not change existing bucket access/rules blindly. See the backend README and [ADR 0011](docs/adr/0011-private-certificate-cloud-archive.md). In `apps/web/.env.local`:
+
+```env
+DIL_CERTIFICATE_STORAGE_ENABLED=true
+```
+
+Restart Next.js. Select a registered synthetic certificate, upload a template, preview its QR and choose **Save PNG to certificate storage**. Confirm the exact archived path in Cloud Console and that other users cannot read it. Check storage before retrying an uncertain result. Both flags default off; staging proof and owner privacy approval are still required.

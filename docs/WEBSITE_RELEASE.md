@@ -36,3 +36,7 @@ This creates a public temporary preview, with sensitive functions off. Confirm t
 The final production promotion must use the exact approved revision (including intended indexing build setting), verify runtime flags, test the target and preserve a known rollback release. In the existing Firebase Hosting site, promote the approved preview version or deploy the reviewed separate rewrite config; verify domain, no-store private responses, legacy URLs, QR paths, auth and form availability immediately. Restore the prior Hosting release if necessary. Do not run the legacy static deployment command for the new app. No production switch is performed by these instructions.
 
 References: [Cloud Run with Firebase Hosting](https://firebase.google.com/docs/hosting/cloud-run), [Hosting preview and deployment](https://firebase.google.com/docs/hosting/test-preview-deploy), [Next.js standalone output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
+
+### Certificate Cloud Storage gate
+
+Before enabling either archive flag, verify the existing HeartFelt bucket privacy and Firebase Storage rules, prefix-restricted create-only runtime IAM, retention, and matching deployed backend. Confirm a synthetic registered PNG upload in Cloud Console; test duplicate and unauthorized rejection. Do not modify old certificate objects or use the Cloud Functions source/upload buckets. Keep the archive disabled until those checks pass. See ADR 0011 and backend configuration instructions.

@@ -43,3 +43,25 @@ test('public verification drops recipient details and never forwards authenticat
   assert.deepEqual(await (await handle(req('verify&code=DIL-QA',{headers:auth}))).json(),{valid:true,certId:'DIL-QA',course:'Training',issuedDate:'2026-12-02'});
   assert.equal((await handle(req('verify&code=bad%20code'))).status,400);
 });
+
+test('archive is disabled by default; only enabled verified sessions forward bounded PNGs to the fixed private route',async()=>{
+  const png=new Uint8Array([137,80,78,71,13,10,26,10]);
+  const options={method:'POST',headers:{...auth,Origin:origin,'Content-Type':'image/png'},body:png};
+  const calls=[];const fetcher=async(url,opts)=>{calls.push([String(url),opts]);return calls.length===1?json({requiresTotp:true,tfaVerified:true}):json({saved:true,certId:'DIL-QA',objectPath:'gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/DIL-QA.png'});};
+  const disabledHandler=createOperationsHandler({admin:enabled,publicVerify:enabled,fetcher});
+  assert.equal((await disabledHandler(req('archive&certId=DIL-QA',options))).status,503);assert.equal(calls.length,0);
+  const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,fetcher});
+  for(const [input,status] of [ [req('archive&certId=../bad',options),400],[req('archive&certId=DIL-QA',{...options,headers:{...options.headers,Origin:'https://example.invalid'}}),403],[req('archive&certId=DIL-QA',{...options,headers:{...options.headers,'Content-Type':'application/json'}}),415],[req('archive&certId=DIL-QA',{...options,body:new Uint8Array(8*1024*1024+1)}),413] ])assert.equal((await handler(input)).status,status);
+  assert.equal(calls.length,0);
+  const result=await handler(req('archive&certId=DIL-QA',options));assert.equal(result.status,200);assert.equal((await result.json()).saved,true);
+  assert.equal(calls.length,2);assert.match(calls[1][0],/\/certificates\/archive\?certId=DIL-QA$/);assert.deepEqual(new Uint8Array(calls[1][1].body),png);assert.equal(calls[1][1].headers['Content-Type'],'image/png');
+});
+
+test('archive propagates storage conflicts without retry and never forwards data for a non-TOTP session',async()=>{
+  let writes=0;
+  const options={method:'POST',headers:{...auth,Origin:origin,'Content-Type':'image/png'},body:new Uint8Array([1])};
+  const blocked=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,fetcher:async()=>json({requiresTotp:true,tfaVerified:false})});
+  assert.equal((await blocked(req('archive&certId=DIL-QA',options))).status,403);
+  const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,fetcher:async(url)=>String(url).includes('/auth/tfa/status')?json({requiresTotp:true,tfaVerified:true}):(writes++,Response.json({error:'sensitive'},{status:409}))});
+  const response=await handler(req('archive&certId=DIL-QA',options));assert.equal(response.status,409);assert.equal(writes,1);assert.ok(!(await response.text()).includes('sensitive'));
+});
