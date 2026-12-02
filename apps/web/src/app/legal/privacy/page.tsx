@@ -1,0 +1,23 @@
+import Link from 'next/link';
+import { LegalDocument, legalMetadata } from '@/components/legal/legal-document';
+import { contact } from '@/content/site';
+
+export const metadata = legalMetadata('Website data-use notice', 'An explanation of the information entered in Dev Innovations Labs website inquiry and hiring forms and the current preview submission behavior.', '/legal/privacy', true);
+
+export default function Page() {
+  return <LegalDocument title="Website data-use notice" eyebrow="DEV INNOVATIONS LABS / WEBSITE" scope={<p>This notice describes the current website preview and its planned submission flow. The online forwarding service is disabled by default, and the final privacy and retention arrangements require review before live submissions are enabled.</p>}>
+    <h2>Information you choose to provide</h2>
+    <p>The contact form asks for your name, email address, subject or service of interest, and project details so the team can respond to your inquiry.</p>
+    <p>The hiring form asks for your name, email address, phone number, LinkedIn profile, role of interest and cover letter. An optional PDF résumé can be included. These details are intended for recruitment follow-up. Please share only information relevant to your inquiry or application; do not include passwords, identity document numbers or unrelated sensitive information.</p>
+    <h2>How the forms work</h2>
+    <p>When online submissions are enabled, the website validates the information and forwards it to the existing Dev Innovations Labs contact or hiring backend. The website does not write directly to a spreadsheet. The existing backend is responsible for handling and storing submissions. Live forwarding remains disabled by default in the preview. The forms remain disabled until the website confirms that forwarding is enabled. A submission is not marked received unless the backend acknowledges it. That acknowledgement does not independently confirm a spreadsheet record.</p>
+    <p>The existing backend’s destination tab, access arrangements, retention periods and résumé handling have not yet been confirmed for this rebuild. These must be reviewed before online submissions are activated, along with retention of hosting and backend logs, access to uploaded files and recording of consent. The website checks your consent choice before forwarding but does not itself store a consent record.</p>
+    <h2>Browser preferences</h2>
+    <p>The website saves your selected light or dark theme preference in your browser’s local storage when available. This allows the same appearance to be used on your next visit. You can change it with the theme toggle or remove the saved value through your browser’s site-data settings.</p>
+    <h2>External links and direct contact</h2>
+    <p>Links to projects, products, social platforms, email and WhatsApp take you to other services. Information you choose to share through those services is also subject to their own policies and settings.</p>
+    <h2>Questions or changes to information</h2>
+    <p>For privacy questions, complaints, requests to access, correct or delete information, or to withdraw your consent, contact <a href={`mailto:${contact.email}`}>{contact.email}</a>. You can also use the <Link href="/#contact">direct contact options</Link>.</p>
+    <p>The separate BeerMug Filling <Link href="/privacy-policy">privacy policy</Link> and <Link href="/terms">terms</Link> apply to that mobile application, not this website.</p>
+  </LegalDocument>;
+}

@@ -1,0 +1,77 @@
+const API = 'https://app-3rconxdx6q-uc.a.run.app';
+const routes = {
+  status: ['GET','/auth/tfa/status'],
+  session: ['POST','/auth/tfa/verify-login'],
+  list: ['GET','/certificates'],
+  issue: ['POST','/certificates'],
+  count: ['GET','/certificates/verifications'],
+  verify: ['GET','/certificates/verify'],
+} as const;
+const reply = (body: unknown, status=200) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+
+async function boundedBody(request: Request): Promise<string> {
+  const reader = request.body?.getReader();
+  if (!reader) return '{}';
+  const decoder = new TextDecoder();
+  let total=0, body='';
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 4096) { await reader.cancel(); throw Error('oversize'); }
+      body += decoder.decode(value,{stream:true});
+    }
+    return body + decoder.decode();
+  } finally { reader.releaseLock(); }
+}
+
+export function createOperationsHandler(config: { admin: () => boolean; publicVerify: () => boolean; fetcher?: typeof fetch }) {
+  const requestUpstream = config.fetcher ?? fetch;
+  return async (request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+    const op = url.searchParams.get('op') ?? '';
+    if (!Object.hasOwn(routes,op)) return reply({error:'Unknown operation.'},404);
+    const [method,path] = routes[op as keyof typeof routes];
+    if (request.method !== method) return reply({error:'Method not allowed.'},405);
+    const publicOp = op === 'verify';
+    if (!(publicOp ? config.publicVerify() : config.admin())) return reply({error:'This service is not enabled yet.'},503);
+    const token = request.headers.get('authorization') ?? '';
+    if (!publicOp && !/^Bearer [^\s,]{1,8192}$/.test(token)) return reply({error:'Sign in required.'},401);
+    const target = new URL(path,API);
+    if (publicOp) {
+      const code = url.searchParams.get('code') ?? '';
+      if (!/^[a-zA-Z0-9_-]{1,80}$/.test(code)) return reply({error:'Invalid certificate ID.'},400);
+      target.searchParams.set('code',code);
+    }
+    const headers: Record<string,string> = {Accept:'application/json'};
+    if (!publicOp) headers.Authorization=token;
+    let body: string | undefined;
+    if (method==='POST') {
+      if (request.headers.get('origin') !== url.origin) return reply({error:'Invalid request origin.'},403);
+      try { body=await boundedBody(request); JSON.parse(body); }
+      catch { return reply({error:'Invalid request.'},400); }
+      headers['Content-Type']='application/json';
+    }
+    try {
+      // This session contract also prevents accidental access to the old deployment.
+      if (!publicOp && op !== 'status') {
+        const guard=await requestUpstream(new URL('/auth/tfa/status',API),{
+          headers:{Authorization:token,Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000),
+        });
+        if (!guard.ok) return reply({error:'Sign in again or check administrator access.'},guard.status===401?401:403);
+        const session=await guard.json();
+        if (session.requiresTotp!==true || session.tfaVerified!==true) return reply({error:'Authenticator verification required.'},403);
+      }
+      const response=await requestUpstream(target,{method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+      if (!response.ok) {
+        const status=[400,401,403,404,429].includes(response.status)?response.status:502;
+        return reply({error:status===502?'Operation not confirmed. Check existing records before retrying.':'Request rejected. Check your input or sign in again.'},status);
+      }
+      const data=await response.json();
+      if (publicOp) return reply(data.valid===true?{valid:true,certId:data.certId,course:data.course,issuedDate:data.issuedDate}:{valid:false});
+      if (op==='status' && data.requiresTotp!==true) return reply({error:'Secure backend not available.'},503);
+      return reply(data);
+    } catch { return reply({error:'Service unavailable. Please check before retrying.'},502); }
+  };
+}

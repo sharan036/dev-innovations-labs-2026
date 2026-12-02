@@ -1,0 +1,36 @@
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  turbopack: { root: process.cwd() },
+  // Former service pages are now sections of the single marketing page.
+  async redirects() {
+    return [...[
+      '/services',
+      '/services/web-development',
+      '/services/mobile-app-development',
+      '/services/ai-automation',
+      '/services/product-engineering',
+      '/services/cloud-devops',
+      '/services/web3-blockchain',
+    ].map(source => ({ source, destination: '/#services', permanent: false })),
+      { source: '/careers', destination: '/#hiring', permanent: false },
+      { source: '/projects', destination: '/#work', permanent: false },
+      ...['/admin-verify','/setup-tfa','/secure-dashboard','/dashboard/certificates','/dashboard/certificate-list','/dashboard/verify'].map(source=>({source,destination:'/admin-login',permanent:false})),
+
+    ];
+  },
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    }];
+  },
+};
+
+export default nextConfig;

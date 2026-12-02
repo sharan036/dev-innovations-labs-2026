@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760" role="img" aria-label="MODRAN concept illustration">
+  <defs>
+    <radialGradient id="bg" cx=".55" cy=".37" r=".8"><stop stop-color="#c0abff" stop-opacity=".24"/><stop offset="1" stop-color="#08131d"/></radialGradient>
+    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#c0abff" stop-opacity=".64"/><stop offset="1" stop-color="#132a38" stop-opacity=".8"/></linearGradient>
+    <pattern id="grid" width="57" height="57" patternUnits="userSpaceOnUse"><path d="M57 0H0V57" fill="none" stroke="#a1d4e0" stroke-opacity=".07"/></pattern>
+  </defs>
+  <rect width="1500" height="760" fill="#08131d"/>
+  <rect width="1500" height="760" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1500" height="760" fill="url(#grid)"/>
+  <path d="M52 88V52H88M1412 52h36v36M52 672v36h36M1412 708h36v-36" stroke="#c0abff" stroke-opacity=".7" stroke-width="2" fill="none"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="84" y="112" fill="#c2e0eb" font-size="23" letter-spacing="5">DEV INNOVATIONS LABS / PROJECT</text>
+    <text x="84" y="659" font-size="55" font-weight="700" fill="#f2fbff">MODRAN</text>
+    <text x="87" y="694" font-size="20" letter-spacing="3" fill="#c0abff">WEB3 PROTOCOL PROTOTYPE</text>
+    <text x="1415" y="694" text-anchor="end" fill="#adc6d1" font-size="17" letter-spacing="2">CONCEPT ILLUSTRATION</text>
+  </g>
+
+  <g transform="translate(795 364)" fill="none" stroke="#c0abff">
+    <path d="M0-220 290-107 290 104 0 220-290 104-290-107Z M0-220V220M-290-107 290 104m0-211-580 211M0-220 290 104-290 104Z" stroke-opacity=".40" stroke-width="3"/>
+    <ellipse rx="370" ry="124" transform="rotate(-14)" stroke-opacity=".35" stroke-width="2" stroke-dasharray="7 9"/>
+    <ellipse rx="370" ry="124" transform="rotate(14)" stroke-opacity=".35" stroke-width="2" stroke-dasharray="7 9"/>
+    <g fill="#152436" stroke-width="3"><circle cy="-220" r="22"/><circle cx="290" cy="-107" r="23"/><circle cx="290" cy="104" r="23"/><circle cy="220" r="22"/><circle cx="-290" cy="104" r="23"/><circle cx="-290" cy="-107" r="23"/></g>
+    <path d="M0-133 117-66 117 66 0 133-117 66-117-66Z" fill="url(#metal)" stroke="#e5d7ff" stroke-width="3"/>
+    <path d="M0-90 78-45 78 45 0 90-78 45-78-45Z M0-90V90M-78-45 78 45m0-90-156 90" stroke="#d9cfff" stroke-width="2.5" stroke-opacity=".85"/>
+    <circle r="21" fill="#eddfff" stroke="#c0abff" stroke-width="8"/>
+  </g>
+</svg>

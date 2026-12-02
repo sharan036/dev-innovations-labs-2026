@@ -1,0 +1,74 @@
+{
+  "colors": {
+    "ink": "#EEF5F8",
+    "inkStrong": "#080E14",
+    "navy": "#0A1721",
+    "navyLight": "#102936",
+    "cyan": "#03B1E3",
+    "cyanText": "#83DDF3",
+    "cyanPale": "#DDF7FF",
+    "surface": "#0B141D",
+    "white": "#FFFFFF",
+    "muted": "#A7B6C2",
+    "line": "#253640",
+    "focus": "#91EBFF"
+  },
+  "typography": {
+    "heading": "Space Grotesk Variable",
+    "body": "Inter Variable",
+    "bodySizePx": 16
+  },
+  "layout": {
+    "maxWidthPx": 1280,
+    "mobileBreakpointPx": 600,
+    "navBreakpointPx": 900,
+    "radiusPx": 14
+  },
+  "motion": {
+    "transitionMs": 200,
+    "reduceMotion": true,
+    "maximumPixelRatio": 1.5,
+    "targetFrameRate": 30
+  },
+  "lightColors": {
+    "ink": "#152D39",
+    "inkStrong": "#F8FCFD",
+    "navy": "#E8F2F6",
+    "navyLight": "#D9EAF1",
+    "cyan": "#03B1E3",
+    "cyanText": "#006B86",
+    "cyanPale": "#D9F2F9",
+    "surface": "#FFFFFF",
+    "white": "#FFFFFF",
+    "muted": "#4E626D",
+    "line": "#CADCE4",
+    "focus": "#006C87"
+  },
+  "theme": {
+    "initialPreference": "dark",
+    "fallback": "dark",
+    "storageKey": "dil-theme",
+    "darkSectionAlt": "#0B151E",
+    "lightSectionAlt": "#EAF3F7",
+    "darkCard": "#0A131B",
+    "lightCard": "#FFFFFF"
+  },
+  "header": {
+    "heightPx": {
+      "desktop": 94,
+      "tablet": 82,
+      "mobile": 76
+    },
+    "elevatedSurface": {
+      "dark": "#08151DEB",
+      "light": "#F8FCFDEC"
+    },
+    "elevatedBlurPx": 14,
+    "hideAfterPx": 120,
+    "scrollDirectionThresholdPx": 8,
+    "elevatedAfterPx": 40,
+    "hideTransitionMs": 520,
+    "labelRollTransitionMs": 500,
+    "menuRevealTransitionMs": 480
+  }
+}

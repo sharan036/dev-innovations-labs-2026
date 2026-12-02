@@ -1,5 +1,6 @@
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 const projects = [
   {
@@ -9,6 +10,7 @@ const projects = [
     image: "linear-gradient(135deg, hsl(186 100% 50% / 0.2) 0%, hsl(216 50% 15%) 100%)",
     imageUrl: "assets/projects/Heartfelt.png",
     tags: ["React Native", "Node.js", "PostgreSQL"],
+    url: "https://theheartfelt.in/",
   },
   {
     title: "ROAC | Rise of All Carriers",
@@ -17,6 +19,7 @@ const projects = [
     image: "linear-gradient(135deg, hsl(270 100% 50% / 0.2) 0%, hsl(216 50% 15%) 100%)",
     imageUrl: "assets/projects/theroac.png",
     tags: ["Next.js", "Node.js", "Stripe", "PostgreSQL"],
+    url: "https://www.theroac.com/",
   },
   {
     title: "Neuros",
@@ -25,6 +28,7 @@ const projects = [
     image: "linear-gradient(135deg, hsl(150 100% 50% / 0.2) 0%, hsl(216 50% 15%) 100%)",
     imageUrl: "assets/projects/Neuros.png",
     tags: ["React TypeScript", "Node.js",],
+    url: "https://neurosai.in/home/",
   },
   {
     title: "FitFathom",
@@ -33,10 +37,12 @@ const projects = [
     image: "linear-gradient(135deg, hsl(30 100% 50% / 0.2) 0%, hsl(216 50% 15%) 100%)",
     imageUrl: "assets/projects/FitFathom.png",
     tags: ["HTML", "CSS", "JavaScript", "PWA"],
+    url: "https://fitfathom.com/",
   },
 ];
 
 const Projects = () => {
+  const navigate = useNavigate();
   return (
     <section id="projects" className="py-12 section-gradient">
       <div className="container mx-auto px-4 lg:px-8">
@@ -50,7 +56,7 @@ const Projects = () => {
               Featured <span className="gradient-text">Case Studies</span>
             </h2>
           </div>
-          <Button variant="heroOutline" size="lg">
+          <Button variant="heroOutline" size="lg" onClick={() => navigate("/projects")}>
             View All Projects
             <ExternalLink className="ml-2 w-4 h-4" />
           </Button>
@@ -59,9 +65,12 @@ const Projects = () => {
         {/* Projects Grid */}
         <div className="grid md:grid-cols-2 gap-8">
           {projects.map((project, index) => (
-            <div
+            <a
               key={project.title}
-              className="group relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/50 transition-all duration-500 hover-lift"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/50 transition-all duration-500 hover-lift block"
             >
               {/* Project Image/Gradient */}
               <div
@@ -104,7 +113,7 @@ const Projects = () => {
                   ))}
                 </div>
               </div>
-            </div>
+            </a>
           ))}
         </div>
       </div>

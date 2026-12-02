@@ -1,0 +1,12 @@
+# Architecture decision records
+
+| ADR | Title | Status | Date |
+| --- | --- | --- | --- |
+| [0001](0001-isolate-nextjs-rebuild.md) | Isolate website v2 in apps/web | Accepted | 2026-12-02 |
+| [0002](0002-progressive-particle-hero.md) | Progressively enhanced particle hero | Accepted | 2026-12-02 |
+| [0003](0003-local-appearance.md) | Explicit local light/dark appearance | Accepted | 2026-12-02 |
+| [0004](0004-static-capability-routes.md) | Static capability routes and shared marketing chrome | Superseded | 2026-12-02 |
+| [0005](0005-single-page-marketing.md) | Keep marketing on one homepage | Accepted | 2026-12-02 |
+| [0006](0006-homepage-submissions.md) | Homepage inquiries and hiring via existing backend | Accepted for development | 2026-12-02 |
+| [0007](0007-legacy-legal-and-work-links.md) | Preserve legacy legal and work URLs | Accepted for development | 2026-12-02 |
+| [0008](0008-managed-admin-and-certificate-verification.md) | Managed administrator authentication and certificate routes | Candidate | 2026-12-02 |
