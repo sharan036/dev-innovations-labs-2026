@@ -136,7 +136,7 @@ npm run test:e2e
 npm run start
 ```
 
-The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps and ChatBridge use the owner-provided destinations; MODRAN links to its public GitHub prototype. HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
+The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
 
 ### Appearance
 

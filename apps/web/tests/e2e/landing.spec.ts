@@ -25,7 +25,8 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       await expect(page.getByRole('link', { name: 'Visit project: DIL Agent' })).toHaveAttribute('href', 'https://agent.devinnovations.co.in/');
       await expect(page.getByRole('link', { name: 'Visit project: LeadOps' })).toHaveAttribute('href', 'https://sharan036.github.io/LeadOps/');
       await expect(page.getByRole('link', { name: 'View in Chrome Web Store: ChatBridge' })).toHaveAttribute('href', 'https://chromewebstore.google.com/detail/gjplnkmabalogapddcpmpmncmidkmdkl?utm_source=item-share-cb');
-      await expect(page.getByRole('link', { name: 'View on GitHub: MODRAN' })).toHaveAttribute('href', 'https://github.com/sharan036/soulbound-flare');
+      await expect(page.getByRole('link', { name: 'Visit project: MODRAN' })).toHaveAttribute('href', 'https://soulbound-flare.vercel.app/');
+      await expect(page.getByRole('link', { name: 'Explore MODRAN' })).toHaveAttribute('href', 'https://soulbound-flare.vercel.app/');
       await expect(page.getByRole('link', { name: 'Explore Purrcels' })).toHaveAttribute('href', 'https://purrcels.devinnovations.co.in/');
       await expect(page.getByRole('link', { name: 'Send an inquiry' })).toHaveAttribute('href', /^mailto:hr@devinnovations\.co\.in/);
       await expect(page.getByRole('link', { name: 'Chat on WhatsApp' })).toHaveAttribute('href', /^https:\/\/api\.whatsapp\.com\//);

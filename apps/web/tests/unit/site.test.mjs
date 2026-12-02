@@ -20,7 +20,7 @@ test('portfolio and product references use HTTPS destinations and real names', (
     ['DIL Agent', 'https://agent.devinnovations.co.in/'],
     ['LeadOps', 'https://sharan036.github.io/LeadOps/'],
     ['ChatBridge', 'https://chromewebstore.google.com/detail/gjplnkmabalogapddcpmpmncmidkmdkl?utm_source=item-share-cb'],
-    ['MODRAN', 'https://github.com/sharan036/soulbound-flare'],
+    ['MODRAN', 'https://soulbound-flare.vercel.app/'],
   ]);
   assert.ok(projects.every(({ url, destination }) => destination === (new URL(url).hostname === 'github.com' ? 'github' : new URL(url).hostname === 'chromewebstore.google.com' ? 'store' : 'website')));
   assert.deepEqual(projects.slice(0, 2).map(({ image }) => image), ['/work/heartfelt.jpg', '/work/roac.jpg']);
