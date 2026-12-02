@@ -209,3 +209,10 @@ Preview defaults are safe: `DIL_SECURE_OPERATIONS_ENABLED=false` and `DIL_CERTIF
 ### Release candidate and hosting
 
 The rebuilt site requires a Next.js server for authenticated operations, verification and submission adapters. The legacy root Firebase Hosting configuration remains intact. The optional `apps/web/Dockerfile` builds a non-root standalone Node 22 server, with local environment files excluded from the build/upload. `firebase.next-preview.json` is a separate proposed rewrite configuration for Cloud Run and Firebase Hosting preview channels. Do not apply it to the live domain before owner approval. See [release checklist](docs/WEBSITE_RELEASE.md).
+
+### Branded credential tools
+
+The admin sign-in, authenticator setup/challenge, private certificate workspace and public certificate lookup now share the landing page's logo, typography, cyan accents, adaptive surfaces and remembered dark/light appearance. The registry supports local search of loaded certificates, status-aware totals, issuance with QR export and optional browser-local template composition. Public verification links from the homepage footer and continues to support the legacy QR URL. No authentication or API contract changes; live owner enrollment, actual certificate checks and production deployment remain release gates. Test-only presentation fixtures use synthetic data and do not expose a runtime login bypass.
+
+
+To review all authenticated UI states before real enrollment, run `npm run test:operations-ui` from `apps/web` after installing Playwright Chromium. This creates and removes an isolated local-only test copy and captures synthetic desktop/mobile screenshots under `test-results/operations-visual/`; it does not use Firebase credentials or execute real mutations. `npm run test:e2e` exercises the normal app without fixture routes.
