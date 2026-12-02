@@ -141,3 +141,13 @@ npm run preview
 | --- | --- | --- |
 | 2026-12-02 | Reviewed main and feature/services-page snapshots, branch comparison, commit history and source; retained feature branch work as the development baseline. Added this memory only. No website/application code changes, deployment, live API calls or runtime tests performed. | Establish reproducible development build and resolve P0 security/readiness findings before release. |
 
+## 10. From-scratch website rebuild (2026-12-02 IST)
+
+The user requested competitor website research, a new README and a project hierarchy for a fresh rebuild. The original Vite implementation remains a compatibility reference; its files and config stay intact while we build a new isolated application.
+
+- Documentation: [README.md](README.md), [docs/COMPETITOR_RESEARCH.md](docs/COMPETITOR_RESEARCH.md), [docs/PROJECT_HIERARCHY.md](docs/PROJECT_HIERARCHY.md).
+- Benchmarks: Net Solutions, Code Brew Labs, GeekyAnts, Simform, Appinventiv, Netguru and thoughtbot. Reviewed public first-party pages for positioning, services, evidence, engagement and navigation; did not measure traffic, rankings, conversion or visual performance.
+- Recommended identity: digital product engineering with original brand presentation, dedicated services, authentic case studies, first-party products, process, contact, careers and approved insights. The proposed hierarchy deliberately preserves legacy URLs and product legal/verification compatibility.
+- **Proposed architecture, not yet implemented:** Next.js App Router, compatible React/strict TS, Tailwind, typed content, server-only integrations, separate public and private areas and test/CI gates. Place new app in `apps/web/` so the old root Vite project is not destroyed. Hosting/runtime decision is deferred until assessed; Firebase Hosting/DNS remain unchanged.
+- P0 security findings in section 7 still stand. Do not carry forward the legacy admin/auth mechanism or expose operational records. Any existing data-store/backend migrations require a separate authorized plan.
+- Completed M0 planning and docs only. Next milestone M1 is fresh app scaffolding, original design system, CI and reproducible build. No runtime tests, external API mutations, production changes or deployment have been performed for this documentation milestone.

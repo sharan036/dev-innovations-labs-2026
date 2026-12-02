@@ -1,73 +1,135 @@
-# Welcome to your Lovable project
+# Dev Innovations Labs — Website v2
 
-## Project info
+**Engineering ideas into digital products.**
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Dev Innovations Labs is a digital product engineering company. This repository contains the original company website and the plan for a new, original website built from scratch: a customer-facing platform for showcasing capabilities, client work and products, generating qualified inquiries, publishing genuine openings, and supporting secure operational workflows.
 
-## How can I edit this code?
+- **Website:** https://devinnovations.co.in/
+- **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
+- **Active development:** `development`
+- **Status:** Research and architecture planning. The old site has been retained; the new application has not yet been scaffolded or deployed.
 
-There are several ways of editing your application.
+## Documentation
 
-**Use Lovable**
+| Document | Purpose |
+| --- | --- |
+| [PROJECT_MEMORY.md](PROJECT_MEMORY.md) | Living record of legacy architecture, decisions, risks, and progress |
+| [Competitor research](docs/COMPETITOR_RESEARCH.md) | Seven public technology-company website benchmarks, sourced observations and DIL-specific opportunities |
+| [Project hierarchy and architecture](docs/PROJECT_HIERARCHY.md) | Full sitemap, route structure, proposed code tree, integration/security boundaries, compatibility plan, and milestones |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## 1. Vision
 
-Changes made via Lovable will be committed automatically to this repo.
+Create a credible, distinctive, responsive website for startups and businesses looking for engineering partners. It should help visitors understand what we build, see genuine delivery evidence, and contact us easily.
 
-**Use your preferred IDE**
+Proposed business positioning: **digital product engineering** with a focus on web/mobile development, product design, AI & automation, cloud/DevOps and Web3. Confirm additional specialties, portfolio details, team claims and published offers with the owner before launch.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 2. Website modules
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+| Module | Purpose |
+| --- | --- |
+| Home | Brand promise, capabilities, selected projects/products, process, contact CTA |
+| Services | SEO-friendly capability pages with problems, deliverables, technology and work examples |
+| Work | Approved client case studies, project screenshots, DIL's contribution and real outcomes |
+| Products | First-party product catalog, accurate status and official product links (Purrcels is a candidate) |
+| About & process | Company overview, values, how we plan, design, engineer, test, launch and support |
+| Careers | Confirmed job listings, detail pages and secure application handling |
+| Insights | Owner-approved technical articles, product updates and engineering content |
+| Contact | Accessible, validated inquiry form and verified contact alternatives |
+| Legal | Accurate site policies while preserving historical product-specific policy URLs |
+| Certificate verification | Compatibility with existing QR links; minimal public verification |
+| Admin | Later, fully authorized internal inquiries/applications/certificates management; never release the prototype insecurely |
 
-Follow these steps:
+## 3. Architecture and recommended stack
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+| Area | Proposed v2 approach |
+| --- | --- |
+| Framework | Next.js App Router with compatible stable React and strict TypeScript |
+| Styling | Tailwind CSS, own reusable design system, accessible primitives and restrained motion |
+| Content | Typed source-controlled content initially; add MDX/CMS only if justified |
+| SEO | Framework-rendered HTML, unique metadata, canonical links, sitemap, accurate structured data |
+| Backend | Server-only integration and validation layer; audit existing Cloud Run services before migration |
+| Authentication | Verified server-side authentication, authorization, MFA/session lifecycle and audit controls |
+| Persistence | Preserve existing API/data contracts; consider PostgreSQL/object storage only if a replacement backend is approved |
+| Testing | ESLint, TypeScript checks, unit/integration tests and Playwright smoke tests |
+| Hosting | Compatible Next.js server runtime or managed hosting; select after deployment assessment. Existing Firebase Hosting remains unchanged. |
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Proposed architecture—not the installed stack. Do not assume every module has been implemented.
 
-# Step 3: Install the necessary dependencies.
-npm i
+## 4. Project organization
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```text
+dev-innovations-labs-2026/
+├── README.md
+├── PROJECT_MEMORY.md
+├── docs/
+│   ├── COMPETITOR_RESEARCH.md
+│   └── PROJECT_HIERARCHY.md
+├── apps/web/                       # future rebuild, isolated from legacy
+│   ├── public/                     # brand and optimized media
+│   ├── src/
+│   │   ├── app/                    # Next.js routes and server handlers
+│   │   ├── components/             # design system and shared sections
+│   │   ├── features/               # domain-specific functionality
+│   │   ├── content/                # approved site content
+│   │   ├── config/                 # site/navigation settings
+│   │   ├── schemas/                # shared validation
+│   │   ├── server/                 # protected integration/auth code
+│   │   ├── lib/                    # pure utilities
+│   │   └── types/
+│   └── tests/
+├── .github/workflows/              # future CI
+└── root legacy Vite app             # preserved until the new site is validated
 ```
 
-**Edit a file directly in GitHub**
+[View detailed page and folder hierarchy](docs/PROJECT_HIERARCHY.md).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 5. Development setup
 
-**Use GitHub Codespaces**
+Clone and switch to the ongoing development branch:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+git clone https://github.com/sharan036/dev-innovations-labs-2026.git
+cd dev-innovations-labs-2026
+git switch development
+```
 
-## What technologies are used for this project?
+### Current legacy app
 
-This project is built with:
+The existing root Vite app is still present. Use a supported Node version compatible with its Vite dependency; the baseline build has not yet been verified.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```sh
+npm ci
+npm run dev
+# Local legacy preview: http://localhost:8080
+npm run lint
+npx tsc --noEmit -p tsconfig.app.json
+npm run build
+```
 
-## How can I deploy this project?
+### New app (planned)
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+M1 will create `apps/web` with its own compatible pinned Node toolchain and npm lockfile. Once implemented, commands will be documented and verified; do not run `cd apps/web` until that directory exists. The root legacy application is not to be overwritten or removed during scaffolding.
 
-## Can I connect a custom domain to my Lovable project?
+## 6. Roadmap
 
-Yes, you can!
+- [x] Review legacy repository and preserve the latest existing work on `development`.
+- [x] Create a persistent project memory.
+- [x] Research competitor websites and define rebuild requirements and information architecture.
+- [ ] M1 — scaffold the isolated new application, original design system and CI.
+- [ ] M2 — build core marketing, capability, work and product pages.
+- [ ] M3 — implement validated contact, careers, content and legal pages.
+- [ ] M4 — complete verified backend/auth/certificate/admin integrations.
+- [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
+- [ ] M6 — controlled cutover on approved hosting, explicit release approval and rollback plan.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 7. Contribution and release rules
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+1. Read [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and [PROJECT_HIERARCHY.md](docs/PROJECT_HIERARCHY.md) before implementation. Update the memory when milestones, architecture decisions or evidence change.
+2. Use `development` as the integration branch; use focused topic branches for substantial changes. Keep existing `main` and `feature/services-page` history intact.
+3. No credentials, real applicant/customer records or private security findings in this public repository. Use environment configuration and safe test fixtures. Treat the legacy admin/auth prototype as a release blocker until privately reviewed and secured.
+4. Build original designs and copy. Use only approved company information, genuine projects, real results and owned/authorized imagery; no competitor content or unsupported claims.
+5. Retain the canonical domain, legacy legal URLs, public certificate verification links, existing backend contracts and data until migration has been tested and approved.
+6. Run install, lint, type-check, tests where available and production build; document actual results. Test on staging and don't send real production submissions as tests.
+7. Do not automatically deploy from this branch or change DNS, production hosting, backend records or payment/product systems. Release requires an explicit approval and a reversible cutover.
+
+This repository is the company website project, not the source repository for its individual products.
