@@ -142,6 +142,10 @@ The first page has navigation, six capability summaries, six selected projects (
 
 The restored dark landing page remains the default. The sun/moon button in the header switches between dark and light appearance; the selection is saved in browser storage. Both themes retain the original layout, logo, imagery, copy, portfolio and particle-scene interactions. The daylight edition changes colors only (including the static scene fallback and WebGL materials), with no additional dependencies. See [ADR 0003](docs/adr/0003-local-appearance.md).
 
+### Header motion
+
+The navigation now stays fixed, gains a frosted brand-colored surface after the initial scroll, slides out on deliberate downward scrolling past the hero and returns on upward scrolling. Desktop labels roll to a cyan accent on hover or keyboard focus, and the current section is underlined. The original responsive menu has a right-to-left reveal and an animated close icon. Reduced-motion preferences disable the rolling and automatic hiding; keyboard focus always reveals the bar. Both appearance modes are supported without a new dependency.
+
 ### Refresh live portfolio screenshots
 
 The two live-homepage images are local JPEG assets, so the landing page never embeds a third-party live iframe or calls a screenshot service at runtime. To update them from the current public websites:

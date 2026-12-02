@@ -52,5 +52,23 @@
     "lightSectionAlt": "#EAF3F7",
     "darkCard": "#0A131B",
     "lightCard": "#FFFFFF"
+  },
+  "header": {
+    "heightPx": {
+      "desktop": 94,
+      "tablet": 82,
+      "mobile": 76
+    },
+    "elevatedSurface": {
+      "dark": "#08151DEB",
+      "light": "#F8FCFDEC"
+    },
+    "elevatedBlurPx": 14,
+    "hideThresholdViewportRatio": 0.8,
+    "scrollDirectionThresholdPx": 8,
+    "elevatedAfterPx": 40,
+    "hideTransitionMs": 520,
+    "labelRollTransitionMs": 500,
+    "menuRevealTransitionMs": 480
   }
 }

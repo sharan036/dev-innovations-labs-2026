@@ -209,7 +209,7 @@ a:focus-visible,button:focus-visible { outline: 3px solid #91EBFF; outline-offse
   .header-inner { min-height: 82px; }
   .desktop-nav,.header-contact { display: none; }
   .menu-toggle { display: grid; place-items: center; width: 48px; height: 48px; color: var(--ink); border: 1px solid #7AB7D04D; background: #12334573; border-radius: 50%; cursor: pointer; }
-  .mobile-nav:not([hidden]) { display: flex; flex-direction: column; gap: 5px; padding: 12px 24px 22px; background: #0B1B27F4; border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); }
+  .mobile-nav { display: flex; flex-direction: column; gap: 5px; padding: 12px 24px 22px; background: #0B1B27F4; border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); }
   .mobile-nav>a:not(.button) { display: flex; align-items: center; min-height: 48px; color: #DBE9F1; font-size: 1rem; }
   .mobile-nav .button { margin-top: 9px; }
   .hero { min-height: 0; padding-top: 100px; }
@@ -244,7 +244,7 @@ a:focus-visible,button:focus-visible { outline: 3px solid #91EBFF; outline-offse
   .header-inner { min-height: 76px; }
   .brand-image { width: 86px; height: 53px; }
   .brand-image img { width: 103px; height: 103px; left: -8.7px; top: -25px; }
-  .mobile-nav:not([hidden]) { padding-inline: 18px; }
+  .mobile-nav { padding-inline: 18px; }
   .hero { padding-top: 88px; }
   .hero-grid { padding-top: 19px; }
   .hero h1 { font-size: clamp(2.78rem,11.35vw,4rem); letter-spacing: -.064em; }
@@ -381,10 +381,85 @@ a:focus-visible,button:focus-visible { outline: 3px solid #91EBFF; outline-offse
 @media(max-width:900px) {
   :root[data-theme='light'] .hero::before { background: linear-gradient(180deg,#F8FCFDD9 0%,#F8FCFDF0 18%,#F2FAFC8F 43%,#EAF5F933 73%,#F8FCFD 100%); }
   :root[data-theme='light'] .menu-toggle { background: #FFFFFFC9; border-color: #779AAE88; color: var(--ink); }
-  :root[data-theme='light'] .mobile-nav:not([hidden]) { background: #F8FCFDF5; }
+  :root[data-theme='light'] .mobile-nav { background: #F8FCFDF5; }
   :root[data-theme='light'] .mobile-nav>a:not(.button) { color: var(--header-text); }
 }
 
 :root[data-theme='light'] .process-node { box-shadow: 0 0 0 6px var(--section-alt); }
 :root[data-theme='light'] .contact-actions .button-dark { color: #06121A; background: var(--cyan); border-color: #79DAF4; }
 :root[data-theme='light'] .contact-actions .button-dark:hover { background: #9AE8FA; }
+
+
+/* DIL header motion: a fixed, direction-aware bar and clipped label roll.
+   The original nav dimensions, content and both brand palettes are retained. */
+:root { --header-height: 94px; --header-wash: #08151DEB; }
+:root[data-theme='light'] { --header-wash: #F8FCFDEC; }
+html { scroll-padding-top: calc(var(--header-height) + 26px); }
+.site-header {
+  position: fixed; isolation: isolate;
+  transition: transform .52s cubic-bezier(.22,.75,.24,1);
+}
+.site-header::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--header-wash); opacity: 0;
+  backdrop-filter: blur(14px) saturate(1.12);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  pointer-events: none; transition: opacity .38s ease;
+}
+.site-header[data-elevated='true']::before { opacity: 1; }
+.site-header[data-scroll-hidden='true']:not(:has(:focus-visible)) {
+  transform: translateY(-101%); pointer-events: none;
+}
+.site-header:has(:focus-visible) { transition-duration: 0s; }
+.desktop-nav a { position: relative; }
+.nav-label { display: block; height: 1.65em; overflow: hidden; line-height: 1.65; }
+.nav-roller { display: block; transition: transform .5s cubic-bezier(.19,.85,.25,1); }
+.nav-roller > span { display: block; }
+.nav-echo { color: var(--cyan-text); }
+.desktop-nav a:focus-visible .nav-roller { transform: translateY(-50%); }
+@media (hover:hover) and (pointer:fine) {
+  .desktop-nav a:hover .nav-roller { transform: translateY(-50%); }
+}
+.desktop-nav a[aria-current='location'] { color: var(--cyan-text); }
+.desktop-nav a[aria-current='location']::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 7px;
+  height: 1px; background: var(--cyan-text);
+}
+:root[data-theme='light'] .desktop-nav a[aria-current='location'] { color: var(--cyan-text); }
+.header-contact[aria-current='location'] { border-color: var(--cyan-text); }
+.menu-icon { display: block; position: relative; width: 23px; height: 20px; }
+.menu-icon span {
+  position: absolute; right: 0; height: 2px; border-radius: 2px; background: currentColor;
+  transition: transform .38s ease, width .38s ease;
+}
+.menu-icon span:first-child { top: 5px; width: 23px; }
+.menu-icon span:last-child { top: 12px; width: 15px; }
+.menu-toggle[aria-expanded='true'] .menu-icon span:first-child { transform: translateY(3.5px) rotate(45deg); }
+.menu-toggle[aria-expanded='true'] .menu-icon span:last-child { width: 23px; transform: translateY(-3.5px) rotate(-45deg); }
+@media (hover:hover) and (pointer:fine) {
+  .menu-toggle[aria-expanded='false']:hover .menu-icon span:first-child { width: 15px; }
+  .menu-toggle[aria-expanded='false']:hover .menu-icon span:last-child { width: 23px; }
+}
+@media(max-width:900px) {
+  :root { --header-height: 82px; }
+  .mobile-nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    max-height: calc(100dvh - var(--header-height)); overflow-y: auto;
+    visibility: hidden; opacity: 0; clip-path: inset(0 0 0 100%);
+    pointer-events: none;
+    transition: clip-path .48s cubic-bezier(.19,.85,.25,1), opacity .35s ease,
+      visibility 0s linear .48s;
+  }
+  .mobile-nav[data-open='true'] {
+    visibility: visible; opacity: 1; clip-path: inset(0); pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .mobile-nav>a[aria-current='location']:not(.button) { color: var(--cyan-text); }
+  :root[data-theme='light'] .mobile-nav>a[aria-current='location']:not(.button) { color: var(--cyan-text); }
+}
+@media(max-width:600px) { :root { --header-height: 76px; } }
+@media(prefers-reduced-motion:reduce) {
+  .site-header[data-scroll-hidden='true']:not(:has(:focus-visible)) { transform: none; pointer-events: auto; }
+  .desktop-nav a:hover .nav-roller,.desktop-nav a:focus-visible .nav-roller { transform: none; }
+  .mobile-nav { transition: none; }
+}
