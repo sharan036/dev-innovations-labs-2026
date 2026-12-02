@@ -5,4 +5,5 @@
 | [0001](0001-isolate-nextjs-rebuild.md) | Isolate website v2 in apps/web | Accepted | 2026-12-02 |
 | [0002](0002-progressive-particle-hero.md) | Progressively enhanced particle hero | Accepted | 2026-12-02 |
 | [0003](0003-local-appearance.md) | Explicit local light/dark appearance | Accepted | 2026-12-02 |
-| [0004](0004-static-capability-routes.md) | Static capability routes and shared marketing chrome | Accepted | 2026-12-02 |
+| [0004](0004-static-capability-routes.md) | Static capability routes and shared marketing chrome | Superseded | 2026-12-02 |
+| [0005](0005-single-page-marketing.md) | Keep marketing on one homepage | Accepted | 2026-12-02 |

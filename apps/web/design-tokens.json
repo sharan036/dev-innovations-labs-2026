@@ -70,23 +70,5 @@
     "hideTransitionMs": 520,
     "labelRollTransitionMs": 500,
     "menuRevealTransitionMs": 480
-  },
-  "services": {
-    "dark": {
-      "panel": "#0C1C26",
-      "alternate": "#0B151E",
-      "border": "#344C59",
-      "diagram": "#132B38",
-      "wire": "#6DC3E052",
-      "glow": "#03B1E319"
-    },
-    "light": {
-      "panel": "#FFFFFF",
-      "alternate": "#EAF3F7",
-      "border": "#BED6E0",
-      "diagram": "#DDEFF5",
-      "wire": "#1367815A",
-      "glow": "#03B1E313"
-    }
   }
 }

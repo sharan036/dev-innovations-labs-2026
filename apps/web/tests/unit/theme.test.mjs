@@ -39,8 +39,8 @@ test('primary text, muted text and cyan text meet 4.5:1 on main section and card
       .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
   }
   for (const [palette, surfaces] of [
-    [tokens.colors, [tokens.colors.inkStrong, tokens.theme.darkSectionAlt, tokens.theme.darkCard, tokens.services.dark.panel, tokens.services.dark.alternate, tokens.services.dark.diagram]],
-    [tokens.lightColors, [tokens.lightColors.inkStrong, tokens.theme.lightSectionAlt, tokens.theme.lightCard, tokens.services.light.panel, tokens.services.light.alternate, tokens.services.light.diagram]],
+    [tokens.colors, [tokens.colors.inkStrong, tokens.theme.darkSectionAlt, tokens.theme.darkCard]],
+    [tokens.lightColors, [tokens.lightColors.inkStrong, tokens.theme.lightSectionAlt, tokens.theme.lightCard]],
   ]) {
     for (const background of surfaces) {
       for (const foreground of [palette.ink, palette.muted, palette.cyanText]) {

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-02
 
-**Status:** Accepted for development, not deployed.
+**Status:** Superseded by [ADR 0005](0005-single-page-marketing.md); never deployed.
 
 ## Context
 

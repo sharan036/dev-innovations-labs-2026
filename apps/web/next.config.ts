@@ -1,17 +1,19 @@
 import type { NextConfig } from 'next';
-import { legacyServiceAliases, serviceHref } from './src/content/site';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
-  // Temporary migration redirects only for capabilities with approved equivalents.
+  // Former service pages are now sections of the single marketing page.
   async redirects() {
-    return Object.entries(legacyServiceAliases).map(([legacy, slug]) => ({
-      source: '/services',
-      has: [{ type: 'query', key: 'type', value: legacy }],
-      destination: serviceHref(slug),
-      permanent: false,
-    }));
+    return [
+      '/services',
+      '/services/web-development',
+      '/services/mobile-app-development',
+      '/services/ai-automation',
+      '/services/product-engineering',
+      '/services/cloud-devops',
+      '/services/web3-blockchain',
+    ].map(source => ({ source, destination: '/#services', permanent: false }));
   },
   async headers() {
     return [{

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { navigation, navigationHref, type NavigationContext } from '@/content/site';
+import { navigation } from '@/content/site';
 import { Brand } from './brand';
 import { ThemeToggle } from './theme-toggle';
 
@@ -71,10 +71,9 @@ function useHeaderScroll(menuOpen: boolean) {
   return { elevated, hidden, active };
 }
 
-export function Header({ context = 'home' }: Readonly<{ context?: NavigationContext }>) {
+export function Header() {
   const [open, setOpen] = useState(false);
   const { elevated, hidden, active } = useHeaderScroll(open);
-  const activeSection = context === 'services' ? '#services' : active;
 
   useEffect(() => {
     if (!open) return;
@@ -103,7 +102,7 @@ export function Header({ context = 'home' }: Readonly<{ context?: NavigationCont
         <Brand />
         <nav className="desktop-nav" aria-label="Main navigation">
           {navigation.map(({ label, href }) => (
-            <a key={href} href={navigationHref(href, context)} aria-current={activeSection === href ? 'location' : undefined}>
+            <a key={href} href={href} aria-current={active === href ? 'location' : undefined}>
               <span className="nav-label"><span className="nav-roller">
                 <span>{label}</span><span className="nav-echo" aria-hidden="true">{label}</span>
               </span></span>
@@ -119,7 +118,7 @@ export function Header({ context = 'home' }: Readonly<{ context?: NavigationCont
         </div>
       </div>
       <nav className="mobile-nav" aria-label="Mobile navigation" id="mobile-navigation" data-open={open} inert={!open} aria-hidden={!open}>
-        {navigation.map(({ label, href }) => <a key={href} href={navigationHref(href, context)} aria-current={activeSection === href ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
+        {navigation.map(({ label, href }) => <a key={href} href={href} aria-current={active === href ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
         <a className="button button-dark" href="#contact" aria-current={active === '#contact' ? 'location' : undefined} onClick={() => setOpen(false)}>Start a project</a>
       </nav>
     </header>

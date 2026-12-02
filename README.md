@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** M1 foundation and immersive 3D landing page implemented in `apps/web/`; legacy site retained, no deployment.
+- **Status:** M1 foundation and M2 single-page marketing experience implemented in `apps/web/`; legacy site retained, no deployment.
 
 ## Documentation
 
@@ -30,17 +30,17 @@ Proposed business positioning: **digital product engineering** with a focus on w
 
 | Module | Purpose |
 | --- | --- |
-| Home | Brand promise, capabilities, selected projects/products, process, contact CTA |
-| Services | SEO-friendly capability pages with problems, deliverables, technology and work examples |
-| Work | Approved client case studies, project screenshots, DIL's contribution and real outcomes |
-| Products | First-party product catalog, accurate status and official product links (Purrcels is a candidate) |
-| About & process | Company overview, values, how we plan, design, engineer, test, launch and support |
-| Careers | Confirmed job listings, detail pages and secure application handling |
-| Insights | Owner-approved technical articles, product updates and engineering content |
-| Contact | Accessible, validated inquiry form and verified contact alternatives |
-| Legal | Accurate site policies while preserving historical product-specific policy URLs |
-| Certificate verification | Compatibility with existing QR links; minimal public verification |
-| Admin | Later, fully authorized internal inquiries/applications/certificates management; never release the prototype insecurely |
+| Home (`/`) | Single marketing page: brand promise, services, work, products, process, about and contact |
+| `/#services` | Six existing capability summaries |
+| `/#work`, `/#products` | Approved projects and products, genuine images and official links |
+| `/#process`, `/#about` | Delivery approach and company overview |
+| `/#contact` | Email/WhatsApp contact; a validated inquiry form is a later functional improvement if approved |
+| Legal | Distinct policies, preserving historical product-specific URLs (planned, subject to review) |
+| Certificate verification | Preserve existing QR links and minimal public verification (planned) |
+| Careers / insights | Only if approved, with genuine listings or distinct original content |
+| Admin | Later, fully authorized internal workflows; never release the prototype insecurely |
+
+**Single-page decision:** The owner has rejected separate marketing directory and detail pages that duplicate existing homepage sections. Former service URLs redirect temporarily to `/#services`; they are not additional pages. No duplicate work, product, company, process or contact pages will be built. Separate routes require approval and a distinct purpose.
 
 ## 3. Architecture and recommended stack
 
@@ -136,7 +136,7 @@ npm run test:e2e
 npm run start
 ```
 
-The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. The services directory and all six service detail routes are implemented; individual work/case study, product, company, legal, careers and backend routes remain pending.
+The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. The homepage is the only marketing page. Legal, approved careers and backend workflows are not yet implemented.
 
 ### Appearance
 
@@ -145,21 +145,6 @@ The restored dark landing page remains the default. The sun/moon button in the h
 ### Header motion
 
 The navigation now stays fixed, gains a frosted brand-colored surface after the initial scroll, slides out when deliberately scrolling down beyond 120px and returns on upward scrolling. Desktop labels roll to a cyan accent on hover or keyboard focus, and the current section is underlined. The original responsive menu has a right-to-left reveal and an animated close icon. Reduced-motion preferences disable the rolling and automatic hiding; keyboard focus always reveals the bar. Both appearance modes are supported without a new dependency.
-
-### Services (M2.1)
-
-The landing page now links to `/services` and each capability's detail route. All seven pages are prerendered, use the shared DIL header/footer and appearance preference, and contain service-specific scope, use cases, delivery steps, related portfolio references where applicable, FAQs and contact actions.
-
-| Capability | Route |
-| --- | --- |
-| Web development | `/services/web-development` |
-| Mobile app development | `/services/mobile-app-development` |
-| AI & automation | `/services/ai-automation` |
-| Product engineering & UI/UX | `/services/product-engineering` |
-| Cloud & DevOps | `/services/cloud-devops` |
-| Web3 & blockchain | `/services/web3-blockchain` |
-
-Four matching legacy `/services?type=...` URLs temporarily redirect to the corresponding detail routes. Legacy cybersecurity/data analytics need approved successor content before cutover; their root Vite implementation is preserved. Every implemented service has distinct canonical metadata and enters the sitemap only when indexing is explicitly enabled. No new backend, submission flow or hosting change. See [ADR 0004](docs/adr/0004-static-capability-routes.md).
 
 ### Refresh live portfolio screenshots
 
@@ -180,13 +165,8 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] Create a persistent project memory.
 - [x] Research competitor websites and define rebuild requirements and information architecture.
 - [x] M1 — scaffold the isolated new application, original design system and CI configuration.
-- [ ] M2 — build core marketing, capability, work and product pages.
-  - [x] Landing page and section navigation.
-  - [x] M2.1 — services directory and six detail routes.
-  - [ ] M2.2 — selected work directory and case study pages.
-  - [ ] M2.3 — products directory and product detail pages.
-  - [ ] M2.4 — about and delivery process pages; consistent cross-route navigation.
-- [ ] M3 — implement validated contact, careers, content and legal pages.
+- [x] M2 — implement the single-page marketing website with service, work, product, process, about and contact sections; owner-approved content and legacy compatibility review remain before release.
+- [ ] M3 — plan and implement approved, distinct functionality: improve inquiries within the existing contact section, preserve required legal content, and add careers or insights only if approved and supported by genuine content.
 - [ ] M4 — complete verified backend/auth/certificate/admin integrations.
 - [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
 - [ ] M6 — controlled cutover on approved hosting, explicit release approval and rollback plan.
@@ -194,7 +174,7 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 ## 7. Contribution and release rules
 
 1. Read [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and [PROJECT_HIERARCHY.md](docs/PROJECT_HIERARCHY.md) before implementation. Update the memory when milestones, architecture decisions or evidence change.
-2. Use `development` as the integration branch; use focused topic branches for substantial changes. Keep existing `main` and `feature/services-page` history intact.
+2. Keep marketing content on the homepage, with no duplicate directory/detail pages. Use `development` as the integration branch; use focused topic branches for substantial changes. Keep existing `main` and `feature/services-page` history intact.
 3. No credentials, real applicant/customer records or private security findings in this public repository. Use environment configuration and safe test fixtures. Treat the legacy admin/auth prototype as a release blocker until privately reviewed and secured.
 4. Build original designs and copy. Use only approved company information, genuine projects, real results and owned/authorized imagery; no competitor content or unsupported claims.
 5. Retain the canonical domain, legacy legal URLs, public certificate verification links, existing backend contracts and data until migration has been tested and approved.

@@ -5,6 +5,7 @@ Read README.md, PROJECT_MEMORY.md, docs/PROJECT_HIERARCHY.md and docs/REQUIRED_S
 ## Scope and workflow
 
 - New website lives in `apps/web/` (Next.js App Router, strict TS, Tailwind). The root Vite app is legacy and must stay intact until an authorized cutover.
+- Keep marketing content on the single homepage using its section anchors. Do not add duplicate directories or detail pages for services, work, products, about, process or contact. Separate pages require owner-approved distinct content, functionality or legal requirements.
 - Use development as the integration branch, do not force push, deploy, alter DNS/hosting or migrate real data without explicit authorization.
 - Use exact known product/company data and owned assets. No invented metrics, client quotes, fake submissions or fake security.
 - Keep auth/credentials/server integration boundaries secure. Do not migrate legacy client-side auth or print legacy secret values.

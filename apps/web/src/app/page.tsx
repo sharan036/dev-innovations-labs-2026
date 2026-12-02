@@ -1,7 +1,5 @@
 import { Header } from '@/components/layout/header';
-import { Hero, Services, Work, Products, Process, About } from '@/components/sections/landing';
-import { Footer } from '@/components/layout/footer';
-import { Contact } from '@/components/sections/contact';
+import { Hero, Services, Work, Products, Process, About, Contact, Footer } from '@/components/sections/landing';
 import { site, contact } from '@/content/site';
 
 const organization = {
