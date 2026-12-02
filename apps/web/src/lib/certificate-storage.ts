@@ -11,3 +11,15 @@ export async function archiveCertificatePng(token:string,certId:string,png:Blob,
   if(!result||typeof result!=='object'||!('saved' in result)||result.saved!==true||!('certId' in result)||result.certId!==certId||!('objectPath' in result)||result.objectPath!==path)throw new CertificateArchiveError(502);
   return path;
 }
+
+export async function setCertificateImageVisibility(token:string,certId:string,visible:boolean,fetcher:typeof fetch=fetch):Promise<boolean>{
+  if(!/^[A-Za-z0-9_-]{1,80}$/.test(certId)||typeof visible!=='boolean')throw new CertificateArchiveError(400);
+  const response=await fetcher('/api/operations?op=imageVisibility',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({certId,public:visible}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(45000),
+  });
+  if(!response.ok)throw new CertificateArchiveError(response.status);
+  const data:unknown=await response.json();
+  if(!data||typeof data!=='object'||!('certId' in data)||data.certId!==certId||!('public' in data)||data.public!==visible)throw new CertificateArchiveError(502);
+  return visible;
+}

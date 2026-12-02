@@ -70,3 +70,26 @@ test('public verification renders a readable result in both themes and sizes',as
     }
   }
 });
+
+test('published certificate PNG appears on verification page and unavailable images do not invalidate the certificate',async({page})=>{
+  const png=Buffer.from(await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=600;canvas.height=400;const context=canvas.getContext('2d')!;context.fillStyle='#03b1e3';context.fillRect(0,0,600,400);context.fillStyle='white';context.font='30px sans-serif';context.fillText('SYNTHETIC CERTIFICATE',20,100);return canvas.toDataURL('image/png').split(',')[1]!;}),'base64');
+  let published=true,imageRequests=0;
+  await page.route('**/api/operations?op=verify&code=DIL-QA-IMAGE',route=>route.fulfill({json:{valid:true,certId:'DIL-QA-IMAGE',course:'Synthetic Training',issuedDate:'2026-12-03',imagePreviewEnabled:true}}));
+  await page.route('**/api/operations?op=image&code=DIL-QA-IMAGE',route=>{imageRequests++;expect(route.request().headers()['authorization']).toBeUndefined();return published?route.fulfill({contentType:'image/png',body:png}):route.fulfill({status:404,json:{error:'Unavailable'}});});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/verify/DIL-QA-IMAGE');
+  await expect(page.getByRole('heading',{name:'Valid certificate'})).toBeVisible();
+  const image=page.getByRole('img',{name:'Published certificate artwork for DIL-QA-IMAGE'});
+  await expect(image).toBeVisible();
+  await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(600);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  published=false;
+  await page.getByRole('button',{name:'Verify certificate'}).click();
+  await expect(page.getByText('No certificate image has been published for this ID.')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Valid certificate'})).toBeVisible();
+  await expect(image).toHaveCount(0);expect(imageRequests).toBe(2);
+  await page.route('**/api/operations?op=verify&code=DIL-INVALID-IMAGE',route=>route.fulfill({json:{valid:false,imagePreviewEnabled:true}}));
+  await page.goto('/verify/DIL-INVALID-IMAGE');
+  await expect(page.getByRole('heading',{name:'Certificate not found'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Certificate image'})).toHaveCount(0);
+});

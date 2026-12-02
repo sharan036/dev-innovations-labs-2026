@@ -51,9 +51,10 @@ for(const width of [390,1440]) {
   });
 }
 
-test('existing certificate image is composed, downloaded as PNG and PDF, and saved through mocked private Drive consent', async({page},testInfo)=>{
+test('existing certificate image is composed, downloaded, archived, published/hidden, and saved to mock Drive', async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:900});
-  let archived=0;
+  let archived=0;const publications:boolean[]=[];
+  await page.route('**/api/operations?op=imageVisibility',route=>{const request=route.request();expect(request.headers()['authorization']).toBe('Bearer synthetic-admin-token');const body=request.postDataJSON();expect(body.certId).toBe('DIL-QA-EXISTING');publications.push(body.public);return route.fulfill({json:{certId:body.certId,public:body.public}});});
   const objectPath='gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/DIL-QA-EXISTING.png';
   await page.route('**/api/operations?op=archive&certId=DIL-QA-EXISTING',async route=>{
     archived++;const request=route.request();expect(request.method()).toBe('POST');expect(request.headers()['authorization']).toBe('Bearer synthetic-admin-token');expect(request.headers()['content-type']).toBe('image/png');expect(request.postDataBuffer()?.subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
@@ -84,6 +85,14 @@ test('existing certificate image is composed, downloaded as PNG and PDF, and sav
   const pngDownload=page.waitForEvent('download');await page.getByRole('link',{name:'Download PNG'}).click();const png=await pngDownload;expect(png.suggestedFilename()).toBe('DIL-QA-EXISTING.png');expect(readFileSync(await png.path()).subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
   const pdfDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF'}).click();const pdf=await pdfDownload;expect(pdf.suggestedFilename()).toBe('DIL-QA-EXISTING.pdf');expect(readFileSync(await pdf.path()).subarray(0,5).toString()).toBe('%PDF-');
   await page.getByRole('button',{name:'Save PNG to certificate storage'}).click();await expect(page.getByText(objectPath,{exact:true})).toBeVisible();expect(archived).toBe(1);
+  const publish=page.getByRole('button',{name:'Publish image',exact:true});
+  await expect(publish).toBeDisabled();
+  await page.getByRole('checkbox',{name:'I have permission to make this certificate image public.'}).check();
+  await publish.click();
+  await expect(page.getByText('Published on the public verification page.',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Hide image',exact:true}).click();
+  await expect(page.getByText('Hidden from public verification.',{exact:true})).toBeVisible();
+  expect(publications).toEqual([true,false]);expect(archived).toBe(1);
   await expect(page.getByRole('button',{name:'Save PNG to Drive'})).toBeEnabled();
   await page.getByRole('button',{name:'Save PNG to Drive'}).click();
   await expect(page.getByRole('link',{name:'Open saved PNG in Drive'})).toHaveAttribute('href','https://drive.google.com/file/d/syntheticFileId/view');

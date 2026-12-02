@@ -241,3 +241,9 @@ DIL_CERTIFICATE_STORAGE_ENABLED=true
 ```
 
 Restart Next.js. Select a registered synthetic certificate, upload a template, preview its QR and choose **Save PNG to certificate storage**. Confirm the exact archived path in Cloud Console and that other users cannot read it. Check storage before retrying an uncertain result. Both flags default off; staging proof and owner privacy approval are still required.
+
+### Show archived PNG on certificate verification
+
+The matching backend supports an optional revocable public image preview. Enable `DIL_CERTIFICATE_PUBLIC_IMAGE_ENABLED=true` in the backend and website only after the approved bucket and prefix-specific read/metadata-update IAM configuration in the backend README are verified. Keep `DIL_CERTIFICATE_STORAGE_ENABLED=true` and `DIL_CERTIFICATE_VERIFICATION_ENABLED=true` on the website. All flags remain off by default.
+
+In the administrator portal select the **existing certificate ID**, archive its PNG once if missing, then confirm recipient permission and click **Publish image**. The existing `/verify/<certId>` page displays the original archived PNG below the valid certificate details in either theme. **Hide image** withdraws future public display without deleting the file or changing the spreadsheet. PDFs and local downloads are unchanged. No bucket URL or Drive OAuth token is exposed; the fixed same-origin image route verifies the ID and publication server-side. No private archive is automatically published. Previous Drive-only files are not migrated. See [ADR 0012](docs/adr/0012-opt-in-public-certificate-images.md).

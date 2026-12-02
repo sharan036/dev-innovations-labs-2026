@@ -65,3 +65,36 @@ test('archive propagates storage conflicts without retry and never forwards data
   const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,fetcher:async(url)=>String(url).includes('/auth/tfa/status')?json({requiresTotp:true,tfaVerified:true}):(writes++,Response.json({error:'sensitive'},{status:409}))});
   const response=await handler(req('archive&certId=DIL-QA',options));assert.equal(response.status,409);assert.equal(writes,1);assert.ok(!(await response.text()).includes('sensitive'));
 });
+
+test('verification returns only its bounded status and optional image capability, never a storage URL',async()=>{
+  const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,publicImage:enabled,fetcher:async()=>json({valid:true,certId:'DIL-QA',course:'Training',issuedDate:'2026-12-03',imagePreviewEnabled:true,name:'Private',imageUrl:'https://bad.invalid'})});
+  assert.deepEqual(await (await handler(req('verify&code=DIL-QA'))).json(),{valid:true,certId:'DIL-QA',course:'Training',issuedDate:'2026-12-03',imagePreviewEnabled:true});
+});
+test('public image proxy only forwards validated IDs and bounded PNGs, without credentials or caching',async()=>{
+  const calls=[];const png=new Uint8Array([137,80,78,71,13,10,26,10,1]);
+  const fetcher=async(url,options)=>{calls.push([String(url),options]);return new Response(png,{headers:{'Content-Type':'image/png','Set-Cookie':'private=1','Cache-Control':'public'}});};
+  const off=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,fetcher});
+  assert.equal((await off(req('image&code=DIL-QA'))).status,404);assert.equal(calls.length,0);
+  const handle=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,publicImage:enabled,fetcher});
+  assert.equal((await handle(req('image&code=../secret'))).status,400);assert.equal(calls.length,0);
+  const response=await handle(req('image&code=DIL-QA',{headers:auth}));
+  assert.equal(response.status,200);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),png);
+  assert.match(calls[0][0],/\/certificates\/image\?code=DIL-QA$/);assert.equal(calls[0][1].headers.Authorization,undefined);
+  assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(response.headers.get('x-content-type-options'),'nosniff');assert.equal(response.headers.get('set-cookie'),null);
+});
+test('public image proxy rejects oversized, wrong media, non-PNG and missing upstream data',async()=>{
+  for(const [upstream,status] of [[new Response('secret',{headers:{'Content-Type':'text/html'}}),502],[new Response('not PNG',{headers:{'Content-Type':'image/png'}}),502],[new Response(new Uint8Array(8*1024*1024+1),{headers:{'Content-Type':'image/png'}}),502],[Response.json({error:'private'},{status:404}),404]]){
+    const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,publicImage:enabled,fetcher:async()=>upstream});
+    const result=await handler(req('image&code=DIL-QA'));assert.equal(result.status,status);assert.ok(!(await result.text()).includes('secret'));
+  }
+});
+test('only verified admin sessions may change archive visibility with a strict boolean and fixed registered ID',async()=>{
+  const calls=[];const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,publicImage:enabled,fetcher:async(url,options)=>{calls.push([String(url),options]);return String(url).includes('/auth/tfa/status')?json({requiresTotp:true,tfaVerified:true}):json({certId:'DIL-QA',public:true});}});
+  const send=(body,headers={...auth,Origin:origin})=>handler(req('imageVisibility',{method:'POST',headers,body:JSON.stringify(body)}));
+  assert.equal((await send({certId:'DIL-QA',public:'true'})).status,400);
+  assert.equal((await send({certId:'../bad',public:true})).status,400);
+  assert.equal((await send({certId:'DIL-QA',public:true},{Origin:origin})).status,401);
+  assert.equal(calls.length,0);
+  assert.deepEqual(await (await send({certId:'DIL-QA',public:true})).json(),{certId:'DIL-QA',public:true});
+  assert.equal(calls.length,2);assert.match(calls[1][0],/\/certificates\/image-visibility$/);assert.equal(calls[1][1].body,JSON.stringify({certId:'DIL-QA',public:true}));
+});
