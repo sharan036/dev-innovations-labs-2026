@@ -1,0 +1,143 @@
+# Dev Innovations Labs — Project Memory
+
+Last reviewed: 2026-12-02 (IST)
+Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
+
+## 1. Project identity and baseline
+
+- Brand: **Dev Innovations Labs** (DIL).
+- Website / canonical domain: https://devinnovations.co.in/
+- Repository: https://github.com/sharan036/dev-innovations-labs-2026
+- Purpose: present the company's web, mobile, cloud, AI and Web3/product-engineering capabilities; showcase projects; generate qualified inquiries; publish careers; support certificate issuance and verification.
+- Default branch: `main`, reviewed at `e18619805c49b8274a8ab007de15b7b1da56a63a` (2026-01-08, "updated webpage").
+- Newer work: `feature/services-page`, reviewed at `b00edd0bf10c71ad00bffa058b9a669d9bc099d3` (2026-05-30, "updated code"). It is six commits ahead of main and zero behind.
+- Continued development branch: `development`, based on that newer feature tip so its existing work is preserved. Do not treat it as the deployed production branch.
+- GitHub listed no open issues or pull requests during the review. The backlog below is a proposed engineering plan rather than an approved release schedule.
+- Repository is public. Never record secrets, passwords, authentication tokens, applicant information, private customer records or operational credentials here.
+
+## 2. Architecture and stack (development baseline)
+
+The repository is a Vite single-page application, not a Next.js application or a complete backend monorepo.
+
+| Area | Existing implementation |
+| --- | --- |
+| Frontend | React and React DOM ^18.3.1, TypeScript ^5.8.3, Vite ^7.3.1, React SWC plugin |
+| UI | Tailwind CSS ^3.4.17, shadcn/ui and Radix primitives, Lucide icons, Sonner/toasts |
+| Routing | React Router DOM ^6.30.1 (BrowserRouter) |
+| State/data | React state/hooks, TanStack Query ^5.83.0 provider, Axios and fetch |
+| Forms | Zod, React Hook Form dependency; contact form has explicit schema validation |
+| Certificates | QRCode ^1.5.4, jsPDF ^4.2.0, HTML canvas |
+| Hosting config | Firebase Hosting serves `dist` with SPA fallback to `index.html` |
+| External services | Existing Google Cloud Run HTTP integrations for contact, hiring, authentication and certificates; backend implementation is not present in this repository |
+| Package managers | `package-lock.json` and legacy `bun.lockb` coexist; use npm and the npm lockfile consistently until a migration is explicitly agreed |
+
+Versions above are dependency ranges from the feature branch's package.json, not verified installed versions. The Vite upgrade from main's ^5.4.19 to ^7.3.1 needs a compatible Node runtime and a baseline install/build check.
+
+## 3. Source map
+
+| Path | Responsibility |
+| --- | --- |
+| `src/main.tsx`, `src/App.tsx` | Mount application, global providers and route definitions |
+| `src/pages/Index.tsx` | Homepage composition |
+| `src/components/layout/Header.tsx`, `Footer.tsx` | Shared navigation, brand, social links, WhatsApp links |
+| `src/components/sections/` | Hero, Services, About, Projects, Testimonials, Contact, CTA; Team and Stats exist but are disabled on the homepage |
+| `src/components/ui/` | Shared shadcn/Radix primitives, buttons and inputs |
+| `src/pages/ServicePage.tsx` | Service details, query-string selector, sidebar and contact card |
+| `src/pages/ProjectsPage.tsx` | Project showcase and external project links |
+| `src/pages/Careers.tsx` | Static job listings and application form |
+| `src/pages/PrivacyPolicy.tsx`, `Terms.tsx` | Existing legacy BeerMug Filling app legal pages |
+| `src/pages/AdminLogin.tsx`, `AdminVerify.tsx`, `TFAScreen.tsx`, `SecureDashboard.tsx`, `src/components/ProtectedRoute.tsx` | Admin/auth and dashboard prototype; requires security review |
+| `src/pages/CertificateGenerator.tsx`, `CertificateList.tsx`, `VerifyCertificate.tsx`, `PublicVerify.tsx`, `src/components/CertificateCanvas.jsx` | Certificate workflow, canvas/QR rendering and verification |
+| `src/index.css`, `tailwind.config.ts` | Design tokens, typography, shared animations |
+| `public/assets/`, `src/assets/templates/` | Existing brand, project, testimonial, service and certificate assets |
+| `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest` | SEO, metadata, favicon/manifest and discovery |
+| `vite.config.ts`, `firebase.json`, `.firebaserc` | Build and hosting configuration; verify the intended Firebase target before any deployment |
+
+## 4. Functional inventory
+
+### Homepage and public routes
+
+- `/`: Header → Hero → Services → About → Projects → Testimonials → Contact → CTA → Footer.
+- `/services?type=...`: six services (web development, mobile app development, cloud solutions, cybersecurity, data analytics and AI/ML); slugs are `webdevelopment`, `mobiledevelopment`, `cloudsolutions`, `cybersecurity`, `dataanalytics`, `aimachinelearning`.
+- `/projects`: HeartFelt (digital keepsakes; React Native/Node/PostgreSQL), ROAC / Rise of All Carriers (marketplace; Next.js/Node/PostgreSQL/Stripe), Neuros (AI-focused web application), FitFathom (fitness PWA). Treat descriptions and client claims as existing site copy, subject to owner confirmation rather than independent verification.
+- `/careers`: job cards and application modal using multipart form data (contact details, selected role, optional resume) to the existing hiring integration.
+- `/privacy-policy`, `/terms`: legacy app-specific legal text; preserve old URLs while reviewing separate company website and product policy requirements.
+- `/verify/:certId`: public certificate lookup and verification display.
+- Catch-all: NotFound page.
+- Contact: client validation (name, email, subject, message), anti-spam honeypot, loading/duplicate-submit guard, HTTP POST and success/error toast. Preserve functional inquiry flow and WhatsApp conversion links.
+- Feature branch adds detail pages, clickable project links, service images, expanded careers application flow, sitemap and favicon/manifest assets.
+
+### Internal workflows (not approved for release)
+
+- Admin login/verification, two-factor setup and dashboard; routes include `/admin-login`, `/admin-verify`, `/setup-tfa`, `/secure-dashboard`.
+- Certificate screens under `/dashboard/certificates`, `/dashboard/certificate-list`, `/dashboard/verify`.
+- Generator accepts an image template, puts a verification QR onto a canvas and offers PNG/PDF downloads. The remote upload integration still uses a placeholder; end-to-end authenticated registration, storage and verification have not been demonstrated.
+- Existing external API contracts must be checked against authorized backend documentation or a test environment; do not issue live mutations during casual frontend testing.
+
+## 5. Design and content continuity
+
+- Existing visual language: minimalist futuristic navy background and cyan accents, Space Grotesk for body/headings and JetBrains Mono for mono labels.
+- CSS theme tokens define background, foreground, primary, secondary, card, border, muted, cyan and navy shades; use tokens/shared components before creating bespoke variants.
+- Existing assets include company logo, hero portrait, project screenshots and service imagery. Reuse accurate brand assets; optimize large media without replacing it unnecessarily.
+- Keep the site responsive, accessible, keyboard-operable and clear. Preserve contrast, support reduced-motion preferences and avoid decorative animation that harms usability.
+- Maintain consistent "Dev Innovations Labs" branding; verify contact details, social URLs, projects, testimonials, roles, benefits and claims with owner-approved information (do not invent them).
+- Existing product websites are independent projects; do not modify their code or legal policies as part of this repository unless specifically requested.
+
+## 6. Development and verification workflow
+
+On future tasks, read this file and applicable repository instructions, check git status and latest branch state, then inspect relevant source before editing.
+
+```sh
+git clone https://github.com/sharan036/dev-innovations-labs-2026.git
+cd dev-innovations-labs-2026
+git switch development
+npm ci
+npm run dev
+# Vite dev server: port 8080
+npm run lint
+npx tsc --noEmit -p tsconfig.app.json
+npm run build
+npm run preview
+```
+
+- `npm run build` outputs `dist`; preview uses port 8080. A successful Vite build is not a substitute for explicit type-checking or runtime testing.
+- Package scripts currently have no dedicated test command; no CI workflow or automated test suite was seen in the reviewed tree. Establish baseline checks before changing functionality and add regression coverage incrementally.
+- Test public route deep links, services selector, mobile menu, contact/hiring validation/error/success (mock or staging API), legal links, keyboard navigation, responsive layout and build output.
+- Do not send real inquiries, applicant submissions, certificate writes or security probes to production while testing.
+- Test-only branches or preview environments should be used for sensitive changes. Keep changes reviewable; only merge/deploy after the agreed acceptance checks and explicit release approval.
+- `firebase.json` includes SPA rewrites, security-related response headers and long-lived static asset caching. Verify project/target and cache invalidation before a release; never change production hosting or DNS as a side effect of source work.
+
+## 7. Backlog / proposed sequence
+
+### P0 — Before any deployment of the newer branch
+1. Privately review the admin/auth implementation and current environment configuration. Move sensitive authentication entirely to an authorized server-side implementation, enforce permissions on API requests, secure the two-factor flow and session lifecycle, and rotate any exposed credentials. Do not publish further details or credential values in this public file.
+2. Verify that the certificate listing, issue/upload, verification and hiring integrations handle permissions, validation, rate limits, error states and privacy correctly on the backend. The code alone does not establish that the remote services do so.
+3. Run reproducible dependency install, lint, type-check, production build and smoke checks. Record results and resolve blockers before release.
+
+### P1 — Core website quality
+4. Refresh the README (currently a generic Lovable template); document actual local setup, build, verified environments and controlled deployment process.
+5. Fix orphan/placeholder CTAs and anchors, including contact privacy link and footer items for disabled/missing sections; remove duplicate contact anchor IDs and ensure shared links work from subpages.
+6. Complete the certificate generator's server-backed registration/storage flow and distinguish network failure from invalid certificate; verify unique IDs and public data minimization.
+7. Review careers and contact behavior (server-side validation, upload constraints, spam protection, consent/privacy, error states and accessibility).
+8. Retain legacy app legal paths while creating accurate company/site legal content if authorized. Verify SEO metadata, canonical URLs per page, sitemap, structured data, search-engine verification placeholders, link consistency and analytics/privacy disclosures.
+9. Improve responsive layout, media compression/lazy loading, animation accessibility, page performance, UI consistency and component/data reuse; audit the duplicate service-page source and unused components before deleting anything.
+
+### P2 — Future opportunities, not commitments
+10. Owner-approved portfolio updates (including new in-house products), service content, lead conversion and company branding improvements.
+11. Establish automated CI checks and browser smoke tests; add release logs and a repeatable preview/release checklist.
+
+## 8. Guardrails for continuation
+
+- Prefer `development` for ongoing work; create focused sub-branches from it for larger changes. Keep `main` and the original feature branch intact until review and approval.
+- Preserve the canonical company domain, existing public URLs, live integrations and user/customer data unless a migration is explicitly planned.
+- Do not assume the website's deployed revision from GitHub branch names. Confirm production hosting and backend separately when relevant.
+- No secrets or real client/applicant/certificate data in source, public documentation, screenshots, or logs; keep private operational findings out of the public repo.
+- Record every material architecture decision, relevant completed work, unresolved issue, verification evidence and next step below. Keep facts distinct from proposals.
+- Update this memory as changes are implemented so future sessions can resume from the repository, not unreliable recollection.
+
+## 9. Session / decision log
+
+| Date (IST) | Decision / evidence | Next step |
+| --- | --- | --- |
+| 2026-12-02 | Reviewed main and feature/services-page snapshots, branch comparison, commit history and source; retained feature branch work as the development baseline. Added this memory only. No website/application code changes, deployment, live API calls or runtime tests performed. | Establish reproducible development build and resolve P0 security/readiness findings before release. |
+
