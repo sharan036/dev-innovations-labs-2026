@@ -67,3 +67,14 @@ The Indian Digital Personal Data Protection Act, 2023 and final DPDP Rules, 2025
 ## 6. Local test evidence
 
 Clean `npm ci`, ESLint, strict TypeScript, 22/22 unit tests (submission adapter 99.38% line coverage), production build, and 38/38 Chromium Playwright checks passed using the production build and mock upstream. See the project memory for scope and limitations. No production records created, and no live Google Sheet integration pass is claimed.
+
+## 7. Owner-authorized live legacy smoke test (2026-12-02 IST)
+
+At the owner's explicit request and subsequent confirmation, sent exactly one clearly marked synthetic contact inquiry and one synthetic hiring application through the **currently deployed legacy website**, while the rebuilt site's forwarding gate remained off. Direct Cloud Run connectivity from the isolated development environment timed out before any POST. The live website provided the alternative path. No genuine applicant data, résumé or credentials were used; neither request was retried.
+
+| Route | Test marker | Observed result |
+| --- | --- | --- |
+| Contact | `DIL-SHEET-20261202-7146-C` | The legacy form cleared after sending; checked its source and confirmed reset occurs after a successful Axios POST. Backend acknowledgement observed indirectly; row not independently confirmed. |
+| Hiring | `DIL-SHEET-20261202-7146-H` | Legacy frontend displayed `Internal Server Error` returned by the backend. No confirmation of write; do not retry until owner checks whether a partial write occurred. |
+
+The owner will check the existing Sheet for both names (`DIL QA Contact 7146`, `DIL QA Hiring 7146`) and report the destination tab and row presence. No data cleanup was performed. An acknowledged contact submission does not establish durable Sheet storage, and the hiring error does not prove that no row was written. Root-cause diagnosis requires authorized backend configuration/log inspection; credentials and actual applicant records must not be shared. The full release checklist remains open. This limited owner-authorized live smoke test is not a successful staged end-to-end acceptance of the rebuilt website.
