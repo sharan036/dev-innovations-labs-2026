@@ -4,6 +4,7 @@ export const runtime = 'nodejs';
 const handler=createOperationsHandler({
   admin:()=>process.env.DIL_SECURE_OPERATIONS_ENABLED==='true',
   publicVerify:()=>process.env.DIL_CERTIFICATE_VERIFICATION_ENABLED==='true',
+  archive:()=>process.env.DIL_CERTIFICATE_STORAGE_ENABLED==='true',
 });
 export const GET=handler;
 export const POST=handler;

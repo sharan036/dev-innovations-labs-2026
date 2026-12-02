@@ -229,3 +229,15 @@ GOOGLE_DRIVE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
 ```
 
 Do not add a client secret or service account key. Restart Next.js after changing local configuration. On **Save PNG to Drive**, Google prompts for consent to create files in the selected account. The app rechecks the secure administrator session, then transfers only the composed PNG directly to Google using a short-lived access token and the `drive.file` scope. New files use the selected account's My Drive defaults; the app does not publish them or create sharing permissions. Verify account and sharing/retention policy before uploading real recipient artwork. Successful uploads expose the confirmed Drive file link; uncertain results are not retried automatically. Check Drive before retrying. Local PNG/PDF exports remain available even without OAuth setup. The legacy placeholder upload endpoint is intentionally not used. See [ADR 0010](docs/adr/0010-private-certificate-artwork-export.md).
+
+### Private Firebase Cloud Storage certificate archive
+
+The optional primary archive saves the composed PNG (up to 8 MiB) under `gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/<certId>.png` from the same authenticated workspace. It never replaces existing objects or changes old certificates. The server forwards bytes only after TOTP verification to the fixed backend archive route; the backend verifies the registered certificate and uses a create-only Cloud Storage write. No browser Storage credentials or Drive consent is needed. PNG/PDF downloads remain local; Google Drive export stays optional and is hidden when unconfigured.
+
+Enable only after deploying the matching Dev-backend archive route and approving the HeartFelt bucket's privacy, effective IAM, Firebase Storage rules and retention. The existing Cloud Functions runtime identity needs a conditional `roles/storage.objectCreator` grant restricted to the archive prefix; uniform bucket-level access must already be enabled. Do not change existing bucket access/rules blindly. See the backend README and [ADR 0011](docs/adr/0011-private-certificate-cloud-archive.md). In `apps/web/.env.local`:
+
+```env
+DIL_CERTIFICATE_STORAGE_ENABLED=true
+```
+
+Restart Next.js. Select a registered synthetic certificate, upload a template, preview its QR and choose **Save PNG to certificate storage**. Confirm the exact archived path in Cloud Console and that other users cannot read it. Check storage before retrying an uncertain result. Both flags default off; staging proof and owner privacy approval are still required.

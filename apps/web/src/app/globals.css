@@ -626,6 +626,7 @@ html { scroll-padding-top: calc(var(--header-height) + 26px); }
 .operations-drive-panel { display:grid; gap:9px; border:1px solid var(--line); border-radius:9px; padding:14px; background:var(--ink-strong); }
 .operations-drive-panel h3 { font-size:1rem; margin-bottom:5px; }
 .operations-drive-panel .button { justify-content:center; white-space:normal; }
+.operations-archive-path { overflow-wrap:anywhere; font-family:var(--font-mono); }
 .operations-disclosure { border:1px solid var(--line); padding:12px; border-radius:8px; }
 .operations-disclosure summary { color:var(--cyan-text); font-size:.85rem; cursor:pointer; min-height:30px; }
 .operations-disclosure p { padding-top:9px; }

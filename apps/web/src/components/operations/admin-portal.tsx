@@ -8,6 +8,7 @@ import { AdminAccess } from './admin-access';
 import { CertificateWorkspace, type Certificate } from './certificate-workspace';
 import { certificatePdf, downloadCertificate, makeCertificateArtwork, type CertificateArtwork } from '@/lib/certificate-artwork';
 import { googleDriveOAuth, requestDriveToken, uploadCertificatePng, type DriveFile } from '@/lib/certificate-drive';
+import { archiveCertificatePng, CertificateArchiveError } from '@/lib/certificate-storage';
 
 type Stage='login'|'enrollment'|'challenge'|'dashboard';
 const canonical='https://devinnovations.co.in';
@@ -27,13 +28,14 @@ async function operation(user:User,op:string,body?:Record<string,string>) {
   if(!response.ok) throw Error('Operation not confirmed. Check existing records or sign in again.');
   return response.json();
 }
-export function AdminPortal({enabled,config,driveClientId}:Readonly<{enabled:boolean;config:FirebaseOptions;driveClientId:string}>) {
+export function AdminPortal({enabled,config,driveClientId,archiveEnabled}:Readonly<{enabled:boolean;config:FirebaseOptions;driveClientId:string;archiveEnabled:boolean}>) {
   const [stage,setStage]=useState<Stage>('login'),[user,setUser]=useState<User|null>(null),[resolver,setResolver]=useState<MultiFactorResolver|null>(null);
   const [secret,setSecret]=useState<TotpSecret|null>(null),[qr,setQr]=useState(''),[otp,setOtp]=useState('');
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[certs,setCerts]=useState<Certificate[]>([]),[count,setCount]=useState<number|null>(null);
   const [recordsReady,setRecordsReady]=useState(false);
   const [name,setName]=useState(''),[course,setCourse]=useState(''),[issued,setIssued]=useState<Certificate|null>(null),[certQr,setCertQr]=useState('');
   const [image,setImage]=useState<CertificateArtwork|null>(null),[driveFile,setDriveFile]=useState<DriveFile|null>(null);
+  const [archivePath,setArchivePath]=useState('');
   useEffect(()=>()=>{if(image) URL.revokeObjectURL(image.url);},[image]);
   async function load(owner:User){
     const rows=await operation(owner,'list');if(!Array.isArray(rows)) throw Error('Certificate list unavailable.');
@@ -77,7 +79,7 @@ export function AdminPortal({enabled,config,driveClientId}:Readonly<{enabled:boo
       }
     }catch{setMessage('Verification failed. Use a current authenticator code or sign in again.');}finally{setBusy(false);}
   }
-  function clearExport(){setIssued(null);setCertQr('');setImage(null);setDriveFile(null);}
+  function clearExport(){setIssued(null);setCertQr('');setImage(null);setDriveFile(null);setArchivePath('');}
   async function prepareExport(record:Certificate) {
     const qr=await QRCode.toDataURL(canonical+'/verify/'+encodeURIComponent(record.certId),{width:512,margin:4});
     setIssued(record);setCertQr(qr);
@@ -95,7 +97,7 @@ export function AdminPortal({enabled,config,driveClientId}:Readonly<{enabled:boo
   }
   async function template(file: File) {
     if(busy || !user || !certQr) return;
-    setImage(null);setDriveFile(null);setBusy(true);setMessage('');
+    setImage(null);setDriveFile(null);setArchivePath('');setBusy(true);setMessage('');
     try { setImage(await makeCertificateArtwork(file,certQr)); }
     catch { setMessage('Could not generate certificate image. Check template size and format.'); }
     finally { setBusy(false); }
@@ -128,10 +130,18 @@ export function AdminPortal({enabled,config,driveClientId}:Readonly<{enabled:boo
       setMessage('Certificate PNG saved to Google Drive.');
     }catch {setMessage('Drive upload not confirmed. Check your Drive before retrying.');}finally{setBusy(false);}
   }
+  async function saveArchive() {
+    if(!user||!issued||!image||!archiveEnabled||busy||archivePath)return;
+    setBusy(true);setMessage('');
+    try {setArchivePath(await archiveCertificatePng(await user.getIdToken(),issued.certId,image.blob));setMessage('Certificate PNG archived securely in Cloud Storage.');}
+    catch(error){setMessage(error instanceof CertificateArchiveError&&error.status===409?'Certificate already archived. Existing file was not replaced.':error instanceof CertificateArchiveError&&error.status===503?'Certificate storage is not configured.':'Certificate archive not confirmed. Check storage before retrying.');}
+    finally{setBusy(false);}
+  }
   return <OperationsFrame kind="admin">
     {enabled && stage === 'dashboard' && user ? <CertificateWorkspace
       busy={busy} message={message} certs={certs} recordsReady={recordsReady} count={count}
       name={name} course={course} issued={issued} certQr={certQr} image={image} driveClientId={driveClientId} driveFile={driveFile}
+      archiveEnabled={archiveEnabled} archivePath={archivePath} onSaveArchive={saveArchive}
       onNameChange={setName} onCourseChange={setCourse} onIssue={issue} onRefresh={refresh} onLogout={logout} onTemplate={template}
       onSelectCertificate={selectCertificate} onDownloadPdf={downloadPdf} onSaveDrive={saveDrive}
     /> : <AdminAccess enabled={enabled} stage={stage === 'dashboard' ? 'login' : stage} busy={busy} message={message}

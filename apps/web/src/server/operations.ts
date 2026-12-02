@@ -5,9 +5,24 @@ const routes = {
   list: ['GET','/certificates'],
   issue: ['POST','/certificates'],
   count: ['GET','/certificates/verifications'],
+  archive: ['POST','/certificates/archive'],
   verify: ['GET','/certificates/verify'],
 } as const;
 const reply = (body: unknown, status=200) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+const MAX_ARCHIVE_BYTES=8*1024*1024;
+
+async function boundedImage(request:Request):Promise<ArrayBuffer> {
+  const reader=request.body?.getReader();
+  if(!reader)throw Error('empty image');
+  const chunks:Uint8Array[]=[];let total=0;
+  try {
+    for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
+      if(total>MAX_ARCHIVE_BYTES){await reader.cancel();throw Error('oversize');}chunks.push(value);}
+    if(!total)throw Error('empty image');
+    const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+    return bytes.buffer;
+  }finally{reader.releaseLock();}
+}
 
 async function boundedBody(request: Request): Promise<string> {
   const reader = request.body?.getReader();
@@ -26,7 +41,7 @@ async function boundedBody(request: Request): Promise<string> {
   } finally { reader.releaseLock(); }
 }
 
-export function createOperationsHandler(config: { admin: () => boolean; publicVerify: () => boolean; fetcher?: typeof fetch }) {
+export function createOperationsHandler(config: { admin: () => boolean; publicVerify: () => boolean; archive?:()=>boolean; fetcher?: typeof fetch }) {
   const requestUpstream = config.fetcher ?? fetch;
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url);
@@ -35,7 +50,9 @@ export function createOperationsHandler(config: { admin: () => boolean; publicVe
     const [method,path] = routes[op as keyof typeof routes];
     if (request.method !== method) return reply({error:'Method not allowed.'},405);
     const publicOp = op === 'verify';
+    const archiveOp=op==='archive';
     if (!(publicOp ? config.publicVerify() : config.admin())) return reply({error:'This service is not enabled yet.'},503);
+    if(archiveOp&&!config.archive?.())return reply({error:'Certificate storage is not enabled.'},503);
     const token = request.headers.get('authorization') ?? '';
     if (!publicOp && !/^Bearer [^\s,]{1,8192}$/.test(token)) return reply({error:'Sign in required.'},401);
     const target = new URL(path,API);
@@ -44,18 +61,25 @@ export function createOperationsHandler(config: { admin: () => boolean; publicVe
       if (!/^[a-zA-Z0-9_-]{1,80}$/.test(code)) return reply({error:'Invalid certificate ID.'},400);
       target.searchParams.set('code',code);
     }
+    if(archiveOp){const id=url.searchParams.get('certId')??'';if(!/^[a-zA-Z0-9_-]{1,80}$/.test(id))return reply({error:'Invalid certificate ID.'},400);target.searchParams.set('certId',id);}
     const headers: Record<string,string> = {Accept:'application/json'};
     if (!publicOp) headers.Authorization=token;
-    let body: string | undefined;
+    let body: string | ArrayBuffer | undefined;
     if (method==='POST') {
       const origin=request.headers.get('origin');
       const host=request.headers.get('host');
       const allowed=new Set([url.origin,'https://devinnovations.co.in']);
       if(host&&/^[a-z0-9.\-]+(?::\d+)?$/i.test(host)) allowed.add(url.protocol+'//'+host);
       if(!origin||!allowed.has(origin)||request.headers.get('sec-fetch-site')==='cross-site') return reply({error:'Invalid request origin.'},403);
-      try { body=await boundedBody(request); JSON.parse(body); }
-      catch { return reply({error:'Invalid request.'},400); }
-      headers['Content-Type']='application/json';
+      if(archiveOp){
+        if(request.headers.get('content-type')!=='image/png'||(request.headers.get('content-encoding')??'identity')!=='identity')return reply({error:'PNG image required.'},415);
+        try{body=await boundedImage(request);}catch(error){return reply({error:'Invalid or oversized certificate image.'},error instanceof Error&&error.message==='oversize'?413:400);}
+        headers['Content-Type']='image/png';
+      }else{
+        try { body=await boundedBody(request); JSON.parse(body); }
+        catch { return reply({error:'Invalid request.'},400); }
+        headers['Content-Type']='application/json';
+      }
     }
     try {
       // This session contract also prevents accidental access to the old deployment.
@@ -67,9 +91,9 @@ export function createOperationsHandler(config: { admin: () => boolean; publicVe
         const session=await guard.json();
         if (session.requiresTotp!==true || session.tfaVerified!==true) return reply({error:'Authenticator verification required.'},403);
       }
-      const response=await requestUpstream(target,{method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+      const response=await requestUpstream(target,{method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(archiveOp?30000:15000)});
       if (!response.ok) {
-        const status=[400,401,403,404,429].includes(response.status)?response.status:502;
+        const status=(archiveOp?[400,401,403,404,409,413,415,429,503]:[400,401,403,404,429]).includes(response.status)?response.status:502;
         return reply({error:status===502?'Operation not confirmed. Check existing records before retrying.':'Request rejected. Check your input or sign in again.'},status);
       }
       const data=await response.json();

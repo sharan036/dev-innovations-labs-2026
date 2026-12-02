@@ -13,5 +13,5 @@ export default function AdminPage() {
   const enabled=process.env.DIL_SECURE_OPERATIONS_ENABLED==='true'&& !!config.apiKey&&!!config.authDomain&&!!config.appId;
   const drive=process.env.GOOGLE_DRIVE_WEB_CLIENT_ID??'';
   const driveClientId=enabled&&process.env.DIL_CERTIFICATE_DRIVE_ENABLED==='true'&&validDriveClientId(drive)?drive:'';
-  return <AdminPortal enabled={enabled} config={config} driveClientId={driveClientId}/>;
+  return <AdminPortal enabled={enabled} config={config} driveClientId={driveClientId} archiveEnabled={enabled&&process.env.DIL_CERTIFICATE_STORAGE_ENABLED==='true'}/>;
 }

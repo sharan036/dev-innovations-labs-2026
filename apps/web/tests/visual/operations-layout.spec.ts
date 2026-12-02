@@ -53,6 +53,12 @@ for(const width of [390,1440]) {
 
 test('existing certificate image is composed, downloaded as PNG and PDF, and saved through mocked private Drive consent', async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:900});
+  let archived=0;
+  const objectPath='gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/DIL-QA-EXISTING.png';
+  await page.route('**/api/operations?op=archive&certId=DIL-QA-EXISTING',async route=>{
+    archived++;const request=route.request();expect(request.method()).toBe('POST');expect(request.headers()['authorization']).toBe('Bearer synthetic-admin-token');expect(request.headers()['content-type']).toBe('image/png');expect(request.postDataBuffer()?.subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
+    await route.fulfill({json:{saved:true,certId:'DIL-QA-EXISTING',objectPath}});
+  });
   await page.route('https://accounts.google.com/gsi/client',route=>route.fulfill({contentType:'application/javascript',body:`window.google={accounts:{oauth2:{initTokenClient:(options)=>({requestAccessToken:()=>options.callback({access_token:'synthetic-drive-token',scope:'https://www.googleapis.com/auth/drive.file'})})}}};`}));
   const uploads:string[]=[];
   await page.route('https://www.googleapis.com/upload/drive/v3/files?**',async route=>{
@@ -77,6 +83,7 @@ test('existing certificate image is composed, downloaded as PNG and PDF, and sav
   await expect(page.getByText('900 × 650 px')).toBeVisible();
   const pngDownload=page.waitForEvent('download');await page.getByRole('link',{name:'Download PNG'}).click();const png=await pngDownload;expect(png.suggestedFilename()).toBe('DIL-QA-EXISTING.png');expect(readFileSync(await png.path()).subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
   const pdfDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF'}).click();const pdf=await pdfDownload;expect(pdf.suggestedFilename()).toBe('DIL-QA-EXISTING.pdf');expect(readFileSync(await pdf.path()).subarray(0,5).toString()).toBe('%PDF-');
+  await page.getByRole('button',{name:'Save PNG to certificate storage'}).click();await expect(page.getByText(objectPath,{exact:true})).toBeVisible();expect(archived).toBe(1);
   await expect(page.getByRole('button',{name:'Save PNG to Drive'})).toBeEnabled();
   await page.getByRole('button',{name:'Save PNG to Drive'}).click();
   await expect(page.getByRole('link',{name:'Open saved PNG in Drive'})).toHaveAttribute('href','https://drive.google.com/file/d/syntheticFileId/view');
@@ -91,4 +98,5 @@ test('existing certificate image is composed, downloaded as PNG and PDF, and sav
   await page.getByLabel('Select an existing certificate').selectOption('DIL-QA-FIXTURE');
   await expect(page.getByAltText('Certificate preview with verification QR')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Open saved PNG in Drive'})).toHaveCount(0);
+  await expect(page.getByText(objectPath,{exact:true})).toHaveCount(0);
 });

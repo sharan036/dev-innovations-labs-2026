@@ -6,18 +6,20 @@ import Script from 'next/script';
 import { ArrowUpRight, BadgeCheck, CloudUpload, FileBadge, Download, Info, LockKeyhole, LogOut, Plus, QrCode, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import type { CertificateArtwork } from '@/lib/certificate-artwork';
 import type { DriveFile } from '@/lib/certificate-drive';
+import { MAX_CERTIFICATE_ARCHIVE_BYTES } from '@/lib/certificate-storage';
 
 export type Certificate = Readonly<{certId:string;name:string;course:string;issuedDate:string}>;
 type WorkspaceProps = Readonly<{
   busy: boolean; message: string; certs: readonly Certificate[]; recordsReady: boolean; count: number | null;
   name: string; course: string; issued: Certificate | null; certQr: string; image: CertificateArtwork | null;
   driveClientId:string; driveFile:DriveFile|null;
+  archiveEnabled:boolean;archivePath:string;onSaveArchive:()=>void;
   onNameChange: (value: string) => void; onCourseChange: (value: string) => void;
   onIssue: (event: FormEvent) => void; onRefresh: () => void; onLogout: () => void; onTemplate: (file: File) => void;
   onSelectCertificate: (id:string) => void; onDownloadPdf: () => void; onSaveDrive: () => void;
 }>;
 
-export function CertificateWorkspace({busy,message,certs,recordsReady,count,name,course,issued,certQr,image,driveClientId,driveFile,onNameChange,onCourseChange,onIssue,onRefresh,onLogout,onTemplate,onSelectCertificate,onDownloadPdf,onSaveDrive}: WorkspaceProps) {
+export function CertificateWorkspace({busy,message,certs,recordsReady,count,name,course,issued,certQr,image,driveClientId,driveFile,archiveEnabled,archivePath,onSaveArchive,onNameChange,onCourseChange,onIssue,onRefresh,onLogout,onTemplate,onSelectCertificate,onDownloadPdf,onSaveDrive}: WorkspaceProps) {
   const [search,setSearch]=useState('');
   const [driveReady,setDriveReady]=useState(false),[driveFailed,setDriveFailed]=useState(false);
   const query=search.trim().toLowerCase();
@@ -67,12 +69,17 @@ export function CertificateWorkspace({busy,message,certs,recordsReady,count,name
               <button type="button" className="button button-outline" disabled={busy} onClick={onDownloadPdf}><Download size={17} aria-hidden="true"/> Download PDF</button>
             </div>
             <div className="operations-drive-panel">
+              <div><h3>Archive to certificate storage</h3><p className="operations-help">Save the composed PNG in the approved private Firebase Storage bucket. Existing files are never replaced.</p></div>
+              {archivePath?<><span className="operations-pill"><BadgeCheck size={17} aria-hidden="true"/> Archived</span><p className="operations-help operations-archive-path">{archivePath}</p></>:<button type="button" className="button button-outline" disabled={busy||!archiveEnabled||image.blob.size>MAX_CERTIFICATE_ARCHIVE_BYTES} onClick={onSaveArchive}><CloudUpload size={17} aria-hidden="true"/> Save PNG to certificate storage</button>}
+              {!archiveEnabled?<p className="operations-help">Certificate storage is not configured. Local downloads remain available.</p>:image.blob.size>MAX_CERTIFICATE_ARCHIVE_BYTES?<p className="operations-help">The composed image exceeds the 8 MiB archive limit. Download it locally or use a smaller template.</p>:null}
+            </div>
+            {driveClientId && <div className="operations-drive-panel">
               <div><h3>Save to Google Drive</h3><p className="operations-help">Only the composed PNG is sent to the Google account you approve. No public sharing is enabled.</p></div>
               {driveFile?<a className="button button-outline" href={driveFile.url} target="_blank" rel="noopener noreferrer">Open saved PNG in Drive <ArrowUpRight size={15} aria-hidden="true"/></a>:<button type="button" className="button button-outline" disabled={busy||!driveClientId||!driveReady||driveFailed} onClick={onSaveDrive}><CloudUpload size={17} aria-hidden="true"/> Save PNG to Drive</button>}
-              {!driveClientId?<p className="operations-help">Drive connection is not configured. PNG and PDF downloads are available.</p>:driveFailed?<p className="operations-help">Google Drive could not load. Refresh or download locally.</p>:!driveReady?<p className="operations-help">Preparing Google consent…</p>:null}
-            </div>
+              {driveFailed?<p className="operations-help">Google Drive could not load. Refresh or download locally.</p>:!driveReady?<p className="operations-help">Preparing Google consent…</p>:null}
+            </div>}
           </div>}
-        </> : <><div className="operations-empty-art" aria-hidden="true"><QrCode size={52} strokeWidth={1.15}/></div><p className="operations-empty-copy">Select an existing certificate or issue a new one, then upload your template to add its QR, preview, download or save to Drive.</p><p className="operations-note"><LockKeyhole size={18} aria-hidden="true"/> Recipient details stay private in public verification.</p></>}
+        </> : <><div className="operations-empty-art" aria-hidden="true"><QrCode size={52} strokeWidth={1.15}/></div><p className="operations-empty-copy">Select an existing certificate or issue a new one, then upload your template to add its QR, preview, download or archive the final PNG.</p><p className="operations-note"><LockKeyhole size={18} aria-hidden="true"/> Recipient details stay private in public verification.</p></>}
       </section>
     </div>
     <section className="operations-panel operations-records" aria-busy={busy}>
