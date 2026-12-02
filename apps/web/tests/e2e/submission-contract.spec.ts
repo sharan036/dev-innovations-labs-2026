@@ -17,12 +17,8 @@ test('browser submissions preserve both legacy contracts without live writes', a
       expect(url.pathname).toBe('/hiring');
       expect(init?.body).toBeInstanceOf(FormData);
       const data = init!.body as FormData;
-      const file = data.get('resume');
-      expect(file).toBeInstanceOf(File);
-      expect((file as File).name).toBe('synthetic.pdf');
-      expect((file as File).type).toBe('application/pdf');
-      expect(await (file as File).text()).toBe('%PDF-1.7\n%%EOF');
-      calls.push({ kind: 'hiring', fields: Object.fromEntries([...data.entries()].filter(([key]) => key !== 'resume')) });
+      expect(data.has('resume')).toBe(false);
+      calls.push({ kind: 'hiring', fields: Object.fromEntries(data.entries()) });
       if (rejectHiring) return new Response('synthetic upstream failure', { status: 503 });
     }
     return new Response(null, { status: 204 });
@@ -63,9 +59,7 @@ test('browser submissions preserve both legacy contracts without live writes', a
   await hiring.getByLabel('LinkedIn profile').fill('https://www.linkedin.com/in/synthetic');
   await hiring.getByLabel('Role of interest').selectOption('FE-FRESHER');
   await hiring.getByLabel('Cover letter').fill('Synthetic integration test only.');
-  await hiring.getByLabel('Resume (optional)').setInputFiles({
-    name: 'synthetic.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n%%EOF'),
-  });
+  await expect(hiring.locator('input[type=file]')).toHaveCount(0);
   await hiring.getByRole('checkbox').check();
   await hiring.getByRole('button', { name: 'Submit application' }).click();
   await expect(hiring.getByRole('alert')).toContainText('could not confirm receipt');

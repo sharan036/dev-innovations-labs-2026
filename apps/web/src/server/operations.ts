@@ -48,7 +48,11 @@ export function createOperationsHandler(config: { admin: () => boolean; publicVe
     if (!publicOp) headers.Authorization=token;
     let body: string | undefined;
     if (method==='POST') {
-      if (request.headers.get('origin') !== url.origin) return reply({error:'Invalid request origin.'},403);
+      const origin=request.headers.get('origin');
+      const host=request.headers.get('host');
+      const allowed=new Set([url.origin,'https://devinnovations.co.in']);
+      if(host&&/^[a-z0-9.\-]+(?::\d+)?$/i.test(host)) allowed.add(url.protocol+'//'+host);
+      if(!origin||!allowed.has(origin)||request.headers.get('sec-fetch-site')==='cross-site') return reply({error:'Invalid request origin.'},403);
       try { body=await boundedBody(request); JSON.parse(body); }
       catch { return reply({error:'Invalid request.'},400); }
       headers['Content-Type']='application/json';

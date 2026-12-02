@@ -6,13 +6,13 @@
 
 ## 1. Confirmed data flow and inventory
 
-Browser → same-origin Next.js form API → existing Cloud Run backend (`https://app-3rconxdx6q-uc.a.run.app`) → backend-controlled storage (actual Google Sheet/tab and files **unverified**).
+Browser → same-origin Next.js form API → existing Cloud Run backend (`https://app-3rconxdx6q-uc.a.run.app`) → backend-controlled storage (existing Google Sheets tabs, with owner-confirmed synthetic readbacks; precise private settings and all release gates not independently confirmed).
 
 | Data / processing | Purpose | Confirmed behavior / limitation |
 | --- | --- | --- |
 | Contact name, email, subject, message | Respond to project inquiries | JSON POST `/contactus`; approved legacy shape |
 | Hiring name, email, phone, LinkedIn, cover letter, role ID | Recruitment follow-up | Multipart POST `/hiring`; title/location resolved against the legacy role registry |
-| Optional résumé PDF (up to 2 MiB) | Recruitment evaluation | MIME, extension, size and signature checked at website; downstream scanning, storage and deletion not verified |
+| Résumé | Not collected | Website and deployed backend reject file uploads; future storage, scanning and deletion need separate approval |
 | Consent and honeypot | Consent gate and spam mitigation | Checked by website, not forwarded or persisted; evidence/version recording must be addressed |
 | Theme preference | Light/dark appearance | Browser local storage; no purpose of tracking identified in site code |
 | Hosting/backend logs, email/WhatsApp and linked sites | Operations and direct communication | Third-party storage, processors, log retention and permissions need confirmation; no promises about unverified practices |
@@ -28,9 +28,9 @@ No new sheet, tab, database or directly connected Sheets client was created. The
 - Website data-use notice at `/legal/privacy` describes fields, purposes, forwarding, preview state, known gaps, browser preference and external links; supplies an existing contact for privacy requests. It is separate from the unchanged BeerMug product policy/terms and remains noindex.
 - The frontend does not verify whether role interests are active vacancies. Do not represent them as confirmed openings without owner review.
 
-## 3. Backend integration acceptance — outstanding, no live writes
+## 3. Backend integration acceptance — outstanding gates (updated by section 10)
 
-The local integration harness exercises real browser form submission and the production validation/forwarding code against an in-memory fake legacy endpoint. The fake captures requests, not spreadsheet rows. It verifies field keys, exact destinations, role mapping, PDF bytes, literal formula-like text, phone number preservation, upstream failure handling and explicit retry in the UI. The real Google Sheets API/service-account permission and storage are not covered by this harness.
+The local integration harness exercises real browser form submission and the production validation/forwarding code against an in-memory fake legacy endpoint. The fake captures requests, not spreadsheet rows. It verifies field keys, exact destinations, role mapping, no upload, literal formula-like text, phone number preservation, upstream failure handling and explicit retry in the UI. The real Google Sheets API/service-account permission and storage are not covered by this harness.
 
 Use an approved isolated staging backend with an authorized test copy or test range (not a new production tab). Before any test, confirm test destination and disable unrelated notifications, recruitment workflows and automations. Do not use genuine personal data or send test writes to the production sheet by default.
 
@@ -40,7 +40,7 @@ Use an approved isolated staging backend with an authorized test copy or test ra
 | Backend | Source or redacted configuration, write identity, access controls, staging endpoint and response contract | Blocked |
 | Row readback | Approved synthetic marker per route, exactly one expected row, correct cell mapping, timestamp/role and successful acknowledgement only after durable write | Partial — owner confirmed one contact row from the legacy live smoke test (section 8); subject mapping, duplicate check, hiring and rebuilt-site staging remain open |
 | Safe cell handling | Use Sheets `valueInputOption=RAW` or equivalent safe literal storage; read back harmless `=1+2` as literal text and `+91…` as a string; protect exported CSVs if used | Not run |
-| File lifecycle | Synthetic PDF; authorized storage/reference, access isolation, malware scanning, deletion; no public file URL | Not run |
+| File lifecycle | Reject uploaded files; no live file storage | Verified locally and enforced by the deployed API; future uploads out of scope |
 | Errors and deduplication | Simulate failed write, timeout after commit and retry; no duplicate or misleading success | Not run against real backend |
 | Cleanup | Owner-approved removal of identified synthetic rows/files only; verify no genuine data changed | Not run |
 
@@ -98,3 +98,9 @@ Contact storage is confirmed by the owner's readback of the synthetic row. Exact
 ## 9. Backend source review after owner provided access (2026-12-02 IST)
 
 Source review confirms the existing separate contact and hiring tab routing, shared configured spreadsheet and literal RAW writes. The legacy contact write omitted subject; a separate backend review branch proposes adding it after the existing columns, subject to actual header approval. A local Firebase-style pre-read multipart reproduction failed with the old parser; the candidate handles buffered request bytes. The deployed hiring failure still requires logs/row readback to verify. The candidate treats Sheet acknowledgement as authoritative and mail as best effort. Fourteen local mocked tests passed on Node 22, including entrypoint assembly. The backend review branch is not deployed, and no production configuration or Sheet records changed. The private backend review holds deployment/security details; public forwarding remains disabled until the full staging and privacy gates pass.
+
+## 10. Deployed contract and owner readback (2026-12-02 IST)
+
+The hardened backend was deployed by the owner after 19/19 backend tests passed. The owner authorized one synthetic write per route on the deployed contract; the API acknowledged both. The owner supplied the matching ten-column hiring readback (including No Resume, exact role mapping and UTC timestamp). The earlier contact readback in section 8 remains valid, but the latest contact row/subject and one-row uniqueness still need confirmation. No extra live writes or deletion were performed. Existing email notifications remain enabled as directed by the owner; actual delivery was not verified.
+
+Current website candidate removes résumé collection, refuses any submitted résumé field, and reports uncertain upstream failures without encouraging a blind retry. The backend confirms a single-row RAW Sheets write before acknowledging success. The privacy/retention, consent evidence, rights workflow, edge abuse protection and staged website acceptance requirements above remain open. No public live forwarding or legal approval is asserted.

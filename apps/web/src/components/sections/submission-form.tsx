@@ -53,12 +53,6 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
     if (locked.current || availability !== 'enabled') return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const resume = data.get('resume');
-    if (hiring && resume instanceof File && (resume.size || resume.name) &&
-        (resume.size === 0 || resume.size > 2 * 1024 * 1024 || resume.type !== 'application/pdf' || !resume.name.toLowerCase().endsWith('.pdf'))) {
-      setState({ status: 'error', message: 'Review the highlighted fields.', errors: { resume: 'Choose a valid PDF resume up to 2 MB.' } });
-      return;
-    }
     locked.current = true;
     setState({ status: 'pending', message: 'Sending…', errors: {} });
     try {
@@ -74,7 +68,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
         setState({ status: 'error', message, errors: fieldErrors });
       }
     } catch {
-      setState({ status: 'error', message: 'We could not confirm receipt. Your details are still here. Please try again later or use email.', errors: {} });
+      setState({ status: 'error', message: 'We could not confirm receipt. Your details are still here. Please contact us by email before submitting again.', errors: {} });
     } finally { locked.current = false; }
   }
 
@@ -104,8 +98,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
           {errors.role && <span className="field-error" id={prefix+'role-error'}>{errors.role}</span>}
         </div>
         <MessageField id={prefix+'cover'} name="coverLetter" label="Cover letter" placeholder="Tell us about your experience, skills and what you would like to build." rows={4} required minLength={10} maxLength={2000} error={errors.coverLetter}/>
-        <InputField id={prefix+'resume'} name="resume" label="Resume (optional)" type="file" accept="application/pdf,.pdf" aria-describedby={prefix+'resume-hint'} error={errors.resume}/>
-        <span className="form-detail" id={prefix+'resume-hint'}>PDF only, up to 2 MB. Please omit sensitive IDs or unrelated personal details.</span>
+        <p className="form-detail">Résumé uploads are not available yet. Please use your LinkedIn profile and cover letter.</p>
       </> : <>
         <InputField id={prefix+'subject'} name="subject" label="Subject / service" placeholder="What are you interested in?" list="inquiry-services" required maxLength={200} error={errors.subject}/>
         <datalist id="inquiry-services">{services.map(service => <option key={service.title} value={service.title}/>)}</datalist>

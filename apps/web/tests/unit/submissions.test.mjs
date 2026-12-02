@@ -33,11 +33,10 @@ test('rejects invalid contact and missing consent, duplicate and spam fields', (
 test('hiring maps the selected original role to trusted legacy ID, title and location', async () => {
   const form=validApplication();
   form.set('title','Untrusted title');
-  form.set('resume',new File(['%PDF-1.7\n%%EOF'],'resume.pdf',{type:'application/pdf'}));
   const parsed=await validateHiring(form,positions);
   assert.equal(parsed.ok,true);
   assert.equal(parsed.data.id,'FE-FRESHER'); assert.equal(parsed.data.title,'Frontend Developer (React / Next.js)'); assert.equal(parsed.data.location,'Remote');
-  assert.equal(parsed.data.resume.name,'resume.pdf');
+  assert.equal('resume' in parsed.data,false);
   assert.equal(positions.length,10);
   const calls=[];
   assert.equal(await sendLegacy('hiring',parsed.data,async(url,init)=>{calls.push([url,init]);return new Response('OK');}),true);
@@ -46,14 +45,14 @@ test('hiring maps the selected original role to trusted legacy ID, title and loc
   assert.ok(forwarded instanceof FormData);
   assert.equal(forwarded.get('id'),'FE-FRESHER');
   assert.equal(forwarded.get('title'),parsed.data.title);
-  assert.equal(forwarded.get('resume').name,'resume.pdf');
+  assert.equal(forwarded.has('resume'),false);
   assert.equal(forwarded.has('consent'),false);
 });
-test('hiring rejects forged role, malformed profile URL, phone and invalid or oversized PDFs', async () => {
+test('hiring rejects forged role, malformed profile URL, phone and all uploaded PDFs', async () => {
   for (const [field,value] of [['role','unknown'],['linkedin','javascript:alert(1)'],['phone','abc'],['coverLetter','short'],['consent','']]) {
     const form=validApplication();form.set(field,value);assert.equal((await validateHiring(form,positions)).ok,false,field);
   }
-  for (const file of [new File(['not PDF'],'resume.pdf',{type:'application/pdf'}),new File(['%PDF-'],'resume.exe',{type:'application/pdf'}),new File(['%PDF-',new Uint8Array(2*1024*1024)],'resume.pdf',{type:'application/pdf'})]) {
+  for (const file of [new File(['%PDF-1.7\n%%EOF'],'valid.pdf',{type:'application/pdf'}),new File(['not PDF'],'resume.pdf',{type:'application/pdf'}),new File(['%PDF-'],'resume.exe',{type:'application/pdf'}),new File(['%PDF-',new Uint8Array(2*1024*1024)],'resume.pdf',{type:'application/pdf'})]) {
     const form=validApplication();form.set('resume',file);assert.equal((await validateHiring(form,positions)).ok,false);
   }
   assert.equal((await validateHiring(validApplication(),positions)).ok,true);
