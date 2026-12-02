@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import type { Theme } from '@/lib/theme';
 
-type MotionState = Readonly<{ angle: number; running: boolean }>;
+type MotionState = Readonly<{ angle: number; running: boolean; theme: Theme }>;
 
 /** Original procedural sculpture; no downloaded models, textures, shaders, or third-party assets. */
 export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, getState: () => MotionState): () => void {
@@ -33,13 +34,16 @@ export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, g
     colors.set([color.r, color.g, color.b], i * 3);
   }
   form.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const daylight = { value: 0 };
   const material = new THREE.ShaderMaterial({
-    uniforms: { pixelRatio: { value: renderer.getPixelRatio() } },
+    uniforms: { pixelRatio: { value: renderer.getPixelRatio() }, daylight },
     vertexShader: `attribute vec3 color; varying vec3 vColor; uniform float pixelRatio;
       void main(){ vColor=color; vec4 mv = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * mv;
       gl_PointSize=clamp(14.5*pixelRatio/-mv.z,1.,4.2); }`,
-    fragmentShader: `varying vec3 vColor; void main(){ float d=length(gl_PointCoord-vec2(.5));
-      if(d>.5) discard; float a=1.-smoothstep(.16,.5,d); gl_FragColor=vec4(vColor,a*.87); }`,
+    fragmentShader: `varying vec3 vColor; uniform float daylight; void main(){ float d=length(gl_PointCoord-vec2(.5));
+      if(d>.5) discard; float a=1.-smoothstep(.16,.5,d);
+      vec3 dayInk = vec3(.02,.12,.22) + vColor * vec3(.16,.45,.48);
+      gl_FragColor=vec4(mix(vColor,dayInk,daylight),a*.87); }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   });
   const particleShape = new THREE.Points(form, material);
@@ -81,6 +85,19 @@ export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, g
   let stopped = false;
   let lastAngle: number | undefined;
   let lastRunning: boolean | undefined;
+  let lastTheme: Theme | undefined;
+  const applyPalette = (theme: Theme) => {
+    if (lastTheme === theme) return;
+    const lightTheme = theme === 'light';
+    daylight.value = lightTheme ? 1 : 0;
+    material.blending = lightTheme ? THREE.NormalBlending : THREE.AdditiveBlending;
+    metal.color.setHex(lightTheme ? 0x9abac9 : 0x153442);
+    metal.emissive.setHex(lightTheme ? 0x10252e : 0x071f2c);
+    ringMat.color.setHex(lightTheme ? 0x006e94 : 0x64dfff);
+    dustMat.color.setHex(lightTheme ? 0x167b9b : 0x70cce6);
+    lastTheme = theme;
+    stage.dataset.palette = theme;
+  };
   const resize = () => {
     const width = host.clientWidth, height = host.clientHeight;
     if (!width || !height || stopped) return;
@@ -89,16 +106,18 @@ export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, g
     // Small phones see the whole sculpture, rather than a cropped mesh.
     camera.fov = width / height < .95 ? 47 : 39;
     camera.updateProjectionMatrix();
+    applyPalette(getState().theme);
     renderer.render(scene, camera);
   };
   const animate = (time: number) => {
     if (stopped) return;
-    const { running, angle } = getState();
-    if (onscreen && !document.hidden && time - last >= 32 && (running || lastAngle !== angle || lastRunning !== running)) {
+    const { running, angle, theme } = getState();
+    if (onscreen && !document.hidden && time - last >= 32 && (running || lastAngle !== angle || lastRunning !== running || lastTheme !== theme)) {
       if (running) automaticAngle += Math.min(time - last, 50) * .00018;
       core.rotation.y = automaticAngle + angle * .36;
       core.position.y = .28 + (running ? Math.sin(automaticAngle * 3) * .10 : 0);
       dust.rotation.y = automaticAngle * .23;
+      applyPalette(theme);
       renderer.render(scene, camera);
       lastAngle = angle; lastRunning = running;
     }
