@@ -20,3 +20,7 @@ Retaining legacy auth is rejected. A custom OTP store and session protocol incre
 ## Consequences and acceptance
 
 Real authentication enrollment, revocation, account isolation, authorized issuance/readback, existing QR verification, abuse controls and final privacy review require approved staging/production checks. Preview tests use synthetic responses only. No live services or records are changed here.
+
+## Presentation follow-up (2026-12-02)
+
+The owner requested visual alignment before live testing. Use a shared branded sticky utility shell for the existing functional routes, step-based credential access, and a responsive split certificate workspace with local record search. Keep the controller responsible for real Firebase authentication/MFA and server operations; pure presentation components render synthetic states only within tests. Preserve all noindex, no-store, feature-gate and authorization boundaries. Add only the public verification link to the marketing footer. No deployment or real identity/certificate mutation in this UI follow-up.

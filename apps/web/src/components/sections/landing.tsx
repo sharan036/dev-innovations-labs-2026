@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Image from 'next/image';
 import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, type LucideIcon } from 'lucide-react';
 import { services, projects, products, process, contact, navigation } from '@/content/site';
@@ -181,7 +182,7 @@ export function Footer() {
         <div><h3>Explore</h3><ul>{navigation.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul></div>
         <div><h3>Connect</h3><ul><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a href={contact.whatsapp}>WhatsApp</a></li><li><a href="#contact">Start a project</a></li></ul><div className="socials"><a href={contact.linkedin}>LinkedIn</a><a href={contact.github}>GitHub</a><a href={contact.instagram}>Instagram</a></div></div>
       </div>
-      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span><div className="footer-legal-links"><a href="/legal/privacy">Website data-use notice</a><a href="/privacy-policy">BeerMug privacy policy</a><a href="/terms">BeerMug terms</a><a href="#home">Back to top</a></div></div>
+      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span><div className="footer-legal-links"><Link href="/verify">Verify a certificate</Link><a href="/legal/privacy">Website data-use notice</a><a href="/privacy-policy">BeerMug privacy policy</a><a href="/terms">BeerMug terms</a><a href="#home">Back to top</a></div></div>
     </footer>
   );
 }

@@ -32,3 +32,12 @@ Hiring precedes the existing contact anchor. Its original editorial split layout
 ## Legal document layout
 
 Use a simple top bar with logo, theme choice and Return home action, a readable single-column document with scope callout and related links, and the existing typography and tokens in both themes. Two preserved app policies and the website preview data-use notice have their own canonical URLs rather than being marketed as duplicate sections. Explicitly distinguish app policies from website form data; keep the homepage unchanged apart from the related footer/form links and legacy work anchor.
+
+## Credential administration and public verification
+
+The functional routes use the same original logo plate, Space Grotesk / Inter fonts, semantic dark/light tokens, cyan pill actions, geometric particle motif and divided surfaces as the landing page. A simple sticky utility bar (rather than the marketing hide-on-scroll navigation) keeps theme and return-to-site controls available while entering credentials or working with records. The existing homepage gets a single public verification link in its footer; no extra marketing pages.
+
+- Sign-in, managed authenticator setup and challenge use a shared editorial split layout, real step indicator, accessible pending states and explicit disabled-preview message. The QR setup key is collapsed by default and remains local; the dashboard appears only after the existing secure token/MFA flow.
+- The private workspace separates live registry totals, issuance, QR/image export and searchable loaded records. Unavailable or uninitialized counts use an em dash rather than pretend zero/success. The registry keeps a semantic independently scrollable table on small screens. Template composition remains browser-local.
+- Public lookup explicitly distinguishes idle, loading, valid, not found, invalid input and service-unavailable states. Valid results expose only the existing permitted fields. Legacy ID paths and private redirects remain intact.
+- Mobile stacks panels, removes nonessential decorative art and keeps controls usable without horizontal page overflow; desktop uses the existing split editorial alignment. Motion is limited and honors reduced-motion preferences. All visuals reuse local assets and existing icon dependencies. Preview fixtures render the actual presentation components in the test browser only; there is no new production fixture route or sign-in bypass.

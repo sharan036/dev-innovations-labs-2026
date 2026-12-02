@@ -18,7 +18,55 @@ test('legacy QR links render minimal verification result and distinguish service
   await expect(page.getByText('Synthetic Training')).toBeVisible();
   await page.unrouteAll();
   await page.route('**/api/operations?op=verify&code=DIL-QA',route=>route.fulfill({status:502,json:{error:'Unavailable'}}));
-  await page.reload();
+  await page.getByRole('button',{name:'Verify certificate'}).click();
   await expect(page.getByText('Verification is currently unavailable.')).toBeVisible();
   await expect(page.getByText('Certificate not found')).toHaveCount(0);
+});
+
+test('operations pages share the brand chrome, theme preference and responsive layout', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/admin-login');
+  await expect(page.getByRole('link',{name:'Dev Innovations Labs home'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Certificate administration'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Sign in with Google'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(page.getByRole('link',{name:'Verify a certificate'})).toBeVisible();
+  await page.getByRole('link',{name:'Verify a certificate'}).click();
+  await expect(page).toHaveURL(/\/verify$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(page.getByRole('heading',{name:'Certificate verification'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button',{name:'Light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+});
+
+test('certificate lookup validates input and separates unknown certificate from service errors', async ({page})=>{
+  await page.goto('/verify');
+  const field=page.getByLabel('Certificate ID');
+  await field.fill('bad code!');
+  await page.getByRole('button',{name:'Verify certificate'}).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('letters');
+  await expect(page).toHaveURL(/\/verify$/);
+  await page.route('**/api/operations?op=verify&code=DIL-UNKNOWN',route=>route.fulfill({json:{valid:false}}));
+  await field.fill('DIL-UNKNOWN');
+  await page.getByRole('button',{name:'Verify certificate'}).click();
+  await expect(page).toHaveURL(/\/verify\/DIL-UNKNOWN$/);
+  await expect(page.getByRole('heading',{name:'Certificate not found'})).toBeVisible();
+  await expect(page.getByText('Recipient details are private.')).toHaveCount(0);
+});
+
+test('public verification renders a readable result in both themes and sizes',async({page},testInfo)=>{
+  await page.route('**/api/operations?op=verify&code=DIL-QA',route=>route.fulfill({json:{valid:true,certId:'DIL-QA',course:'Synthetic Training',issuedDate:'2026-12-02'}}));
+  for(const width of [1440,390]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto('/verify/DIL-QA');
+    await expect(page.getByRole('heading',{name:'Valid certificate'})).toBeVisible();
+    for(const theme of ['dark','light'] as const) {
+      if(await page.locator('html').getAttribute('data-theme')!==theme)await page.getByRole('button',{name:'Light mode'}).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.screenshot({path:testInfo.outputPath('verify-'+width+'-'+theme+'.png'),fullPage:true});
+    }
+  }
 });

@@ -15,7 +15,8 @@
     "test": "node --test --experimental-test-coverage tests/unit/*.test.mjs",
     "test:e2e": "playwright test",
     "refresh:portfolio": "node scripts/refresh-portfolio.mjs",
-    "dev:clean": "node scripts/prepare-dev.mjs --clean && npm run dev"
+    "dev:clean": "node scripts/prepare-dev.mjs --clean && npm run dev",
+    "test:operations-ui": "node scripts/test-operations-ui.mjs"
   },
   "dependencies": {
     "@firebase/app": "0.16.2",
