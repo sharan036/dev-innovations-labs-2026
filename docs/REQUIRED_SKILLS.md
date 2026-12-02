@@ -1,9 +1,9 @@
 # ECC skill selection — Dev Innovations Labs
 
 Reviewed: 2026-12-02 (IST)  
-Project: DIL website v2 (proposed Next.js App Router, strict TypeScript, Tailwind and secure server integrations)  
+Project: DIL website v2 (Next.js App Router, strict TypeScript, Tailwind; secure server integrations planned)
 Repository branch: `development`  
-Status: **selection only; no third-party skills installed, vendored, executed or activated.**
+Status: **12 selected foundation skills adopted as project-local ECC-derived instructions-only playbooks.** No global install, upstream scripts, hooks or MCP setup.
 
 ## Source and trust boundary
 
@@ -12,13 +12,15 @@ Status: **selection only; no third-party skills installed, vendored, executed or
 - Catalog selections were checked against each skill's `SKILL.md` description, not inferred only from directory names. Use the pinned official upstream links below when reviewing a skill.
 - **Codex mirror:** Yes = a same-named directory was present in the observed `.agents/skills/` mirror. Review = selected from canonical `skills/` but not found in that mirror; check actual Codex compatibility and dependencies before adopting. A mirror match is not itself a security approval.
 - Read and review full skill files, referenced resources/scripts, permissions, dependencies and license/attribution before copying anything; pin an approved revision. Do not execute third-party setup scripts, configure hooks/agents/MCP services, or install packages as a side effect of reviewing this list. A skill is guidance, not a replacement for project instructions, code tests or owner release approval.
-- Select only task-relevant skills. No full ECC bulk installation is required. The project currently has no new application scaffold. This document is a recommendation for future milestones.
+- Select only task-relevant skills. No full ECC bulk installation is required. The initial `apps/web/` scaffold now exists. The P1, P2 and conditional selections remain recommendations.
 
 ## Recommendation
 
 Use **12 foundation skills** first and activate the remaining **14 feature/release skills** only at the relevant milestone (26 recommended across the entire project). Conditional extras are not required by default.
 
 ## P0 — Foundation (12 core skills)
+
+The user approved this set for the landing-page rebuild. Each reviewed skill has a concise project-specific `SKILL.md` under [`.agents/skills/`](../.agents/skills/) with pinned upstream source attribution and safe guidance. Five use the reviewed Codex mirror and seven adapt the canonical source. See [ECC license](ECC_LICENSE.md) and repository [AGENTS.md](../AGENTS.md). These are local adaptations, not unmodified upstream distributions; no third-party scripts or runtime extensions were enabled.
 
 | ECC skill (pinned source) | When | Intended use for DIL | Codex mirror |
 | --- | --- | --- | --- |

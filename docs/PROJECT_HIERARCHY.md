@@ -1,9 +1,11 @@
 # Website project hierarchy and architecture — rebuild v2
 
-Status: **Proposed rebuild architecture; application implementation has not started.**  
+Status: **M1 foundation and initial landing page implemented; remaining routes and integrations are planned.**
 Date: 2026-12-02 (IST)  
 Branch: `development`  
 Canonical public domain: https://devinnovations.co.in/
+
+Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about` and `#contact`; also 404, robots and sitemap. The future sitemap and directory hierarchy below are still the target, not a list of already implemented routes.
 
 ## 1. Information architecture
 
@@ -84,7 +86,7 @@ dev-innovations-labs-2026/
 │   ├── COMPETITOR_RESEARCH.md
 │   └── PROJECT_HIERARCHY.md
 ├── apps/
-│   └── web/                             # planned new Next.js app
+│   └── web/                             # isolated new Next.js app
 │       ├── package.json
 │       ├── package-lock.json
 │       ├── next.config.ts
@@ -177,7 +179,7 @@ dev-innovations-labs-2026/
 │           ├── unit/
 │           ├── integration/
 │           └── e2e/
-├── .github/workflows/                 # planned CI, no autonomous deploy
+├── .github/workflows/                 # scoped CI, no autonomous deploy
 └── existing root src/, public/, package.json, firebase.json, etc.
                                        # retained legacy app until safe cutover
 ```

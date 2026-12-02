@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "ink": "#101C24",
+    "inkStrong": "#080E14",
+    "navy": "#0B1822",
+    "navyLight": "#102D40",
+    "cyan": "#03B1E3",
+    "cyanText": "#007C98",
+    "cyanPale": "#E6F8FC",
+    "surface": "#F7F9FA",
+    "white": "#FFFFFF",
+    "muted": "#52616A",
+    "line": "#DCE4E8"
+  },
+  "typography": { "heading": "Space Grotesk Variable", "body": "Inter Variable", "bodySizePx": 16 },
+  "layout": { "maxWidthPx": 1280, "mobileBreakpointPx": 600, "navBreakpointPx": 900, "radiusPx": 12 },
+  "motion": { "transitionMs": 180, "reduceMotion": true }
+}

@@ -2,12 +2,12 @@
 
 **Engineering ideas into digital products.**
 
-Dev Innovations Labs is a digital product engineering company. This repository contains the original company website and the plan for a new, original website built from scratch: a customer-facing platform for showcasing capabilities, client work and products, generating qualified inquiries, publishing genuine openings, and supporting secure operational workflows.
+Dev Innovations Labs is a digital product engineering company. This repository contains the original company website and a new, original website being built from scratch: a customer-facing platform for showcasing capabilities, client work and products, generating qualified inquiries, publishing genuine openings, and supporting secure operational workflows.
 
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** Research and architecture planning. The old site has been retained; the new application has not yet been scaffolded or deployed.
+- **Status:** M1 foundation and first landing page implemented in `apps/web/`; legacy site retained, no deployment.
 
 ## Documentation
 
@@ -16,7 +16,9 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 | [PROJECT_MEMORY.md](PROJECT_MEMORY.md) | Living record of legacy architecture, decisions, risks, and progress |
 | [Competitor research](docs/COMPETITOR_RESEARCH.md) | Seven public technology-company website benchmarks, sourced observations and DIL-specific opportunities |
 | [Project hierarchy and architecture](docs/PROJECT_HIERARCHY.md) | Full sitemap, route structure, proposed code tree, integration/security boundaries, compatibility plan, and milestones |
-| [Required ECC skills](docs/REQUIRED_SKILLS.md) | Reviewed, phase-based skill recommendations and Codex compatibility notes (not installed) |
+| [Required ECC skills](docs/REQUIRED_SKILLS.md) | 12 project-local ECC-derived foundation playbooks, plus future recommendations |
+| [Design system](apps/web/DESIGN.md) | Logo-derived colors, typography and layout direction |
+| [Architecture decisions](docs/adr/README.md) | Architecture decision records |
 
 ## 1. Vision
 
@@ -54,7 +56,7 @@ Proposed business positioning: **digital product engineering** with a focus on w
 | Testing | ESLint, TypeScript checks, unit/integration tests and Playwright smoke tests |
 | Hosting | Compatible Next.js server runtime or managed hosting; select after deployment assessment. Existing Firebase Hosting remains unchanged. |
 
-Proposed architecture—not the installed stack. Do not assume every module has been implemented.
+Next.js App Router, React, strict TypeScript, Tailwind and typed content are implemented for the landing page. Backend, authentication, persistence and hosting changes remain proposed.
 
 ## 4. Project organization
 
@@ -65,7 +67,7 @@ dev-innovations-labs-2026/
 ├── docs/
 │   ├── COMPETITOR_RESEARCH.md
 │   └── PROJECT_HIERARCHY.md
-├── apps/web/                       # future rebuild, isolated from legacy
+├── apps/web/                       # new rebuild, isolated from legacy
 │   ├── public/                     # brand and optimized media
 │   ├── src/
 │   │   ├── app/                    # Next.js routes and server handlers
@@ -78,11 +80,13 @@ dev-innovations-labs-2026/
 │   │   ├── lib/                    # pure utilities
 │   │   └── types/
 │   └── tests/
-├── .github/workflows/              # future CI
+├── .github/workflows/              # scoped web CI (no deployment)
 └── root legacy Vite app             # preserved until the new site is validated
 ```
 
 [View detailed page and folder hierarchy](docs/PROJECT_HIERARCHY.md).
+
+The tree above includes future directories; the current app implements `app/`, `components/`, `content/`, `public/`, and `tests/`. Project-level guidance is in `AGENTS.md` and `.agents/skills/`.
 
 ## 5. Development setup
 
@@ -107,17 +111,38 @@ npx tsc --noEmit -p tsconfig.app.json
 npm run build
 ```
 
-### New app (planned)
+### New app (recommended)
 
-M1 will create `apps/web` with its own compatible pinned Node toolchain and npm lockfile. Once implemented, commands will be documented and verified; do not run `cd apps/web` until that directory exists. The root legacy application is not to be overwritten or removed during scaffolding.
+Use Node.js 24 (tested with 24.22.3) and the app-specific npm lockfile. The landing page uses Next.js 16, React 19, strict TypeScript, Tailwind CSS 4, local variable fonts and the supplied logo. The two apps are independent.
+
+```sh
+cd apps/web
+npm ci
+npm run dev
+# Open http://localhost:3000
+```
+
+Verification and local production preview:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+npm run start
+```
+
+The first page has navigation, six capability summaries, three existing portfolio projects, the Purrcels product spotlight, process, about and contact links. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
 
 ## 6. Roadmap
 
 - [x] Review legacy repository and preserve the latest existing work on `development`.
 - [x] Create a persistent project memory.
 - [x] Research competitor websites and define rebuild requirements and information architecture.
-- [ ] M1 — scaffold the isolated new application, original design system and CI.
-- [ ] M2 — build core marketing, capability, work and product pages.
+- [x] M1 — scaffold the isolated new application, original design system and CI configuration.
+- [ ] M2 — build core marketing, capability, work and product pages (landing page and section navigation implemented; detailed routes remain).
 - [ ] M3 — implement validated contact, careers, content and legal pages.
 - [ ] M4 — complete verified backend/auth/certificate/admin integrations.
 - [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
