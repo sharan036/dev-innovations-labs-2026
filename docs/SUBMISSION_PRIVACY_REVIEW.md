@@ -94,3 +94,7 @@ The owner supplied this synthetic row from the existing Google Sheet after the a
 | Hiring row | Not yet confirmed; the earlier application returned Internal Server Error |
 
 Contact storage is confirmed by the owner's readback of the synthetic row. Exact tab, full column mapping, one-row uniqueness, permissions, safe literal handling and rebuilt-site staging are still not independently verified. Do not retry hiring until the owner confirms whether its marker exists. No deployment or flag change was made; the full privacy and integration release gates remain open.
+
+## 9. Backend source review after owner provided access (2026-12-02 IST)
+
+Source review confirms the existing separate contact and hiring tab routing, shared configured spreadsheet and literal RAW writes. The legacy contact write omitted subject; a separate backend review branch proposes adding it after the existing columns, subject to actual header approval. A local Firebase-style pre-read multipart reproduction failed with the old parser; the candidate handles buffered request bytes. The deployed hiring failure still requires logs/row readback to verify. The candidate treats Sheet acknowledgement as authoritative and mail as best effort. Fourteen local mocked tests passed on Node 22, including entrypoint assembly. The backend review branch is not deployed, and no production configuration or Sheet records changed. The private backend review holds deployment/security details; public forwarding remains disabled until the full staging and privacy gates pass.
