@@ -14,12 +14,27 @@ type WorkspaceProps = Readonly<{
   name: string; course: string; issued: Certificate | null; certQr: string; image: CertificateArtwork | null;
   driveClientId:string; driveFile:DriveFile|null;
   archiveEnabled:boolean;archivePath:string;onSaveArchive:()=>void;
+  publicImageEnabled:boolean;imageVisibility:boolean|null;onSetImageVisibility:(visible:boolean)=>void;
   onNameChange: (value: string) => void; onCourseChange: (value: string) => void;
   onIssue: (event: FormEvent) => void; onRefresh: () => void; onLogout: () => void; onTemplate: (file: File) => void;
   onSelectCertificate: (id:string) => void; onDownloadPdf: () => void; onSaveDrive: () => void;
 }>;
 
-export function CertificateWorkspace({busy,message,certs,recordsReady,count,name,course,issued,certQr,image,driveClientId,driveFile,archiveEnabled,archivePath,onSaveArchive,onNameChange,onCourseChange,onIssue,onRefresh,onLogout,onTemplate,onSelectCertificate,onDownloadPdf,onSaveDrive}: WorkspaceProps) {
+function PublicationControl({busy,visible,enabled,onChange}:Readonly<{busy:boolean;visible:boolean|null;enabled:boolean;onChange:(visible:boolean)=>void}>) {
+  const [approved,setApproved]=useState(false);
+  return <div className="operations-drive-panel operations-publication">
+    <div><h3>Show on verification page</h3><p className="operations-help">Publish an archived PNG so anyone with the certificate link or ID can view and copy the artwork. The storage bucket stays private. Obtain the recipient&apos;s permission before publishing.</p></div>
+    {visible!==null&&<p role="status" className="operations-help">{visible?'Published on the public verification page.':'Hidden from public verification.'}</p>}
+    {enabled&&<label className="operations-publish-consent"><input type="checkbox" checked={approved} disabled={busy} onChange={e=>setApproved(e.target.checked)}/> I have permission to make this certificate image public.</label>}
+    <div className="operations-export-actions">
+      <button type="button" className="button button-cyan" disabled={busy||!enabled||!approved||visible===true} onClick={()=>{setApproved(false);onChange(true);}}>Publish image</button>
+      <button type="button" className="button button-outline" disabled={busy||visible===false} onClick={()=>onChange(false)}>Hide image</button>
+    </div>
+    {!enabled&&<p className="operations-help">Public image publication is not enabled. Previously published images can still be hidden.</p>}
+  </div>;
+}
+
+export function CertificateWorkspace({busy,message,certs,recordsReady,count,name,course,issued,certQr,image,driveClientId,driveFile,archiveEnabled,archivePath,onSaveArchive,publicImageEnabled,imageVisibility,onSetImageVisibility,onNameChange,onCourseChange,onIssue,onRefresh,onLogout,onTemplate,onSelectCertificate,onDownloadPdf,onSaveDrive}: WorkspaceProps) {
   const [search,setSearch]=useState('');
   const [driveReady,setDriveReady]=useState(false),[driveFailed,setDriveFailed]=useState(false);
   const query=search.trim().toLowerCase();
@@ -69,7 +84,7 @@ export function CertificateWorkspace({busy,message,certs,recordsReady,count,name
               <button type="button" className="button button-outline" disabled={busy} onClick={onDownloadPdf}><Download size={17} aria-hidden="true"/> Download PDF</button>
             </div>
             <div className="operations-drive-panel">
-              <div><h3>Archive to certificate storage</h3><p className="operations-help">Save the composed PNG in the approved private Firebase Storage bucket. Existing files are never replaced.</p></div>
+              <div><h3>Archive to certificate storage</h3><p className="operations-help">Save the composed PNG in the approved private Cloud Storage bucket. Existing files are never replaced.</p></div>
               {archivePath?<><span className="operations-pill"><BadgeCheck size={17} aria-hidden="true"/> Archived</span><p className="operations-help operations-archive-path">{archivePath}</p></>:<button type="button" className="button button-outline" disabled={busy||!archiveEnabled||image.blob.size>MAX_CERTIFICATE_ARCHIVE_BYTES} onClick={onSaveArchive}><CloudUpload size={17} aria-hidden="true"/> Save PNG to certificate storage</button>}
               {!archiveEnabled?<p className="operations-help">Certificate storage is not configured. Local downloads remain available.</p>:image.blob.size>MAX_CERTIFICATE_ARCHIVE_BYTES?<p className="operations-help">The composed image exceeds the 8 MiB archive limit. Download it locally or use a smaller template.</p>:null}
             </div>
@@ -79,7 +94,8 @@ export function CertificateWorkspace({busy,message,certs,recordsReady,count,name
               {driveFailed?<p className="operations-help">Google Drive could not load. Refresh or download locally.</p>:!driveReady?<p className="operations-help">Preparing Google consent…</p>:null}
             </div>}
           </div>}
-        </> : <><div className="operations-empty-art" aria-hidden="true"><QrCode size={52} strokeWidth={1.15}/></div><p className="operations-empty-copy">Select an existing certificate or issue a new one, then upload your template to add its QR, preview, download or archive the final PNG.</p><p className="operations-note"><LockKeyhole size={18} aria-hidden="true"/> Recipient details stay private in public verification.</p></>}
+          {archiveEnabled&&<PublicationControl key={'publication-'+issued.certId} busy={busy} visible={imageVisibility} enabled={publicImageEnabled} onChange={onSetImageVisibility}/>}
+        </> : <><div className="operations-empty-art" aria-hidden="true"><QrCode size={52} strokeWidth={1.15}/></div><p className="operations-empty-copy">Select an existing certificate or issue a new one, then upload your template to add its QR, preview, download or archive the final PNG.</p><p className="operations-note"><LockKeyhole size={18} aria-hidden="true"/> Certificate records stay private unless artwork is explicitly published.</p></>}
       </section>
     </div>
     <section className="operations-panel operations-records" aria-busy={busy}>

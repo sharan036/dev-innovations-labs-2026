@@ -13,3 +13,5 @@
 | [0009](0009-server-hosting-release.md) | Standalone server and isolated hosting preview | Proposed | 2026-12-02 |
 | [0010](0010-private-certificate-artwork-export.md) | Private certificate artwork and explicit Drive export | Candidate | 2026-12-03 |
 | [0011](0011-private-certificate-cloud-archive.md) | Private Cloud Storage certificate archive | Accepted (gated) | 2026-12-03 |
+| [0012](0012-opt-in-public-certificate-images.md) | Opt-in public verification images | Accepted (gated) | 2026-12-03 |
+| [0013](0013-dedicated-certificate-bucket.md) | Dedicated certificate archive bucket | Accepted (gated) | 2026-12-03 |
