@@ -25,9 +25,9 @@ Dev Innovations Labs
 ├── Legal / data use (implemented)
 │   ├── BeerMug Filling app policy/terms   /privacy-policy, /terms
 │   └── Website preview data-use notice   /legal/privacy
-├── Certificate verification (planned)    /verify/[certId]
+├── Certificate verification (gated)      /verify, /verify/[certId]
 ├── Insights (only approved articles)      /insights[/[slug]]
-└── Admin (private, gated release)         /admin/*
+└── Admin (private, gated release)         /admin-login
 ```
 
 Navigation remains anchor-based on the homepage, with the primary "Start a project" action pointing to contact. Former service routes are temporary redirects to the services section rather than pages. Exclude private, unapproved and empty routes from navigation and the sitemap. No standalone services, projects, products, about, process, hiring or contact marketing pages.
@@ -171,7 +171,7 @@ Browser / public site
 - Contact: implemented same-origin bounded form route, field validation, consent, honeypot, per-instance cap and timed forwarding to the existing `/contactus` JSON contract. Live forwarding is disabled by default. The backend and hosting still need verified abuse handling, spreadsheet RAW writes and privacy controls.
 - Hiring: implemented a homepage role-interest form and `/api/hiring` adapter to the legacy multipart contract, preserving IDs/titles/location and the backend-owned sheet/tab. Optional PDF has size, extension, MIME and signature checks. Before enabling forwarding, verify actual sheet routing, private storage, scanning/retention, recruiter-only access and data handling. No new sheet, tab or direct browser credentials.
 - Certificates: server-generated unique IDs and authenticated issuance, private artifact storage where appropriate, minimal public verification, no exposure of internal lists or applicant data. Do not migrate real records through fixtures.
-- Admin dashboard is a separate milestone. Do not reproduce the legacy prototype auth design. Exclude nonpublic content from indexation but do not rely on robots.txt for security.
+- M4 candidate includes a managed sign-in/TOTP portal at /admin-login, a fixed-route operation proxy and certificate management; release is gated pending backend and live authentication acceptance. Do not reproduce the legacy prototype auth design. Exclude nonpublic content from indexation but do not rely on robots.txt for security.
 
 ## 4. URL compatibility and migration map
 

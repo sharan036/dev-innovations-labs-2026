@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** M1 foundation, M2 single-page marketing and M3 homepage forms/legacy legal content implemented in `apps/web/`; live backend forwarding and final legal review are gated, legacy site retained, no deployment.
+- **Status:** M1 foundation, M2 single-page marketing and M3 homepage forms/legacy legal content and an M4 secure operations candidate implemented in `apps/web/`; live backend forwarding, operations acceptance and final legal review are gated, legacy site retained, no deployment.
 
 ## Documentation
 
@@ -199,3 +199,9 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 7. Do not automatically deploy from this branch or change DNS, production hosting, backend records or payment/product systems. Release requires an explicit approval and a reversible cutover.
 
 This repository is the company website project, not the source repository for its individual products.
+
+### Secure administration and certificate verification (M4 candidate)
+
+The rebuilt site preserves the legacy administration entry points through `/admin-login` and public QR links via `/verify/[certId]`. The portal uses managed Google sign-in and TOTP, a no-store same-origin proxy to the existing secured backend, and authenticated certificate listing/issuance. New certificate IDs are registered by the backend before generating downloadable QR codes; optional template composition is local to the browser. Public verification omits recipient information.
+
+Preview defaults are safe: `DIL_SECURE_OPERATIONS_ENABLED=false` and `DIL_CERTIFICATE_VERIFICATION_ENABLED=false`. Configure the public Firebase web-app values documented in `apps/web/.env.example` only after the owner-approved backend/Auth rollout. Managed TOTP requires Firebase Authentication with Identity Platform; no cloud upgrade or production deployment is performed by this branch. The backend must enforce signed-token verification, authorized UIDs and TOTP on every private operation; the proxy is not a substitute for backend authorization. See [ADR 0008](docs/adr/0008-managed-admin-and-certificate-verification.md).

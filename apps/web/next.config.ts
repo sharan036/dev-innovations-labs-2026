@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     ].map(source => ({ source, destination: '/#services', permanent: false })),
       { source: '/careers', destination: '/#hiring', permanent: false },
       { source: '/projects', destination: '/#work', permanent: false },
+      ...['/admin-verify','/setup-tfa','/secure-dashboard','/dashboard/certificates','/dashboard/certificate-list','/dashboard/verify'].map(source=>({source,destination:'/admin-login',permanent:false})),
+
     ];
   },
   async headers() {
