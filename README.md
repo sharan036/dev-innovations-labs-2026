@@ -16,6 +16,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 | [PROJECT_MEMORY.md](PROJECT_MEMORY.md) | Living record of legacy architecture, decisions, risks, and progress |
 | [Competitor research](docs/COMPETITOR_RESEARCH.md) | Seven public technology-company website benchmarks, sourced observations and DIL-specific opportunities |
 | [Project hierarchy and architecture](docs/PROJECT_HIERARCHY.md) | Full sitemap, route structure, proposed code tree, integration/security boundaries, compatibility plan, and milestones |
+| [Required ECC skills](docs/REQUIRED_SKILLS.md) | Reviewed, phase-based skill recommendations and Codex compatibility notes (not installed) |
 
 ## 1. Vision
 
