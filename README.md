@@ -184,7 +184,7 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] M1 — scaffold the isolated new application, original design system and CI configuration.
 - [x] M2 — implement the single-page marketing website with service, work, product, process, about, hiring and contact sections; owner-approved content and legacy compatibility review remain before release.
 - [ ] M3 — conversion and legal (homepage contact and hiring UI + existing API adapters implemented with mock verification; owner-confirmed contact and hiring readback; latest contact row/subject and uniqueness, final privacy/consent/retention and abuse gates pending; legacy app legal content and preview website data-use notice implemented; final legal review remains pending).
-- [ ] M4 — secure backend deployed and portal implemented; administrator enrollment and live certificate acceptance pending.
+- [ ] M4 — secure backend deployed, owner completed administrator login/TOTP and confirmed live certificate PNG upload and image display; live hide/duplicate/negative checks and remaining privacy/role review pending.
 - [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
 - [ ] M6 — controlled cutover on approved hosting, explicit release approval and rollback plan.
 
@@ -202,7 +202,7 @@ This repository is the company website project, not the source repository for it
 
 ### Secure administration and certificate verification (M4 candidate)
 
-The rebuilt site preserves the legacy administration entry points through `/admin-login` and public QR links via `/verify/[certId]`. The portal uses managed Google sign-in and TOTP, a no-store same-origin proxy to the existing secured backend, and authenticated certificate listing/issuance. New certificate IDs are registered by the backend before generating downloadable QR codes; optional template composition is local to the browser. Public verification omits recipient information.
+The rebuilt site preserves the legacy administration entry points through `/admin-login` and public QR links via `/verify/[certId]`. The portal uses managed Google sign-in and TOTP, a no-store same-origin proxy to the existing secured backend, and authenticated certificate listing/issuance. New certificate IDs are registered by the backend before generating downloadable QR codes; optional template composition is local to the browser. Public registry metadata omits recipient information. Separately authorized certificate artwork may be shown on its verification URL.
 
 Preview defaults are safe: `DIL_SECURE_OPERATIONS_ENABLED=false` and `DIL_CERTIFICATE_VERIFICATION_ENABLED=false`. Configure the public Firebase web-app values documented in `apps/web/.env.example` only after the owner-approved backend/Auth rollout. Managed TOTP requires Firebase Authentication with Identity Platform; no cloud upgrade or production deployment is performed by this branch. The backend must enforce signed-token verification, authorized UIDs and TOTP on every private operation; the proxy is not a substitute for backend authorization. See [ADR 0008](docs/adr/0008-managed-admin-and-certificate-verification.md).
 
