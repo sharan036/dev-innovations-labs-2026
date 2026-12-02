@@ -1,12 +1,9 @@
 import Image from 'next/image';
-import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, type LucideIcon } from 'lucide-react';
-import { services, projects, products, process, contact, navigation } from '@/content/site';
-import { Brand } from '@/components/layout/brand';
+import Link from 'next/link';
+import { Cat, Check, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { services, serviceHref, projects, products, process } from '@/content/site';
+import { ServiceOrb } from '@/components/services/service-icon';
 import { InnovationScene } from './innovation-scene';
-
-const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
-  code: Code2, mobile: Smartphone, ai: Sparkles, product: Boxes, cloud: Cloud, web3: Network,
-};
 
 export function Hero() {
   return (
@@ -38,15 +35,14 @@ export function Services() {
       <div className="shell">
         <div className="section-intro">
           <div><p className="eyebrow"><span className="small-line"/> WHAT WE DO</p><h2 id="services-heading">Technology that<br/> <span className="accent-text">moves you forward.</span></h2></div>
-          <p className="section-description">From strategy and design to engineering and launch, we bring the right expertise to every stage of your digital journey.</p>
+          <div className="section-description">From strategy and design to engineering and launch, we bring the right expertise to every stage of your digital journey.<Link className="service-index-link" href="/services">Explore all services <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
         </div>
         <div className="services-grid">
           {services.map(service => {
-            const Icon = icons[service.icon];
             return (
               <article key={service.title} className="service">
-                <div className="service-orb" aria-hidden="true"><div className="service-icon"><Icon size={39} strokeWidth={1.5}/></div></div>
-                <h3>{service.title}</h3>
+                <ServiceOrb icon={service.icon}/>
+                <h3><Link className="service-title-link" href={serviceHref(service.slug)} prefetch={false}>{service.title} <ArrowUpRight size={15} aria-hidden="true"/></Link></h3>
                 <p>{service.description}</p>
                 <div className="tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
               </article>
@@ -147,33 +143,5 @@ export function About() {
         </ul></div>
       </div>
     </section>
-  );
-}
-
-export function Contact() {
-  return (
-    <section id="contact" className="contact-section" aria-labelledby="contact-heading">
-      <div className="shell contact-grid">
-        <div><p className="eyebrow"><span className="small-line"/> LET’S BUILD SOMETHING</p><h2 id="contact-heading">Your next idea.<br/>Our next challenge.</h2><p>Tell us what you’re working on. Let’s explore how we can help you turn it into something real.</p></div>
-        <div className="contact-actions">
-          <a className="button button-dark" href={`mailto:${contact.email}?subject=Project%20inquiry`}><Mail size={19} aria-hidden="true"/> Send an inquiry</a>
-          <a className="button button-contact-outline" href={contact.whatsapp}><MessageCircle size={19} aria-hidden="true"/> Chat on WhatsApp</a>
-          <p>Choose email or WhatsApp to begin a conversation.</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="site-footer">
-      <div className="shell footer-grid">
-        <div className="footer-brand"><Brand footer/><p>Building digital products with purpose, creativity and engineering discipline.</p></div>
-        <div><h3>Explore</h3><ul>{navigation.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul></div>
-        <div><h3>Connect</h3><ul><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a href={contact.whatsapp}>WhatsApp</a></li><li><a href="#contact">Start a project</a></li></ul><div className="socials"><a href={contact.linkedin}>LinkedIn</a><a href={contact.github}>GitHub</a><a href={contact.instagram}>Instagram</a></div></div>
-      </div>
-      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span><a href="#home">Back to top</a></div>
-    </footer>
   );
 }

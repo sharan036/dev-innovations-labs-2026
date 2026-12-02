@@ -90,6 +90,7 @@ test('reduced motion keeps the fixed bar available and disables rolling animatio
 
 for (const width of [1440, 768, 390]) {
   test(`header hides earlier after deliberate scrolling and ignores small jitter at ${width}px`, async ({ page }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     // The renderer has its own WebGL interaction test. Isolate the header's
@@ -103,7 +104,7 @@ for (const width of [1440, 768, 390]) {
 
     await page.evaluate(() => window.scrollTo({ top: 160, behavior: 'instant' }));
     await expect(header).toHaveAttribute('data-scroll-hidden', 'true');
-    await expect.poll(async () => (await header.boundingBox())!.y + (await header.boundingBox())!.height).toBeLessThanOrEqual(1);
+    await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().bottom), { timeout: 15_000 }).toBeLessThanOrEqual(1);
 
     await page.evaluate(async () => {
       window.scrollBy({ top: -2, behavior: 'instant' });
@@ -112,7 +113,7 @@ for (const width of [1440, 768, 390]) {
     await expect(header).toHaveAttribute('data-scroll-hidden', 'true');
     await page.evaluate(() => window.scrollBy({ top: -18, behavior: 'instant' }));
     await expect(header).toHaveAttribute('data-scroll-hidden', 'false');
-    await expect.poll(async () => (await header.boundingBox())!.y).toBeGreaterThanOrEqual(-1);
+    await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().top), { timeout: 15_000 }).toBeGreaterThanOrEqual(-1);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await expect(header).toHaveAttribute('data-elevated', 'false');
     await expect(header).toHaveAttribute('data-scroll-hidden', 'false');

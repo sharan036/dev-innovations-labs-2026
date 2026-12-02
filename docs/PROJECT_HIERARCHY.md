@@ -1,11 +1,11 @@
 # Website project hierarchy and architecture — rebuild v2
 
-Status: **M1 foundation and initial landing page implemented; remaining routes and integrations are planned.**
+Status: **M1 foundation and M2.1 services implemented; remaining M2 routes and integrations are planned.**
 Date: 2026-12-02 (IST)  
 Branch: `development`  
 Canonical public domain: https://devinnovations.co.in/
 
-Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about` and `#contact`; also 404, robots and sitemap. The future sitemap and directory hierarchy below are still the target, not a list of already implemented routes.
+Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about` and `#contact`; also `/services`, its six approved detail routes, 404, robots and sitemap. Other routes and integrations below remain the target, not a list of already implemented routes.
 
 ## 1. Information architecture
 
@@ -216,12 +216,12 @@ Browser / public site
 | Existing URL | New route / handling |
 | --- | --- |
 | `/`, `/#home`, `/#about`, `/#services`, `/#projects`, `/#contact` | retain homepage and relevant anchor IDs (section index links) or intentionally preserve equivalent anchors |
-| `/services` | service listing |
-| `/services?type=webdevelopment` | redirect to `/services/web-development` |
-| `/services?type=mobiledevelopment` | redirect to `/services/mobile-app-development` |
-| `/services?type=cloudsolutions` | redirect to `/services/cloud-devops` |
-| `/services?type=aimachinelearning` | redirect to `/services/ai-automation` |
-| `/services?type=cybersecurity`, `/services?type=dataanalytics` | preserve equivalent approved capability pages or service-specific legacy content until exact successors are published; never silently drop these links |
+| `/services` | service directory implemented |
+| `/services?type=webdevelopment` | temporary 307 redirect to `/services/web-development` implemented |
+| `/services?type=mobiledevelopment` | temporary 307 redirect to `/services/mobile-app-development` implemented |
+| `/services?type=cloudsolutions` | temporary 307 redirect to `/services/cloud-devops` implemented |
+| `/services?type=aimachinelearning` | temporary 307 redirect to `/services/ai-automation` implemented |
+| `/services?type=cybersecurity`, `/services?type=dataanalytics` | root Vite service content preserved; matching v2 detail content not yet approved. Do not cut over until equivalent handling is validated |
 | `/projects`, `/careers` | retain paths, extend with detail routes |
 | `/privacy-policy`, `/terms` | preserve existing app-specific content/URL; separate website legal routes are proposed and require accurate reviewed copy |
 | `/verify/:certId` | preserve path including existing QR links; verify compatibility against authorized test data |

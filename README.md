@@ -136,7 +136,7 @@ npm run test:e2e
 npm run start
 ```
 
-The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
+The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps, ChatBridge and MODRAN use the owner-provided destinations; MODRAN links to the [SoulBound Flare web app](https://soulbound-flare.vercel.app/). HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. The services directory and all six service detail routes are implemented; individual work/case study, product, company, legal, careers and backend routes remain pending.
 
 ### Appearance
 
@@ -145,6 +145,21 @@ The restored dark landing page remains the default. The sun/moon button in the h
 ### Header motion
 
 The navigation now stays fixed, gains a frosted brand-colored surface after the initial scroll, slides out when deliberately scrolling down beyond 120px and returns on upward scrolling. Desktop labels roll to a cyan accent on hover or keyboard focus, and the current section is underlined. The original responsive menu has a right-to-left reveal and an animated close icon. Reduced-motion preferences disable the rolling and automatic hiding; keyboard focus always reveals the bar. Both appearance modes are supported without a new dependency.
+
+### Services (M2.1)
+
+The landing page now links to `/services` and each capability's detail route. All seven pages are prerendered, use the shared DIL header/footer and appearance preference, and contain service-specific scope, use cases, delivery steps, related portfolio references where applicable, FAQs and contact actions.
+
+| Capability | Route |
+| --- | --- |
+| Web development | `/services/web-development` |
+| Mobile app development | `/services/mobile-app-development` |
+| AI & automation | `/services/ai-automation` |
+| Product engineering & UI/UX | `/services/product-engineering` |
+| Cloud & DevOps | `/services/cloud-devops` |
+| Web3 & blockchain | `/services/web3-blockchain` |
+
+Four matching legacy `/services?type=...` URLs temporarily redirect to the corresponding detail routes. Legacy cybersecurity/data analytics need approved successor content before cutover; their root Vite implementation is preserved. Every implemented service has distinct canonical metadata and enters the sitemap only when indexing is explicitly enabled. No new backend, submission flow or hosting change. See [ADR 0004](docs/adr/0004-static-capability-routes.md).
 
 ### Refresh live portfolio screenshots
 
@@ -165,7 +180,12 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] Create a persistent project memory.
 - [x] Research competitor websites and define rebuild requirements and information architecture.
 - [x] M1 — scaffold the isolated new application, original design system and CI configuration.
-- [ ] M2 — build core marketing, capability, work and product pages (landing page and section navigation implemented; detailed routes remain).
+- [ ] M2 — build core marketing, capability, work and product pages.
+  - [x] Landing page and section navigation.
+  - [x] M2.1 — services directory and six detail routes.
+  - [ ] M2.2 — selected work directory and case study pages.
+  - [ ] M2.3 — products directory and product detail pages.
+  - [ ] M2.4 — about and delivery process pages; consistent cross-route navigation.
 - [ ] M3 — implement validated contact, careers, content and legal pages.
 - [ ] M4 — complete verified backend/auth/certificate/admin integrations.
 - [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.

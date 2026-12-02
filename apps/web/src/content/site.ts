@@ -1,5 +1,5 @@
 type NavItem = Readonly<{ label: string; href: `#${string}` }>;
-type Service = Readonly<{ icon: 'code' | 'mobile' | 'ai' | 'product' | 'cloud' | 'web3'; title: string; description: string; tags: readonly string[] }>;
+type Service = Readonly<{ slug: string; icon: 'code' | 'mobile' | 'ai' | 'product' | 'cloud' | 'web3'; title: string; description: string; tags: readonly string[] }>;
 type Project = Readonly<{ title: string; category: string; description: string; image: string; alt: string; url: string; theme: 'warm' | 'blue' | 'violet'; destination: 'website' | 'github' | 'store' }>;
 
 export const site = {
@@ -18,13 +18,31 @@ export const navigation = [
 ] as const satisfies readonly NavItem[];
 
 export const services = [
-  { icon: 'code', title: 'Web development', description: 'Fast, accessible websites and robust web applications, engineered for real business needs.', tags: ['Web apps', 'Next.js', 'E-commerce'] },
-  { icon: 'mobile', title: 'Mobile app development', description: 'Thoughtful Android and iOS experiences, built around usability, reliability and performance.', tags: ['Android', 'iOS', 'Cross-platform'] },
-  { icon: 'ai', title: 'AI & automation', description: 'Practical AI features and intelligent workflows that solve problems worth solving.', tags: ['AI integration', 'Automation', 'LLMs'] },
-  { icon: 'product', title: 'Product engineering & UI/UX', description: 'Turn a promising idea into a validated, intuitive digital product, from discovery to delivery.', tags: ['Product design', 'MVP', 'Prototyping'] },
-  { icon: 'cloud', title: 'Cloud & DevOps', description: 'A dependable infrastructure foundation with deployment, observability and growth in mind.', tags: ['Cloud', 'CI/CD', 'Backend'] },
-  { icon: 'web3', title: 'Web3 & blockchain', description: 'Explore purposeful decentralized experiences with a focus on secure engineering and usability.', tags: ['Blockchain', 'dApps', 'Web3'] },
+  { slug: 'web-development', icon: 'code', title: 'Web development', description: 'Fast, accessible websites and robust web applications, engineered for real business needs.', tags: ['Web apps', 'Next.js', 'E-commerce'] },
+  { slug: 'mobile-app-development', icon: 'mobile', title: 'Mobile app development', description: 'Thoughtful Android and iOS experiences, built around usability, reliability and performance.', tags: ['Android', 'iOS', 'Cross-platform'] },
+  { slug: 'ai-automation', icon: 'ai', title: 'AI & automation', description: 'Practical AI features and intelligent workflows that solve problems worth solving.', tags: ['AI integration', 'Automation', 'LLMs'] },
+  { slug: 'product-engineering', icon: 'product', title: 'Product engineering & UI/UX', description: 'Turn a promising idea into a validated, intuitive digital product, from discovery to delivery.', tags: ['Product design', 'MVP', 'Prototyping'] },
+  { slug: 'cloud-devops', icon: 'cloud', title: 'Cloud & DevOps', description: 'A dependable infrastructure foundation with deployment, observability and growth in mind.', tags: ['Cloud', 'CI/CD', 'Backend'] },
+  { slug: 'web3-blockchain', icon: 'web3', title: 'Web3 & blockchain', description: 'Explore purposeful decentralized experiences with a focus on secure engineering and usability.', tags: ['Blockchain', 'dApps', 'Web3'] },
 ] as const satisfies readonly Service[];
+
+export type ServiceSlug = typeof services[number]['slug'];
+export type ServiceSummary = typeof services[number];
+export const serviceHref = (slug: ServiceSlug) => `/services/${slug}` as const;
+
+export const legacyServiceAliases = {
+  webdevelopment: 'web-development',
+  mobiledevelopment: 'mobile-app-development',
+  aimachinelearning: 'ai-automation',
+  cloudsolutions: 'cloud-devops',
+} as const satisfies Record<string, ServiceSlug>;
+
+export type NavigationContext = 'home' | 'services';
+
+export function navigationHref(href: `#${string}`, context: NavigationContext = 'home') {
+  if (context === 'home' || href === '#contact') return href;
+  return href === '#services' ? '/services' : `/${href}`;
+}
 
 export const projects: readonly Project[] = [
   { title: 'HeartFelt', category: 'Mobile & web application', description: 'Digital keepsakes designed to preserve the moments that matter.', image: '/work/heartfelt.jpg', alt: 'HeartFelt live homepage showing digital memorials and QR albums', url: 'https://theheartfelt.in/', theme: 'warm', destination: 'website' },

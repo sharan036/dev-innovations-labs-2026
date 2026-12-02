@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { site } from '@/content/site';
+import { site, services, serviceHref } from '@/content/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return process.env.ALLOW_INDEXING === 'true' ? [{ url: site.url }] : [];
+  if (process.env.ALLOW_INDEXING !== 'true') return [];
+  return ['/', '/services', ...services.map(service => serviceHref(service.slug))]
+    .map(path => ({ url: new URL(path, site.url).href }));
 }
