@@ -250,3 +250,11 @@ The user supplied the official ECC skills catalog for the DIL rebuild. Reviewed 
 - Contact marker `DIL-SHEET-20261202-7146-C` (`DIL QA Contact 7146`): the legacy form reset after sending; source confirms reset occurs only after the Axios POST resolves. Backend acknowledgement inferred from that behavior, but row readback pending owner verification.
 - Hiring marker `DIL-SHEET-20261202-7146-H` (`DIL QA Hiring 7146`): the legacy application returned `Internal Server Error`. No résumé, no actual applicant data, no retry or cleanup. Check both rows before attempting another write; root-cause investigation requires authorized backend source/config/logs.
 - Recorded limited live smoke-test outcomes in [submission privacy review](docs/SUBMISSION_PRIVACY_REVIEW.md). No live-readback success or final privacy approval is claimed. All existing gates remain.
+
+
+## 25. Owner-confirmed contact Sheet readback (2026-12-02 IST)
+
+- Owner supplied the synthetic contact row with matching name `DIL QA Contact 7146`, synthetic email, message marker `DIL-SHEET-20261202-7146-C` and stored UTC timestamp `2026-12-02T16:06:20.211Z`. This confirms the existing legacy contact backend wrote the test record to the Google Sheet.
+- Submitted subject was not visible in the supplied row: confirm the header/column mapping instead of inferring lost data. Exact tab, permissions, duplicate detection and literal cell storage remain unverified.
+- Hiring marker `DIL-SHEET-20261202-7146-H` readback is not yet confirmed after the prior Internal Server Error. No retry or new write; wait for owner to confirm row presence and obtain redacted Cloud Run failure details if needed.
+- Updated the [submission privacy review](docs/SUBMISSION_PRIVACY_REVIEW.md) with the owner's evidence. Existing contact live storage verified, rebuilt Next.js staging and all privacy release gates pending. Live forwarding remains disabled.

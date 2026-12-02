@@ -38,7 +38,7 @@ Use an approved isolated staging backend with an authorized test copy or test ra
 | --- | --- | --- |
 | Existing destination | Restricted Sheet link, approved tab name(s) and header/column mapping for both routes; confirmation of same hiring tab requirement | Blocked — backend config/Sheet access unavailable |
 | Backend | Source or redacted configuration, write identity, access controls, staging endpoint and response contract | Blocked |
-| Row readback | Approved synthetic marker per route, exactly one expected row, correct cell mapping, timestamp/role and successful acknowledgement only after durable write | Not run |
+| Row readback | Approved synthetic marker per route, exactly one expected row, correct cell mapping, timestamp/role and successful acknowledgement only after durable write | Partial — owner confirmed one contact row from the legacy live smoke test (section 8); subject mapping, duplicate check, hiring and rebuilt-site staging remain open |
 | Safe cell handling | Use Sheets `valueInputOption=RAW` or equivalent safe literal storage; read back harmless `=1+2` as literal text and `+91…` as a string; protect exported CSVs if used | Not run |
 | File lifecycle | Synthetic PDF; authorized storage/reference, access isolation, malware scanning, deletion; no public file URL | Not run |
 | Errors and deduplication | Simulate failed write, timeout after commit and retry; no duplicate or misleading success | Not run against real backend |
@@ -78,3 +78,19 @@ At the owner's explicit request and subsequent confirmation, sent exactly one cl
 | Hiring | `DIL-SHEET-20261202-7146-H` | Legacy frontend displayed `Internal Server Error` returned by the backend. No confirmation of write; do not retry until owner checks whether a partial write occurred. |
 
 The owner will check the existing Sheet for both names (`DIL QA Contact 7146`, `DIL QA Hiring 7146`) and report the destination tab and row presence. No data cleanup was performed. An acknowledged contact submission does not establish durable Sheet storage, and the hiring error does not prove that no row was written. Root-cause diagnosis requires authorized backend configuration/log inspection; credentials and actual applicant records must not be shared. The full release checklist remains open. This limited owner-authorized live smoke test is not a successful staged end-to-end acceptance of the rebuilt website.
+
+
+## 8. Owner-confirmed contact readback (2026-12-02 IST)
+
+The owner supplied this synthetic row from the existing Google Sheet after the authorized legacy-site test:
+
+| Field | Readback |
+| --- | --- |
+| Name | `DIL QA Contact 7146` |
+| Email | `dil-contact-7146@example.invalid` |
+| Message | Contains exact marker `DIL-SHEET-20261202-7146-C` and synthetic-test instructions; matches submitted message |
+| Timestamp | `2026-12-02T16:06:20.211Z` |
+| Subject | Not visible in the supplied row; submitted as `[TEST ONLY] DIL-SHEET-20261202-7146-C`; confirm header/column mapping, do not assume it was dropped |
+| Hiring row | Not yet confirmed; the earlier application returned Internal Server Error |
+
+Contact storage is confirmed by the owner's readback of the synthetic row. Exact tab, full column mapping, one-row uniqueness, permissions, safe literal handling and rebuilt-site staging are still not independently verified. Do not retry hiring until the owner confirms whether its marker exists. No deployment or flag change was made; the full privacy and integration release gates remain open.
