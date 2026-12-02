@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** M1 foundation and dual-theme immersive 3D landing page implemented in `apps/web/`; legacy site retained, no deployment.
+- **Status:** M1 foundation and dual-theme immersive 3D company homepage implemented in `apps/web/`, with an exact-source Kage comparison route; legacy site retained, no deployment.
 
 ## Documentation
 
@@ -141,6 +141,12 @@ The first page has a light/dark switch, a cinematic chapter-based hero, navigati
 ### Appearance
 
 The landing page has dark and light editions with a header sun/moon switch. The first visit follows the operating-system color preference; explicit selection is saved in this browser. Theme setup runs before paint and also adapts the progressive WebGL palette without rebuilding the scene. When JavaScript is unavailable the dark, static page remains usable. See [ADR 0003](docs/adr/0003-local-appearance.md) and [design notes](apps/web/DESIGN.md).
+
+### Exact ThreeUI Kage reference preview
+
+Open **http://localhost:3000/kage** to compare the original authored Kage experience, using the pinned MIT-licensed Community package `@designcodeio/threeui@1.2.0` and the supplied Onest / vermilion configuration. The company homepage at `/` retains its cyan brand, portfolio and dark/light modes.
+
+The package contains the requested byte-exact canonical revision `c8e06b90397a`. The registered source manifest is recorded in `apps/web/config/kage-source.json`. `npm ci`, `npm run dev`, and `npm run build` automatically verify and copy its 17 local HTML/runtime/font/image files from the pinned package, together with upstream notices. Any mismatch fails the preparation step; no vendor HTML or textures are reconstructed or fetched at runtime. The package's compiled React component is used as published, rather than vendoring unrelated components from the shared source bundle. See [ADR 0004](docs/adr/0004-kage-source-preview.md).
 
 ### Refresh live portfolio screenshots
 

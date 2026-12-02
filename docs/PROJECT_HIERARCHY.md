@@ -5,7 +5,7 @@ Date: 2026-12-02 (IST)
 Branch: `development`  
 Canonical public domain: https://devinnovations.co.in/
 
-Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about` and `#contact`; also 404, robots and sitemap. The future sitemap and directory hierarchy below are still the target, not a list of already implemented routes.
+Current implementation: `/` with section anchors `#services`, `#work`, `#products`, `#process`, `#about` and `#contact`; also 404, robots and sitemap, plus the noindex exact-source ThreeUI comparison route `/kage` (not part of the public business sitemap). The future sitemap and directory hierarchy below are still the target, not a list of already implemented routes.
 
 ## 1. Information architecture
 

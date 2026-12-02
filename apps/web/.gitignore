@@ -11,3 +11,6 @@ coverage/
 
 # Temporary images from interrupted portfolio refreshes
 public/work/*.pending.jpg
+
+# Byte-verified local ThreeUI assets restored from the pinned npm package.
+/public/landing-pages/
