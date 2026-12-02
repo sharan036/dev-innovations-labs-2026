@@ -216,3 +216,16 @@ The admin sign-in, authenticator setup/challenge, private certificate workspace 
 
 
 To review all authenticated UI states before real enrollment, run `npm run test:operations-ui` from `apps/web` after installing Playwright Chromium. This creates and removes an isolated local-only test copy and captures synthetic desktop/mobile screenshots under `test-results/operations-visual/`; it does not use Firebase credentials or execute real mutations. `npm run test:e2e` exercises the normal app without fixture routes.
+
+### Certificate image, PDF and private Drive export
+
+From `/admin-login`, complete Google sign-in and managed TOTP, then **select an existing certificate** or issue a new one. Upload a PNG/JPEG template (10 MB, 16 megapixels, at least 200 × 200) to compose its canonical verification QR at the bottom-right. Preview the result, download the original-resolution PNG or a one-page PDF preserving its aspect ratio, or explicitly save the composed PNG to your Google Drive. Re-exporting an existing certificate never adds a duplicate Sheets record. Source templates, generated PDFs, QR data and Drive tokens are not sent to the website backend or stored in browser persistence.
+
+Drive upload is optional and off by default. Enable the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com?project=beermuggame-e46d3), then create a **Web application** OAuth client via Google Auth Platform in the approved project. Configure the app branding, consent audience/test users as appropriate and the non-sensitive `https://www.googleapis.com/auth/drive.file` scope. Add exact authorized JavaScript origins `http://localhost`, `http://localhost:3000`, and the approved production origin `https://devinnovations.co.in`. For local use set in `apps/web/.env.local`:
+
+```env
+DIL_CERTIFICATE_DRIVE_ENABLED=true
+GOOGLE_DRIVE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
+```
+
+Do not add a client secret or service account key. Restart Next.js after changing local configuration. On **Save PNG to Drive**, Google prompts for consent to create files in the selected account. The app rechecks the secure administrator session, then transfers only the composed PNG directly to Google using a short-lived access token and the `drive.file` scope. New files use the selected account's My Drive defaults; the app does not publish them or create sharing permissions. Verify account and sharing/retention policy before uploading real recipient artwork. Successful uploads expose the confirmed Drive file link; uncertain results are not retried automatically. Check Drive before retrying. Local PNG/PDF exports remain available even without OAuth setup. The legacy placeholder upload endpoint is intentionally not used. See [ADR 0010](docs/adr/0010-private-certificate-artwork-export.md).
