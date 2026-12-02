@@ -2,11 +2,10 @@ import type { Position } from '../content/hiring';
 
 export type SubmissionKind = 'contact' | 'hiring';
 export type ContactData = Readonly<{ name: string; email: string; subject: string; message: string }>;
-export type HiringData = Readonly<{ name: string; email: string; phone: string; linkedin: string; coverLetter: string; id: string; title: string; location: string; resume?: File }>;
+export type HiringData = Readonly<{ name: string; email: string; phone: string; linkedin: string; coverLetter: string; id: string; title: string; location: string }>;
 type Errors = Record<string, string>;
 type Validation<T> = { ok: true; data: T } | { ok: false; errors: Errors };
 
-export const resumeLimit = 2 * 1024 * 1024;
 const legacyBase = 'https://app-3rconxdx6q-uc.a.run.app';
 
 function textField(form: FormData, key: string, errors: Errors, min: number, max: number, multiline = false): string {
@@ -50,19 +49,10 @@ export async function validateHiring(form: FormData, positions: readonly Positio
   const position = positions.find(item => item.id === role);
   if (!position) errors.role = 'Choose a role from the list.';
   const coverLetter = textField(form, 'coverLetter', errors, 10, 2000, true);
-  const files = form.getAll('resume');
-  const uploaded = files[0];
-  let resume: File | undefined;
-  if (files.length > 1 || (uploaded !== undefined && !(uploaded instanceof File))) {
-    errors.resume = 'Choose a single PDF resume.';
-  } else if (uploaded instanceof File && (uploaded.size > 0 || uploaded.name !== '')) {
-    const validName = /^[^/\\\u0000-\u001f\u007f]{1,190}\.pdf$/i.test(uploaded.name);
-    if (uploaded.size === 0 || uploaded.size > resumeLimit || uploaded.type !== 'application/pdf' || !validName ||
-        await uploaded.slice(0, 5).text() !== '%PDF-') errors.resume = 'Choose a valid PDF resume up to 2 MB.';
-    else resume = uploaded;
-  }
+  // The deployed backend does not accept uploads until private storage and scanning are approved.
+  if (form.has('resume')) errors.resume = 'Résumé uploads are not accepted. Use your LinkedIn profile and cover letter.';
   if (Object.keys(errors).length || !position) return { ok: false, errors };
-  return { ok: true, data: { ...basic, phone, linkedin, coverLetter, id: position.id, title: position.title, location: position.location, ...(resume ? { resume } : {}) } };
+  return { ok: true, data: { ...basic, phone, linkedin, coverLetter, id: position.id, title: position.title, location: position.location } };
 }
 
 // Limit actual streamed bytes, not only the client-supplied Content-Length.
@@ -142,7 +132,7 @@ export function createSubmissionHandler(positions: readonly Position[], enabled:
     if (!enabled()) return reply(503, { message: 'Online submissions are not enabled yet. Please use our email contact instead.' });
     if (!admit(kind)) return reply(429, { message: 'Too many requests. Please wait a minute or use email.' });
     let form: FormData;
-    try { form = await readBoundedForm(request, kind === 'contact' ? 16_384 : resumeLimit + 65_536); }
+    try { form = await readBoundedForm(request, kind === 'contact' ? 16_384 : 32_768); }
     catch { return reply(400, { message: 'Invalid or oversized submission. Check the fields and try again.' }); }
     let accepted = false;
     if (kind === 'contact') {
@@ -154,7 +144,7 @@ export function createSubmissionHandler(positions: readonly Position[], enabled:
       if (!result.ok) return reply(422, { message: 'Review the highlighted fields.', errors: result.errors });
       accepted = await sendLegacy('hiring', result.data, fetcher);
     }
-    if (!accepted) return reply(502, { message: 'We could not confirm receipt. Please try again later or contact us by email.' });
+    if (!accepted) return reply(502, { message: 'We could not confirm receipt. Please contact us by email before submitting again.' });
     return reply(200, { accepted: true, message: kind === 'contact' ? 'Your inquiry has been received.' : 'Your application has been received.' });
   };
 }

@@ -59,7 +59,7 @@ test('contact validation, pending, server error, retry and confirmed success', a
   await expect(form.getByLabel('Full name')).toHaveValue('');
 });
 
-test('hiring submits role ID and optional PDF and keeps fields if submission fails', async ({ page }) => {
+test('hiring submits role ID without an upload and keeps fields if submission fails', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true } }));
   await page.goto('/#hiring');
@@ -72,13 +72,13 @@ test('hiring submits role ID and optional PDF and keeps fields if submission fai
   await form.getByLabel('LinkedIn profile').fill('https://www.linkedin.com/in/test');
   await form.getByLabel('Role of interest').selectOption('FE-FRESHER');
   await form.getByLabel('Cover letter').fill('This is a local test application.');
-  await form.getByLabel('Resume (optional)').setInputFiles({ name: 'test.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n%%EOF') });
+  await expect(form.locator('input[type=file]')).toHaveCount(0);
   await form.getByRole('checkbox').check();
   let posts = 0;
   await page.route('**/api/hiring', async route => {
     posts++;
     expect(route.request().postData()).toContain('FE-FRESHER');
-    expect(route.request().postData()).toContain('test.pdf');
+    expect(route.request().postData()).not.toContain('filename=');
     await route.fulfill(posts === 1 ? { status: 502, json: { message: 'We could not confirm receipt.' } } : { status: 200, json: { accepted: true, message: 'Your application has been received.' } });
   });
   await form.getByRole('button', { name: 'Submit application' }).click();
@@ -128,7 +128,7 @@ test('disabled preview blocks personal data entry and network submission', async
     await expect(form.getByRole('button', { name: /send inquiry|submit application/i })).toBeDisabled();
     await expect(form.getByRole('link', { name: 'Contact us directly by email.' })).toHaveAttribute('href', /^mailto:/);
   }
-  await expect(page.getByLabel('Resume (optional)')).toBeDisabled();
+  await expect(page.locator('#hiring input[type=file]')).toHaveCount(0);
 });
 
 test('availability failure leaves both forms disabled', async ({ page }) => {

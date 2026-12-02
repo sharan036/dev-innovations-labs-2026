@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  ...(process.env.DIL_STANDALONE_BUILD === 'true' ? { output: 'standalone' } : {}),
   turbopack: { root: process.cwd() },
   // Former service pages are now sections of the single marketing page.
   async redirects() {
