@@ -138,6 +138,10 @@ npm run start
 
 The first page has navigation, six capability summaries, six selected projects (HeartFelt, TheROAC, DIL Agent, LeadOps, ChatBridge and MODRAN), the Purrcels product spotlight, process, about and contact links. Agent, LeadOps and ChatBridge use the owner-provided destinations; MODRAN links to its public GitHub prototype. HeartFelt and TheROAC use fresh screenshots captured from their public homepages; the four newer cards use labeled conceptual illustrations, not product screenshots. The inquiry links open email or WhatsApp rather than submitting to a live service. Search engines are blocked by default; see `.env.example` before an approved production release. Individual service and case study routes, legal, careers and backend workflows are not implemented in the rebuild yet.
 
+### Appearance
+
+The restored dark landing page remains the default. The sun/moon button in the header switches between dark and light appearance; the selection is saved in browser storage. Both themes retain the original layout, logo, imagery, copy, portfolio and particle-scene interactions. The daylight edition changes colors only (including the static scene fallback and WebGL materials), with no additional dependencies. See [ADR 0003](docs/adr/0003-local-appearance.md).
+
 ### Refresh live portfolio screenshots
 
 The two live-homepage images are local JPEG assets, so the landing page never embeds a third-party live iframe or calls a screenshot service at runtime. To update them from the current public websites:

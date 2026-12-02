@@ -14,3 +14,7 @@
 ## Design-system reuse
 
 Use the shared .shell, .section, .eyebrow, .button, glass surfaces, typography and color tokens. Keep static content as Server Components and use the isolated client component for motion. Preserve existing business data, navigation and URLs. Review actual desktop/mobile rather than relying on source alone.
+
+## Light appearance
+
+The original dark landing remains the initial appearance. The header's sun/moon toggle offers an explicit light palette, remembered locally; it does not follow OS theme changes. Light mode overrides colors, contrast, surfaces and the decorative scene palette without changing the original layout, typography, content, geometry, motion, logo or portfolio captures. Both modes retain the reduced-motion and no-WebGL fallback. The theme control is keyboard operable and exposes its pressed state to assistive technology.

@@ -1,12 +1,18 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ colorScheme: 'dark' });
+
 for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
   test.describe(`${width}x${height}`, () => {
     test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
     test('renders all landing sections, accessible links, and no horizontal overflow', async ({ page }) => {
+      // Full-page screenshots can be slow on software-rendered CI browsers.
+      test.setTimeout(60_000);
       const errors: string[] = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(page.getByRole('button', { name: 'Light mode' })).toHaveAttribute('aria-pressed', 'false');
       await expect(page.getByRole('heading', { level: 1 })).toContainText(/Engineering.*ideas into.*digital.*products/s);
       await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(6);
       await expect(page.locator('#services article')).toHaveCount(6);
@@ -110,6 +116,18 @@ test('normal-motion illustration renders with WebGL when available and gracefull
   await page.getByRole('button', { name: 'Rotate illustration right' }).click();
   await page.getByRole('button', { name: 'Pause motion' }).click();
   await expect(scene).toHaveAttribute('data-motion', 'paused');
+  const toggle = page.getByRole('button', { name: 'Light mode' });
+  if (hasWebGL) await expect(scene).toHaveAttribute('data-palette', 'dark');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(scene).toHaveAttribute('data-motion', 'paused');
+  if (hasWebGL) {
+    await expect(scene).toHaveAttribute('data-palette', 'light');
+    await expect(scene.locator('canvas')).toHaveCount(1);
+  }
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  if (hasWebGL) await expect(scene).toHaveAttribute('data-palette', 'dark');
   expect(errors).toEqual([]);
   await page.screenshot({ path: 'test-results/innovation-motion.png' });
 });
