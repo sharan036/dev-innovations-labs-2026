@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { ArrowUpRight, Send } from 'lucide-react';
 import { positions } from '@/content/hiring';
 import { contact, services } from '@/content/site';
@@ -28,14 +28,29 @@ function MessageField({ label, error, id, ...props }: TextareaHTMLAttributes<HTM
 export function SubmissionForm({ kind }: { kind: Kind }) {
   const hiring = kind === 'hiring';
   const [state, setState] = useState<State>(initial);
+  const [availability, setAvailability] = useState<'checking' | 'enabled' | 'unavailable'>('checking');
   const locked = useRef(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    async function checkAvailability() {
+      try {
+        const response = await fetch('/api/submission-status', { cache: 'no-store', signal: AbortSignal.any([abort.signal, AbortSignal.timeout(5000)]) });
+        const result: unknown = await response.json();
+        if (!abort.signal.aborted) setAvailability(response.ok && !!result && typeof result === 'object' && 'enabled' in result && result.enabled === true ? 'enabled' : 'unavailable');
+      } catch {
+        if (!abort.signal.aborted) setAvailability('unavailable');
+      }
+    }
+    void checkAvailability();
+    return () => abort.abort();
+  }, []);
   const prefix = kind + '-';
   const pending = state.status === 'pending';
   const errors = state.errors;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked.current) return;
+    if (locked.current || availability !== 'enabled') return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const resume = data.get('resume');
@@ -69,7 +84,8 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
       <span className="form-index" aria-hidden="true">{hiring ? '01' : '02'}</span>
     </div>
     <p className="form-detail">Fields marked * are required. Read our <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">website data-use notice (opens in a new tab)</a> before sharing your information.</p>
-    <fieldset disabled={pending} className="form-fields">
+    {availability !== 'enabled' && <p className="form-detail form-availability" aria-live="polite">{availability === 'checking' ? 'Checking online submission availability…' : <>Online submissions are currently paused. Please do not enter personal information in this preview. <a href={`mailto:${contact.email}?subject=${hiring ? 'Career%20inquiry' : 'Project%20inquiry'}`}>Contact us directly by email.</a></>}</p>}
+    <fieldset disabled={pending || availability !== 'enabled'} className="form-fields">
       <div className="form-row">
         <InputField id={prefix+'name'} name="name" label="Full name" placeholder="Your name" autoComplete="name" required maxLength={100} error={errors.name}/>
         <InputField id={prefix+'email'} name="email" label="Email address" placeholder="you@example.com" type="email" autoComplete="email" required maxLength={255} error={errors.email}/>
@@ -100,7 +116,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
         <label className="consent-label"><input type="checkbox" name="consent" value="yes" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? prefix+'consent-error' : undefined}/><span>I agree to share these details with Dev Innovations Labs for {hiring ? 'recruitment and follow-up' : 'responding to my inquiry'}. *</span></label>
         {errors.consent && <span className="field-error" id={prefix+'consent-error'}>{errors.consent}</span>}
       </div>
-      <button type="submit" className="button button-cyan form-submit" disabled={pending}>{pending ? 'Sending…' : hiring ? 'Submit application' : 'Send inquiry'} <Send size={17} aria-hidden="true"/></button>
+      <button type="submit" className="button button-cyan form-submit" disabled={pending || availability !== 'enabled'}>{pending ? 'Sending…' : hiring ? 'Submit application' : 'Send inquiry'} <Send size={17} aria-hidden="true"/></button>
     </fieldset>
     <div className="form-status" role={state.status === 'error' ? 'alert' : 'status'} aria-live={state.status === 'error' ? 'assertive' : 'polite'} data-status={state.status}>
       {state.message}

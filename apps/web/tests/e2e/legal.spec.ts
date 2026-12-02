@@ -18,6 +18,7 @@ test('legacy product policy URLs return the preserved scoped documents and canon
 
 test('website data-use notice is distinct and linked from both forms', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true } }));
   await page.goto('/');
   const hiring = page.locator('#hiring form');
   const contact = page.locator('#contact form');

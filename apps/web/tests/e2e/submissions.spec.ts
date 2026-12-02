@@ -23,6 +23,7 @@ test('Hiring is a homepage anchor and the legacy careers URL redirects', async (
 });
 
 test('contact validation, pending, server error, retry and confirmed success', async ({ page }) => {
+  await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true } }));
   await page.goto('/#contact');
   const form = page.locator('#contact form');
   await expect(form).toHaveAttribute('method','post');
@@ -60,6 +61,7 @@ test('contact validation, pending, server error, retry and confirmed success', a
 
 test('hiring submits role ID and optional PDF and keeps fields if submission fails', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true } }));
   await page.goto('/#hiring');
   const form = page.locator('#hiring form');
   await expect(form).toHaveAttribute('method','post');
@@ -113,3 +115,36 @@ for (const width of [1440, 768, 390]) {
     await page.locator('#contact').screenshot({path:`test-results/contact-light-${width}.png`});
   });
 }
+
+test('disabled preview blocks personal data entry and network submission', async ({ page, request }) => {
+  const status = await request.get('/api/submission-status');
+  expect(await status.json()).toEqual({ enabled: false });
+  expect(status.headers()['cache-control']).toContain('no-store');
+  await page.goto('/');
+  for (const section of ['#contact', '#hiring']) {
+    const form = page.locator(section + ' form');
+    await expect(form.getByText('Online submissions are currently paused.', { exact: false })).toBeVisible();
+    await expect(form.getByLabel('Full name')).toBeDisabled();
+    await expect(form.getByRole('button', { name: /send inquiry|submit application/i })).toBeDisabled();
+    await expect(form.getByRole('link', { name: 'Contact us directly by email.' })).toHaveAttribute('href', /^mailto:/);
+  }
+  await expect(page.getByLabel('Resume (optional)')).toBeDisabled();
+});
+
+test('availability failure leaves both forms disabled', async ({ page }) => {
+  await page.route('**/api/submission-status', route => route.fulfill({ status: 503, json: { enabled: true } }));
+  await page.goto('/');
+  await expect(page.getByText('Online submissions are currently paused.', { exact: false })).toHaveCount(2);
+  await expect(page.locator('#contact form').getByLabel('Full name')).toBeDisabled();
+  await expect(page.locator('#hiring form').getByLabel('Full name')).toBeDisabled();
+});
+
+test('no JavaScript means no active personal data inputs', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto((process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3100') + '/');
+    await expect(page.locator('#contact form').getByLabel('Full name')).toBeDisabled();
+    await expect(page.locator('#hiring form').getByLabel('Full name')).toBeDisabled();
+  } finally { await context.close(); }
+});
