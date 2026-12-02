@@ -1,5 +1,5 @@
 export const MAX_CERTIFICATE_ARCHIVE_BYTES=8*1024*1024;
-export const CERTIFICATE_ARCHIVE_ROOT='gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/';
+export const CERTIFICATE_ARCHIVE_ROOT='gs://dil-certificates-775877524546/certificates/dil-v2/';
 export class CertificateArchiveError extends Error {readonly status:number;constructor(status:number){super('Certificate archive not confirmed.');this.status=status;}}
 export async function archiveCertificatePng(token:string,certId:string,png:Blob,fetcher:typeof fetch=fetch):Promise<string> {
   if(!/^[A-Za-z0-9_-]{1,80}$/.test(certId)||png.type!=='image/png'||png.size===0||png.size>MAX_CERTIFICATE_ARCHIVE_BYTES)throw new CertificateArchiveError(400);

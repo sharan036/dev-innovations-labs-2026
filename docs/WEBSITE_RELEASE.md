@@ -39,7 +39,7 @@ References: [Cloud Run with Firebase Hosting](https://firebase.google.com/docs/h
 
 ### Certificate Cloud Storage gate
 
-Before enabling either archive flag, verify the existing HeartFelt bucket privacy and Firebase Storage rules, prefix-restricted create-only runtime IAM, retention, and matching deployed backend. Confirm a synthetic registered PNG upload in Cloud Console; test duplicate and unauthorized rejection. Do not modify old certificate objects or use the Cloud Functions source/upload buckets. Keep the archive disabled until those checks pass. See ADR 0011 and backend configuration instructions.
+Before enabling either archive flag, verify the dedicated `dil-certificates-775877524546` bucket privacy, public access prevention and uniform access, prefix-restricted create-only runtime IAM, retention, and matching deployed backend. Confirm a synthetic registered PNG upload in Cloud Console; test duplicate and unauthorized rejection. Do not modify old certificate objects or use the Cloud Functions source/upload buckets. Keep the archive disabled until those checks pass. See ADR 0011 and backend configuration instructions.
 
 ### Public certificate image gate
 

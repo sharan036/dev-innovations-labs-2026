@@ -47,7 +47,7 @@ test('public verification drops recipient details and never forwards authenticat
 test('archive is disabled by default; only enabled verified sessions forward bounded PNGs to the fixed private route',async()=>{
   const png=new Uint8Array([137,80,78,71,13,10,26,10]);
   const options={method:'POST',headers:{...auth,Origin:origin,'Content-Type':'image/png'},body:png};
-  const calls=[];const fetcher=async(url,opts)=>{calls.push([String(url),opts]);return calls.length===1?json({requiresTotp:true,tfaVerified:true}):json({saved:true,certId:'DIL-QA',objectPath:'gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/DIL-QA.png'});};
+  const calls=[];const fetcher=async(url,opts)=>{calls.push([String(url),opts]);return calls.length===1?json({requiresTotp:true,tfaVerified:true}):json({saved:true,certId:'DIL-QA',objectPath:'gs://dil-certificates-775877524546/certificates/dil-v2/DIL-QA.png'});};
   const disabledHandler=createOperationsHandler({admin:enabled,publicVerify:enabled,fetcher});
   assert.equal((await disabledHandler(req('archive&certId=DIL-QA',options))).status,503);assert.equal(calls.length,0);
   const handler=createOperationsHandler({admin:enabled,publicVerify:enabled,archive:enabled,fetcher});

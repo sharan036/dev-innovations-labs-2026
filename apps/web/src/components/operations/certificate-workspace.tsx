@@ -84,7 +84,7 @@ export function CertificateWorkspace({busy,message,certs,recordsReady,count,name
               <button type="button" className="button button-outline" disabled={busy} onClick={onDownloadPdf}><Download size={17} aria-hidden="true"/> Download PDF</button>
             </div>
             <div className="operations-drive-panel">
-              <div><h3>Archive to certificate storage</h3><p className="operations-help">Save the composed PNG in the approved private Firebase Storage bucket. Existing files are never replaced.</p></div>
+              <div><h3>Archive to certificate storage</h3><p className="operations-help">Save the composed PNG in the approved private Cloud Storage bucket. Existing files are never replaced.</p></div>
               {archivePath?<><span className="operations-pill"><BadgeCheck size={17} aria-hidden="true"/> Archived</span><p className="operations-help operations-archive-path">{archivePath}</p></>:<button type="button" className="button button-outline" disabled={busy||!archiveEnabled||image.blob.size>MAX_CERTIFICATE_ARCHIVE_BYTES} onClick={onSaveArchive}><CloudUpload size={17} aria-hidden="true"/> Save PNG to certificate storage</button>}
               {!archiveEnabled?<p className="operations-help">Certificate storage is not configured. Local downloads remain available.</p>:image.blob.size>MAX_CERTIFICATE_ARCHIVE_BYTES?<p className="operations-help">The composed image exceeds the 8 MiB archive limit. Download it locally or use a smaller template.</p>:null}
             </div>

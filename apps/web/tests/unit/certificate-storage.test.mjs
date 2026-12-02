@@ -40,3 +40,10 @@ test('visibility helper sends exact boolean to the fixed route and rejects uncon
   await assert.rejects(setCertificateImageVisibility('token','../bad',true,async()=>{count++;throw Error('No call expected');}),{status:400});
   assert.equal(count,2);
 });
+
+test('archive acknowledgement requires the dedicated bucket; old and deployment destinations fail closed',async()=>{
+  assert.equal(CERTIFICATE_ARCHIVE_ROOT,'gs://dil-certificates-775877524546/certificates/dil-v2/');
+  for(const bucket of ['heartfelt-6a946.firebasestorage.app','gcf-v2-sources-775877524546-us-central1','gcf-v2-uploads-775877524546.us-central1.cloudfunctions.appspot.com']){
+    await assert.rejects(archiveCertificatePng('synthetic-token',id,png,async()=>Response.json({saved:true,certId:id,objectPath:'gs://'+bucket+'/certificates/dil-v2/'+id+'.png'})),{status:502});
+  }
+});

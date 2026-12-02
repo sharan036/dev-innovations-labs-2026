@@ -14,3 +14,5 @@ Use the existing authenticated certificate workspace to upload only the locally 
 ## Consequences
 
 No new identity secrets, public permissions, public URLs, bucket CORS changes, duplicate registry writes, or replacement of existing objects. A prefix-restricted object creator grant requires existing uniform bucket-level access; owner must separately review effective IAM, public access, overlapping Firebase rules and retention. If these cannot be verified, leave archive disabled. Existing verification-count failure is independent. Local tests use mocked storage, not live recipient data.
+
+**Destination superseded (2026-12-03):** the owner created `dil-certificates-775877524546` in `beermuggame-e46d3` with uniform bucket-level access and public access prevention. See ADR 0013. The original HeartFelt and Cloud Functions deployment buckets are no longer eligible destinations.

@@ -55,7 +55,7 @@ test('existing certificate image is composed, downloaded, archived, published/hi
   await page.setViewportSize({width:390,height:900});
   let archived=0;const publications:boolean[]=[];
   await page.route('**/api/operations?op=imageVisibility',route=>{const request=route.request();expect(request.headers()['authorization']).toBe('Bearer synthetic-admin-token');const body=request.postDataJSON();expect(body.certId).toBe('DIL-QA-EXISTING');publications.push(body.public);return route.fulfill({json:{certId:body.certId,public:body.public}});});
-  const objectPath='gs://heartfelt-6a946.firebasestorage.app/certificates/dil-v2/DIL-QA-EXISTING.png';
+  const objectPath='gs://dil-certificates-775877524546/certificates/dil-v2/DIL-QA-EXISTING.png';
   await page.route('**/api/operations?op=archive&certId=DIL-QA-EXISTING',async route=>{
     archived++;const request=route.request();expect(request.method()).toBe('POST');expect(request.headers()['authorization']).toBe('Bearer synthetic-admin-token');expect(request.headers()['content-type']).toBe('image/png');expect(request.postDataBuffer()?.subarray(0,8)).toEqual(Buffer.from([137,80,78,71,13,10,26,10]));
     await route.fulfill({json:{saved:true,certId:'DIL-QA-EXISTING',objectPath}});

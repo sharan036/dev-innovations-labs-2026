@@ -20,3 +20,5 @@ Public bucket/Firebase download tokens expose files outside the verifier and com
 Synthetic automated tests cover the valid image, missing/hidden artwork, malformed IDs, global gate and no TOTP, bounded media and change during read. Owner must verify actual IAM/rules, recipient permission, live publish/hide readback and coordinated deployment. No existing objects changed by implementation.
 
 Owner's bucket readback: HeartFelt is a separate project; uniform bucket-level access is false, public access prevention is inherited, location ASIA-SOUTH1. Do not migrate ACLs or apply the conditional bucket policy until dependent applications and effective access have been reviewed. Keep the archive and publication gates off; no alternative destination chosen yet.
+
+**Follow-up:** the owner chose and created the separate dedicated certificate bucket in `beermuggame-e46d3`; the previous HeartFelt destination is superseded. See ADR 0013.
