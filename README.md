@@ -144,7 +144,7 @@ The restored dark landing page remains the default. The sun/moon button in the h
 
 ### Header motion
 
-The navigation now stays fixed, gains a frosted brand-colored surface after the initial scroll, slides out on deliberate downward scrolling past the hero and returns on upward scrolling. Desktop labels roll to a cyan accent on hover or keyboard focus, and the current section is underlined. The original responsive menu has a right-to-left reveal and an animated close icon. Reduced-motion preferences disable the rolling and automatic hiding; keyboard focus always reveals the bar. Both appearance modes are supported without a new dependency.
+The navigation now stays fixed, gains a frosted brand-colored surface after the initial scroll, slides out when deliberately scrolling down beyond 120px and returns on upward scrolling. Desktop labels roll to a cyan accent on hover or keyboard focus, and the current section is underlined. The original responsive menu has a right-to-left reveal and an animated close icon. Reduced-motion preferences disable the rolling and automatic hiding; keyboard focus always reveals the bar. Both appearance modes are supported without a new dependency.
 
 ### Refresh live portfolio screenshots
 

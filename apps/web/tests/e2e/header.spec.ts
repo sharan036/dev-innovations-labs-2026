@@ -22,7 +22,7 @@ test('scroll hides the fixed header, reveals it on upward scroll, highlights the
   await page.goto('/');
   const header = page.locator('.site-header');
   await expect(header).toHaveCSS('position', 'fixed');
-  await page.evaluate(() => window.scrollTo({ top: 160, behavior: 'instant' }));
+  await page.evaluate(() => window.scrollTo({ top: 64, behavior: 'instant' }));
   await expect(header).toHaveAttribute('data-elevated', 'true');
   await expect(header).toHaveAttribute('data-scroll-hidden', 'false');
   await page.evaluate(() => window.scrollTo({ top: document.querySelector('#work')!.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
@@ -86,3 +86,35 @@ test('reduced motion keeps the fixed bar available and disables rolling animatio
   await expect(header).toHaveAttribute('data-scroll-hidden', 'false');
   await expect.poll(async () => (await header.boundingBox())!.y).toBeGreaterThanOrEqual(-1);
 });
+
+
+for (const width of [1440, 768, 390]) {
+  test(`header hides earlier after deliberate scrolling and ignores small jitter at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    // The renderer has its own WebGL interaction test. Isolate the header's
+    // transition from continuous software-GPU work when it is still in view.
+    await page.getByRole('button', { name: 'Pause motion' }).evaluate(button => (button as HTMLButtonElement).click());
+    await expect(page.locator('.innovation-scene')).toHaveAttribute('data-motion', 'paused');
+    const header = page.locator('.site-header');
+    await page.evaluate(() => window.scrollTo({ top: 64, behavior: 'instant' }));
+    await expect(header).toHaveAttribute('data-elevated', 'true');
+    await expect(header).toHaveAttribute('data-scroll-hidden', 'false');
+
+    await page.evaluate(() => window.scrollTo({ top: 160, behavior: 'instant' }));
+    await expect(header).toHaveAttribute('data-scroll-hidden', 'true');
+    await expect.poll(async () => (await header.boundingBox())!.y + (await header.boundingBox())!.height).toBeLessThanOrEqual(1);
+
+    await page.evaluate(async () => {
+      window.scrollBy({ top: -2, behavior: 'instant' });
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    });
+    await expect(header).toHaveAttribute('data-scroll-hidden', 'true');
+    await page.evaluate(() => window.scrollBy({ top: -18, behavior: 'instant' }));
+    await expect(header).toHaveAttribute('data-scroll-hidden', 'false');
+    await expect.poll(async () => (await header.boundingBox())!.y).toBeGreaterThanOrEqual(-1);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(header).toHaveAttribute('data-elevated', 'false');
+    await expect(header).toHaveAttribute('data-scroll-hidden', 'false');
+  });
+}

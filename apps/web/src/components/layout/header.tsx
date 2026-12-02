@@ -5,6 +5,7 @@ import { navigation } from '@/content/site';
 import { Brand } from './brand';
 import { ThemeToggle } from './theme-toggle';
 
+const hideAfterPx = 120;
 const sectionLinks = [...navigation.map(({ href }) => href), '#contact'] as const;
 
 function useHeaderScroll(menuOpen: boolean) {
@@ -28,10 +29,10 @@ function useHeaderScroll(menuOpen: boolean) {
       const viewport = window.innerHeight;
       setElevated(y > 40);
 
-      // Keep the bar visible throughout the hero, while using the menu,
+      // Keep the bar visible near the top, while using the menu,
       // or for visitors who prefer reduced motion. Accumulate small deltas
       // so trackpad jitter cannot repeatedly toggle the bar.
-      if (initial || menuOpen || motion.matches || y < viewport * .8) {
+      if (initial || menuOpen || motion.matches || y <= hideAfterPx) {
         setHidden(false);
         checkpoint = y;
       } else if (Math.abs(y - checkpoint) >= 8) {

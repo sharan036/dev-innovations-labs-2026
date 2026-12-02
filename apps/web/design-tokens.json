@@ -64,7 +64,7 @@
       "light": "#F8FCFDEC"
     },
     "elevatedBlurPx": 14,
-    "hideThresholdViewportRatio": 0.8,
+    "hideAfterPx": 120,
     "scrollDirectionThresholdPx": 8,
     "elevatedAfterPx": 40,
     "hideTransitionMs": 520,
