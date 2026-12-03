@@ -30,6 +30,10 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
   const [state, setState] = useState<State>(initial);
   const [availability, setAvailability] = useState<'checking' | 'enabled' | 'unavailable'>('checking');
   const locked = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status === 'error') formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
   useEffect(() => {
     const abort = new AbortController();
     async function checkAvailability() {
@@ -72,13 +76,13 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
     } finally { locked.current = false; }
   }
 
-  return <form className="submission-form" method="post" action={'/api/' + kind} encType="multipart/form-data" onSubmit={submit} aria-labelledby={prefix + 'form-title'} aria-busy={pending}>
+  return <form ref={formRef} className="submission-form" method="post" action={'/api/' + kind} encType="multipart/form-data" onSubmit={submit} aria-labelledby={prefix + 'form-title'} aria-busy={pending}>
     <div className="form-heading">
       <div><p className="form-kicker">{hiring ? 'CAREER INTEREST' : 'PROJECT INQUIRY'}</p><h3 id={prefix + 'form-title'}>{hiring ? 'Introduce yourself.' : 'Tell us what you need.'}</h3></div>
       <span className="form-index" aria-hidden="true">{hiring ? '01' : '02'}</span>
     </div>
     <p className="form-detail">Fields marked * are required. Read our <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">website data-use notice (opens in a new tab)</a> before sharing your information.</p>
-    {availability !== 'enabled' && <p className="form-detail form-availability" aria-live="polite">{availability === 'checking' ? 'Checking online submission availability…' : <>Online submissions are currently paused. Please do not enter personal information in this preview. <a href={`mailto:${contact.email}?subject=${hiring ? 'Career%20inquiry' : 'Project%20inquiry'}`}>Contact us directly by email.</a></>}</p>}
+    {availability !== 'enabled' && <p className="form-detail form-availability" aria-live="polite">{availability === 'checking' ? <><span className="loading-skeleton" aria-hidden="true"/> Checking online submission availability…</> : <>Online submissions are currently paused. Please do not enter personal information while the service is unavailable. <a href={`mailto:${contact.email}?subject=${hiring ? 'Career%20inquiry' : 'Project%20inquiry'}`}>Contact us directly by email.</a></>}</p>}
     <fieldset disabled={pending || availability !== 'enabled'} className="form-fields">
       <div className="form-row">
         <InputField id={prefix+'name'} name="name" label="Full name" placeholder="Your name" autoComplete="name" required maxLength={100} error={errors.name}/>

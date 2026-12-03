@@ -5,6 +5,7 @@ import { services, projects, products, process, contact, navigation } from '@/co
 import { Brand } from '@/components/layout/brand';
 import { SubmissionForm } from './submission-form';
 import { InnovationScene } from './innovation-scene';
+import { portfolioPlaceholders } from '@/content/portfolio-placeholders';
 
 const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
   code: Code2, mobile: Smartphone, ai: Sparkles, product: Boxes, cloud: Cloud, web3: Network,
@@ -73,7 +74,8 @@ export function Work() {
           {projects.map(({ title, category, description, image, alt, url, theme, destination }) => (
             <article key={title} className="work-card">
               <a className={`work-image work-image--${theme}`} href={url} aria-label={`Explore ${title}`}>
-                <span className="work-preview"><Image src={image} alt={alt} fill sizes="(max-width: 720px) 100vw, (max-width: 1050px) 45vw, 33vw" /></span>
+                <span className="work-preview"><Image src={image} alt={alt} fill loading="lazy" sizes="(max-width: 600px) calc(100vw - 76px), (max-width: 900px) calc(50vw - 77px), (max-width: 1392px) calc(33vw - 90px), 375px"
+                  placeholder={portfolioPlaceholders[image] ? 'blur' : 'empty'} blurDataURL={portfolioPlaceholders[image]} /></span>
               </a>
               <div className="work-meta">
                 <p className="card-category">{category}</p>
