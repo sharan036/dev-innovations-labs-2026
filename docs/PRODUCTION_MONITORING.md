@@ -98,11 +98,19 @@ Local mock-only checks: `(cd ops/monitoring && python3 -m unittest -v test_alert
 Existing server logs include event `submission_outcome`, `kind`, `outcome`, and `durationMs` only for 200/502 handling. Use a scoped, bounded read-only query; no raw requests, email, messages, certificate IDs or other user data:
 
 ```sh
-gcloud logging read \
-  'resource.type="cloud_run_revision" AND resource.labels.service_name="dil-website" AND jsonPayload.event="submission_outcome"' \
-  --project="$PROJECT" --freshness=7d --limit=200 \
-  --format='table(timestamp,jsonPayload.kind,jsonPayload.outcome,jsonPayload.durationMs)'
+(
+  set -o pipefail
+  PROJECT=beermuggame-e46d3
+  gcloud logging read \
+    'resource.type="cloud_run_revision" AND resource.labels.service_name="dil-website" AND resource.labels.location="us-central1" AND jsonPayload.event="submission_outcome"' \
+    --project="$PROJECT" --billing-project="$PROJECT" --quiet \
+    --freshness=7d --limit=200 \
+    --format='value(jsonPayload.kind,jsonPayload.outcome)' \
+    | sort | uniq -c
+)
 ```
+
+Share only aggregate counts by form kind and outcome, not individual event timestamps, request details or lead records. If the command fails, do not interpret empty output as success. If the grouped counts sum to 200, label the sample capped. With no returned rows, record no observed matching events rather than no leads.
 
 This is a capped inspection, not an exhaustive conversion metric. If the limit is reached, report truncation; no events is not proof of zero leads. An acknowledgment is an upstream acknowledgment, not unique users or verified Sheet rows. Unconfirmed means upstream outcome not proven; don't replay requests. No new log-based metrics, shipping logs or third-party analytics. Before a visitor/conversion tracking integration, approve privacy/consent, retention, access, legitimate event definitions and provider settings.
 
@@ -118,9 +126,9 @@ In existing Search Console, review Performance → Search results over a 28-day 
 - [x] Dashboard passed API validation and owner confirmed creation/readback.
 - [x] Canonical HTTPS uptime check created and listed.
 - [x] Enabled owner-selected email channel and all six policies created/read back; helper preview and live CLI creation succeeded.
-- [ ] Inspect dashboard data for both services, including the seven chart scopes; distinguish no data from zero.
-- [ ] Check actual healthy uptime measurements from configured checker locations over multiple intervals.
-- [ ] Review actual alert condition previews and incident history; notification delivery remains unproven without a real incident. Do not simulate production failure.
+- [x] Owner confirmed the uptime, dashboards and alerting console checks were working (qualitative owner acceptance, not independent metric readback).
+- [ ] Record numerical regional check results and dashboard series baseline; distinguish no data from zero.
+- [ ] Alert notification delivery remains unproven without a real incident; do not simulate production failure.
 - [ ] Seven-day request/error/latency/resource baseline recorded; no unverified visitor metrics.
 - [ ] Aggregate submission outcome evidence and Search Console performance baseline recorded.
 - **Not in scope:** monthly budget alerts (owner explicitly declined creation).
@@ -148,3 +156,5 @@ Owner validated the dashboard configuration using --validate-only and successful
 
 - Budget inventory printed no rows. The account-scoped CLI command prompted for API enablement in an unrelated default project and the owner allowed it; no budget was created. Do not alter or disable that unrelated project's services as part of DIL monitoring. Owner explicitly declined budget creation.
 - Resource provisioning is complete for the requested scope. Actual dashboard metrics, check outcomes, policy evaluation and alert delivery must not be inferred from successful creation. No website/backend redeployment or live failure injection.
+
+- After reviewing the requested Monitoring console checks, the owner reported all working. Record owner-confirmed operational views; no individual time-series values, uptime percentage, incident history or delivered notification evidence were supplied. Proceed with bounded read-only outcome counts and Search Console/Cloud Run baseline.
