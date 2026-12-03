@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { positions } from '../../src/content/hiring.ts';
 import { validateContact, validateHiring, sendLegacy, readBoundedForm, createSubmissionHandler } from '../../src/server/submissions.ts';
 
+const acknowledgements = {
+  contact: 'Your message has been received and saved.',
+  hiring: 'Your application has been received and recorded.',
+};
 const contact = () => new FormData();
 function validContact() {
   const form = contact();
@@ -19,7 +23,7 @@ test('contact validates and forwards precisely the legacy JSON contract', async 
   assert.equal(parsed.ok, true);
   assert.deepEqual(parsed.data,{name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.'});
   const calls=[];
-  const result = await sendLegacy('contact', parsed.data, async (url,init) => {calls.push([url,init]);return new Response('OK');});
+  const result = await sendLegacy('contact', parsed.data, async (url,init) => {calls.push([url,init]);return new Response(acknowledgements.contact);});
   assert.equal(result,true);
   assert.match(calls[0][0], /\/contactus$/);
   assert.deepEqual(JSON.parse(calls[0][1].body),parsed.data);
@@ -32,14 +36,13 @@ test('rejects invalid contact and missing consent, duplicate and spam fields', (
 });
 test('hiring maps the selected original role to trusted legacy ID, title and location', async () => {
   const form=validApplication();
-  form.set('title','Untrusted title');
   const parsed=await validateHiring(form,positions);
   assert.equal(parsed.ok,true);
   assert.equal(parsed.data.id,'FE-FRESHER'); assert.equal(parsed.data.title,'Frontend Developer (React / Next.js)'); assert.equal(parsed.data.location,'Remote');
   assert.equal('resume' in parsed.data,false);
   assert.equal(positions.length,10);
   const calls=[];
-  assert.equal(await sendLegacy('hiring',parsed.data,async(url,init)=>{calls.push([url,init]);return new Response('OK');}),true);
+  assert.equal(await sendLegacy('hiring',parsed.data,async(url,init)=>{calls.push([url,init]);return new Response(acknowledgements.hiring);}),true);
   assert.match(calls[0][0],/\/hiring$/);
   const forwarded=calls[0][1].body;
   assert.ok(forwarded instanceof FormData);
@@ -75,7 +78,7 @@ test('enabled handler validates before forwarding, maps data, and acknowledges o
   const calls=[];
   const handle=createSubmissionHandler(positions,()=>true,async(url,init)=>{
     calls.push([url,init]);
-    return new Response(null,{status:201});
+    return new Response(url.endsWith('/contactus') ? acknowledgements.contact : acknowledgements.hiring);
   });
   const request = (body,origin='http://127.0.0.1:3100') => new Request('http://localhost:3100/api', {method:'POST',headers:{origin,host:'127.0.0.1:3100'},body});
   assert.equal((await handle(request(validContact(),'https://wrong.invalid'),'contact')).status,403);
@@ -95,7 +98,7 @@ test('enabled handler validates before forwarding, maps data, and acknowledges o
 });
 test('handler limits bursts with no live forwarding in disabled mode', async()=>{
   let now=100_000, calls=0;
-  const fetcher=async()=>{calls++;return new Response(null,{status:204})};
+  const fetcher=async()=>{calls++;return new Response(acknowledgements.contact)};
   const request=()=>new Request('http://localhost:3100/api',{method:'POST',headers:{origin:'http://localhost:3100'},body:validContact()});
   const disabled=createSubmissionHandler(positions,()=>false,fetcher,()=>now);
   assert.equal((await disabled(request(),'contact')).status,503);
@@ -105,4 +108,96 @@ test('handler limits bursts with no live forwarding in disabled mode', async()=>
   assert.equal((await limited(request(),'contact')).status,429);assert.equal(calls,30);
   now+=60_000;
   assert.equal((await limited(request(),'contact')).status,200);
+});
+
+test('rejects undeclared fields and file parts without forwarding or reflecting their contents', async () => {
+  for (const kind of ['contact', 'hiring']) {
+    for (const [key, value] of [
+      ['unexpected', 'private unrelated data'],
+      ['attachment', new File(['private data'], 'document.txt')],
+      ['website_url', new File([''], 'empty.txt')],
+      [kind === 'contact' ? 'message' : 'coverLetter', new File(['not text'], 'file.txt')],
+      [kind === 'contact' ? 'subject' : 'title', kind === 'contact' ? new File(['text'], 'field.txt') : 'forged role title'],
+    ]) {
+      const form = kind === 'contact' ? validContact() : validApplication();
+      form.set(key, value);
+      const result = kind === 'contact' ? validateContact(form) : await validateHiring(form, positions);
+      assert.equal(result.ok, false, kind + ':' + key);
+      assert.ok(!JSON.stringify(result).includes('private unrelated data'));
+    }
+  }
+});
+
+test('only exact route-specific HTTP 200 durable-write acknowledgements are accepted', async () => {
+  const inquiry = validateContact(validContact()).data;
+  const application = (await validateHiring(validApplication(), positions)).data;
+  for (const [kind, data] of [['contact', inquiry], ['hiring', application]]) {
+    assert.equal(await sendLegacy(kind, data, async () => new Response(acknowledgements[kind])), true);
+    for (const [status, body] of [
+      [200, '<html>OK</html>'],
+      [200, acknowledgements[kind === 'contact' ? 'hiring' : 'contact']],
+      [200, acknowledgements[kind] + ' extra'],
+      [200, 'x'.repeat(4096)],
+      [201, acknowledgements[kind]],
+      [204, null],
+    ]) {
+      assert.equal(await sendLegacy(kind, data, async () => new Response(body, { status })), false, kind + ':' + status);
+    }
+  }
+});
+
+test('ambiguous upstream 200 preserves an unconfirmed result and does not retry', async () => {
+  let calls = 0;
+  const handle = createSubmissionHandler(positions, () => true, async () => {
+    calls++;
+    return new Response('<html>Not the receipt contract</html>');
+  });
+  const result = await handle(new Request('https://devinnovations.co.in/api/contact', {
+    method: 'POST', headers: { origin: 'https://devinnovations.co.in' }, body: validContact(),
+  }), 'contact');
+  assert.equal(result.status, 502);
+  assert.match((await result.json()).message, /before submitting again/);
+  assert.equal(calls, 1);
+});
+
+test('receipt comparison accepts split chunks, rejects truncated receipts and cancels oversized responses', async () => {
+  const inquiry = validateContact(validContact()).data;
+  const bytes = new TextEncoder().encode(acknowledgements.contact);
+  const split = new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.slice(0, 12));
+      controller.enqueue(bytes.slice(12));
+      controller.close();
+    },
+  });
+  assert.equal(await sendLegacy('contact', inquiry, async () => new Response(split)), true);
+  assert.equal(await sendLegacy('contact', inquiry, async () => new Response(bytes.slice(0, -1))), false);
+  let cancelled = false;
+  const oversized = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(bytes.length + 1)); },
+    cancel() { cancelled = true; },
+  });
+  assert.equal(await sendLegacy('contact', inquiry, async () => new Response(oversized)), false);
+  assert.equal(cancelled, true);
+});
+
+test('undeclared fields and uploads are rejected before the backend receives any data', async () => {
+  let calls = 0;
+  const handle = createSubmissionHandler(positions, () => true, async () => {
+    calls++;
+    return new Response(acknowledgements.contact);
+  });
+  for (const kind of ['contact', 'hiring']) {
+    const form = kind === 'contact' ? validContact() : validApplication();
+    form.set('attachment', new File(['synthetic private content'], 'synthetic.txt'));
+    const response = await handle(new Request('https://devinnovations.co.in/api/' + kind, {
+      method: 'POST', headers: { origin: 'https://devinnovations.co.in' }, body: form,
+    }), kind);
+    assert.equal(response.status, 422);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const body = await response.text();
+    assert.ok(!body.includes('synthetic private content'));
+    assert.ok(!body.includes('synthetic.txt'));
+  }
+  assert.equal(calls, 0);
 });
