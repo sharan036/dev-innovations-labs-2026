@@ -30,7 +30,7 @@ test('website data-use notice is distinct and linked from both forms', async ({ 
   await expect(notice).toHaveURL(/\/legal\/privacy$/);
   await expect(notice.getByRole('heading',{level:1})).toHaveText('Website data-use notice');
   await expect(notice.locator('main')).toContainText('theme preference');
-  await expect(notice.locator('main')).toContainText('disabled by default');
+  await expect(notice.locator('main')).toContainText('Specific retention periods');
   await expect(notice.locator('main')).not.toContainText('This privacy policy applies to the BeerMug Filling app');
   await expect(notice.getByRole('link',{name:'Return home'})).toHaveAttribute('href','/#home');
   await notice.close();

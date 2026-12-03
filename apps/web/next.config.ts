@@ -30,6 +30,12 @@ const nextConfig: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ],
+    }, {
+      source: '/:asset(brand|scene|work)/:path*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+    }, {
+      source: '/api/:path*',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
     }];
   },
 };

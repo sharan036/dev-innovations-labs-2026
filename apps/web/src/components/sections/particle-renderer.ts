@@ -4,16 +4,16 @@ import type { Theme } from '@/lib/theme';
 type MotionState = Readonly<{ angle: number; running: boolean; theme: Theme }>;
 
 /** Original procedural sculpture; no downloaded models, textures, shaders, or third-party assets. */
-export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, getState: () => MotionState): () => void {
+export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, getState: () => MotionState): { dispose: () => void; refresh: () => void } {
   let renderer: THREE.WebGLRenderer;
   try {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
-    if (!context) return () => {};
+    if (!context) return { dispose: () => {}, refresh: () => {} };
     renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: 'low-power' });
-  } catch { return () => {}; }
+  } catch { return { dispose: () => {}, refresh: () => {} }; }
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, stage.clientWidth < 500 ? 1 : 1.25));
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 50);
@@ -24,7 +24,8 @@ export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, g
   scene.add(core);
 
   // The knot surface is sampled into a fine particle mesh (roughly 7,000 vertices).
-  const form = new THREE.TorusKnotGeometry(1.19, .36, 320, 24, 2, 3);
+  const small = stage.clientWidth < 500;
+  const form = new THREE.TorusKnotGeometry(1.19, .36, small ? 192 : 288, small ? 16 : 24, 2, 3);
   const positions = form.getAttribute('position');
   const colors = new Float32Array(positions.count * 3);
   const color = new THREE.Color();
@@ -98,41 +99,55 @@ export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, g
     lastTheme = theme;
     stage.dataset.palette = theme;
   };
+  const cancel = () => { if (frame) cancelAnimationFrame(frame); frame = 0; last = 0; };
+  const canRender = () => !stopped && onscreen && !document.hidden;
+  const draw = (time: number) => {
+    frame = 0;
+    if (!canRender()) return;
+    const { running, angle, theme } = getState();
+    const elapsed = last ? time - last : 33;
+    const changed = lastAngle !== angle || lastRunning !== running || lastTheme !== theme;
+    if (changed || (running && elapsed >= 48)) {
+      if (running) automaticAngle += Math.min(elapsed, 50) * .00018;
+      core.rotation.y = automaticAngle + angle * .36;
+      core.position.y = .28 + (running ? Math.sin(automaticAngle * 3) * .10 : 0);
+      dust.rotation.y = automaticAngle * .23;
+      applyPalette(theme);
+      try { renderer.render(scene, camera); }
+      catch { stopped = true; stage.dataset.renderer = 'fallback'; cancel(); return; }
+      lastAngle = angle; lastRunning = running; last = time;
+    }
+    if (running) frame = requestAnimationFrame(draw);
+  };
+  const refresh = () => {
+    if (!canRender()) { cancel(); return; }
+    if (!frame) frame = requestAnimationFrame(draw);
+  };
   const resize = () => {
     const width = host.clientWidth, height = host.clientHeight;
     if (!width || !height || stopped) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    // Small phones see the whole sculpture, rather than a cropped mesh.
     camera.fov = width / height < .95 ? 47 : 39;
     camera.updateProjectionMatrix();
-    applyPalette(getState().theme);
-    renderer.render(scene, camera);
-  };
-  const animate = (time: number) => {
-    if (stopped) return;
-    const { running, angle, theme } = getState();
-    if (onscreen && !document.hidden && time - last >= 32 && (running || lastAngle !== angle || lastRunning !== running || lastTheme !== theme)) {
-      if (running) automaticAngle += Math.min(time - last, 50) * .00018;
-      core.rotation.y = automaticAngle + angle * .36;
-      core.position.y = .28 + (running ? Math.sin(automaticAngle * 3) * .10 : 0);
-      dust.rotation.y = automaticAngle * .23;
-      applyPalette(theme);
-      renderer.render(scene, camera);
-      lastAngle = angle; lastRunning = running;
-    }
-    if (time - last >= 32) last = time;
-    frame = requestAnimationFrame(animate);
+    lastAngle = undefined;
+    refresh();
   };
   const ro = new ResizeObserver(resize); ro.observe(host);
-  const io = new IntersectionObserver(entries => { onscreen = entries[0]?.isIntersecting ?? false; }, { rootMargin: '120px' }); io.observe(stage);
-  const loseContext = (event: Event) => { event.preventDefault(); stopped = true; stage.dataset.renderer = 'fallback'; cancelAnimationFrame(frame); };
+  const io = new IntersectionObserver(entries => {
+    onscreen = entries[0]?.isIntersecting ?? false;
+    if (!onscreen) cancel(); else refresh();
+  }); io.observe(stage);
+  const visibility = () => { if (document.hidden) cancel(); else refresh(); };
+  document.addEventListener('visibilitychange', visibility);
+  const loseContext = (event: Event) => { event.preventDefault(); stopped = true; stage.dataset.renderer = 'fallback'; cancel(); };
   renderer.domElement.addEventListener('webglcontextlost', loseContext);
-  try { resize(); stage.dataset.renderer = 'webgl'; frame = requestAnimationFrame(animate); }
-  catch { stage.dataset.renderer = 'fallback'; stopped = true; }
+  try { resize(); stage.dataset.renderer = 'webgl'; refresh(); }
+  catch { stage.dataset.renderer = 'fallback'; stopped = true; cancel(); }
 
-  return () => {
-    stopped = true; cancelAnimationFrame(frame); ro.disconnect(); io.disconnect();
+  const dispose = () => {
+    stopped = true; cancel(); ro.disconnect(); io.disconnect();
+    document.removeEventListener('visibilitychange', visibility);
     renderer.domElement.removeEventListener('webglcontextlost', loseContext);
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
@@ -145,4 +160,5 @@ export function mountParticleCore(host: HTMLDivElement, stage: HTMLDivElement, g
     geometries.forEach(geometry => geometry.dispose()); materials.forEach(item => item.dispose());
     renderer.dispose(); renderer.domElement.remove(); stage.dataset.renderer = 'fallback';
   };
+  return { dispose, refresh };
 }

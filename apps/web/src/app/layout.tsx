@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: allowIndexing, follow: allowIndexing },
   openGraph: { title: site.title, description: site.description, siteName: site.name, url: site.url, type: 'website', images: [{ url: '/brand/logo.webp', alt: 'Dev Innovations Labs logo' }] },
   twitter: { card: 'summary', title: site.title, description: site.description, images: ['/brand/logo.webp'] },
-  icons: { icon: '/brand/logo.webp' },
+  icons: { icon: '/brand/logo-nav.webp' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

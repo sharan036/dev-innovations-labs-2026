@@ -95,7 +95,7 @@ test('reduced-motion fallback is interactive, without requiring WebGL', async ({
   await expect(scene).toHaveAttribute('data-motion', 'paused');
 });
 
-test('normal-motion illustration renders with WebGL when available and gracefully falls back otherwise', async ({ page }) => {
+test('3D renderer loads only after play, and gracefully falls back when WebGL is unavailable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -104,6 +104,10 @@ test('normal-motion illustration renders with WebGL when available and gracefull
   });
   await page.goto('/');
   const scene = page.locator('.innovation-scene');
+  await expect(scene).toHaveAttribute('data-motion', 'paused');
+  await expect(scene).toHaveAttribute('data-renderer', 'fallback');
+  await expect(scene.locator('canvas')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Play motion' }).click();
   await expect(scene).toHaveAttribute('data-motion', 'running');
   const hasWebGL = await page.evaluate(() => {
     const canvas = document.createElement('canvas');

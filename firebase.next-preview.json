@@ -1,7 +1,11 @@
 {
   "hosting": {
     "public": "apps/web/public",
-    "ignore": ["**/.*", "**/node_modules/**", "**/*.pending.jpg"],
+    "ignore": [
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.pending.jpg"
+    ],
     "rewrites": [
       {
         "source": "**",
@@ -14,12 +18,60 @@
     ],
     "headers": [
       {
+        "source": "/brand/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "/scene/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "/work/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "/api/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
         "source": "/**",
         "headers": [
-          {"key": "X-Frame-Options", "value": "DENY"},
-          {"key": "X-Content-Type-Options", "value": "nosniff"},
-          {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
-          {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()"}
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=()"
+          }
         ]
       }
     ]

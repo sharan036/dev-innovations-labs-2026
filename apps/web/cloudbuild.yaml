@@ -1,0 +1,8 @@
+# Submit apps/web as the build context; default remains noindex.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '--build-arg', 'ALLOW_INDEXING=${_ALLOW_INDEXING}', '-t', '${_IMAGE}', '.']
+images: ['${_IMAGE}']
+substitutions:
+  _ALLOW_INDEXING: 'false'
+  _IMAGE: us-central1-docker.pkg.dev/beermuggame-e46d3/cloud-run-source-deploy/dil-website:preview

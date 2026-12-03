@@ -18,7 +18,7 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <Header />
-      <main id="main-content"><Hero/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
+      <main id="main-content" tabIndex={-1}><Hero/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
       <Footer/>
     </>
   );

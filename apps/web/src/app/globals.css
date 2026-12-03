@@ -721,3 +721,11 @@ html { scroll-padding-top: calc(var(--header-height) + 26px); }
 .operations-public-image { grid-column:1/-1; display:grid; gap:14px; min-width:0; }
 .operations-public-image h2 { font:500 clamp(1.3rem,2.5vw,2rem) var(--font-heading); letter-spacing:-.04em; color:var(--ink); }
 .operations-public-image .operations-artwork-image { display:block; width:100%; height:auto; max-width:100%; }
+
+/* Loading stays inside the reserved visual frame; no full-page loading overlay. */
+.scene-load-status { position: absolute; right: 0; bottom: 62px; max-width: min(240px, 90vw); font-size: .74rem; color: var(--ink); pointer-events: none; }
+.scene-load-status:empty { display: none; }
+.scene-loading { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.loading-skeleton { display: inline-block; width: 24px; height: 12px; border-radius: 4px; flex: 0 0 auto; background: var(--line); animation: skeleton-pulse 1.25s ease-in-out infinite alternate; }
+@keyframes skeleton-pulse { to { opacity: .38; } }
+@media (prefers-reduced-motion: reduce) { .loading-skeleton { animation: none; } }

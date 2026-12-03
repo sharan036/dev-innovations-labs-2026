@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding and indexing remain disabled pending approval. Final privacy, authenticated production acceptance, performance and operational hardening remain open. Legacy source retained.
+- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding is live and owner-confirmed administrator/TOTP/certificate workflows passed. Indexing remains disabled. Final privacy, production optimization verification and operational hardening remain open. Legacy source retained.
 
 ## Documentation
 
@@ -18,6 +18,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 | [Project hierarchy and architecture](docs/PROJECT_HIERARCHY.md) | Full sitemap, route structure, proposed code tree, integration/security boundaries, compatibility plan, and milestones |
 | [Required ECC skills](docs/REQUIRED_SKILLS.md) | 12 project-local ECC-derived foundation playbooks, plus future recommendations |
 | [Design system](apps/web/DESIGN.md) | Logo-derived colors, typography and layout direction |
+| [Production optimization](docs/PRODUCTION_OPTIMIZATION.md) | Live PageSpeed baseline, lazy loading, SEO, privacy/retention and monitoring readiness |
 | [Architecture decisions](docs/adr/README.md) | Architecture decision records |
 
 ## 1. Vision
@@ -36,7 +37,7 @@ Proposed business positioning: **digital product engineering** with a focus on w
 | `/#services` | Six existing capability summaries |
 | `/#work`, `/#products` | Approved projects and products, genuine images and official links |
 | `/#process`, `/#about` | Delivery approach and company overview |
-| `/#hiring` | Career-interest form, ten legacy role IDs, optional PDF résumé; role availability must be confirmed |
+| `/#hiring` | Career-interest form, ten legacy role IDs, no résumé upload; role availability must be confirmed |
 | `/#contact` | Validated inquiry form and original email/WhatsApp alternatives |
 | Legal / data use | Existing BeerMug Filling app policy and terms at original URLs; separate website data-use preview notice |
 | Certificate verification | Preserve existing QR links and minimal public verification (planned) |

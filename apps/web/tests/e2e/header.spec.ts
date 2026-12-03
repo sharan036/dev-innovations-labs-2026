@@ -93,9 +93,7 @@ for (const width of [1440, 768, 390]) {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    // The renderer has its own WebGL interaction test. Isolate the header's
-    // transition from continuous software-GPU work when it is still in view.
-    await page.getByRole('button', { name: 'Pause motion' }).evaluate(button => (button as HTMLButtonElement).click());
+    // The renderer is opt-in; verify the header with the lightweight initial state.
     await expect(page.locator('.innovation-scene')).toHaveAttribute('data-motion', 'paused');
     const header = page.locator('.site-header');
     await page.evaluate(() => window.scrollTo({ top: 64, behavior: 'instant' }));
