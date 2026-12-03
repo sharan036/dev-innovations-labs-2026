@@ -2,12 +2,12 @@
 
 **Building a brighter digital future.**
 
-Dev Innovations Labs is a digital product engineering company. This repository contains the original company website and a new, original website being built from scratch: a customer-facing platform for showcasing capabilities, client work and products, generating qualified inquiries, publishing genuine openings, and supporting secure operational workflows.
+Dev Innovations Labs is a digital product engineering company. This repository contains the original company website and the rebuilt website v2, now live: a customer-facing platform for showcasing capabilities, client work and products, generating qualified inquiries, publishing genuine openings, and supporting secure operational workflows.
 
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status:** M1 foundation, M2 single-page marketing and M3 homepage forms/legacy legal content and an M4 secure operations candidate implemented in `apps/web/`; live backend forwarding, operations acceptance and final legal review are gated, legacy site retained, no deployment.
+- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding and indexing remain disabled pending approval. Final privacy, authenticated production acceptance, performance and operational hardening remain open. Legacy source retained.
 
 ## Documentation
 
@@ -57,7 +57,7 @@ Proposed business positioning: **digital product engineering** with a focus on w
 | Authentication | Verified server-side authentication, authorization, MFA/session lifecycle and audit controls |
 | Persistence | Preserve existing API/data contracts; consider PostgreSQL/object storage only if a replacement backend is approved |
 | Testing | ESLint, TypeScript checks, unit/integration tests and Playwright smoke tests |
-| Hosting | Compatible Next.js server runtime or managed hosting; select after deployment assessment. Existing Firebase Hosting remains unchanged. |
+| Hosting | Existing Firebase Hosting site with a pinned Cloud Run Next.js runtime (`dil-website`); existing backend `app` remains separate. |
 
 Next.js App Router, React, strict TypeScript, Tailwind and typed content are implemented for the landing page. Backend, authentication, persistence and hosting changes remain proposed.
 
@@ -187,8 +187,8 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] M2 — implement the single-page marketing website with service, work, product, process, about, hiring and contact sections; owner-approved content and legacy compatibility review remain before release.
 - [ ] M3 — conversion and legal (homepage contact and hiring UI + existing API adapters implemented with mock verification; owner-confirmed contact and hiring readback; latest contact row/subject and uniqueness, final privacy/consent/retention and abuse gates pending; legacy app legal content and preview website data-use notice implemented; final legal review remains pending).
 - [ ] M4 — secure backend deployed, owner completed administrator login/TOTP and confirmed live certificate PNG upload and image display; live hide/duplicate/negative checks and remaining privacy/role review pending.
-- [ ] M5 — perform SEO, accessibility, performance, end-to-end and staging verification.
-- [ ] M6 — controlled cutover on approved hosting, explicit release approval and rollback plan.
+- [ ] M5 — local regression passed; live public routes and theme smoke passed. Enable indexing only in an approved production build, verify sitemap/robots, and complete production accessibility/performance monitoring.
+- [ ] M6 — owner-authorized live cutover completed and public custom domain plus both Firebase aliases verified; record the previous Hosting release/rollback reference and complete authenticated production acceptance.
 
 ## 7. Contribution and release rules
 
@@ -210,7 +210,7 @@ Preview defaults are safe: `DIL_SECURE_OPERATIONS_ENABLED=false` and `DIL_CERTIF
 
 ### Release candidate and hosting
 
-The rebuilt site requires a Next.js server for authenticated operations, verification and submission adapters. The legacy root Firebase Hosting configuration remains intact. The optional `apps/web/Dockerfile` builds a non-root standalone Node 22 server, with local environment files excluded from the build/upload. `firebase.next-preview.json` is a separate proposed rewrite configuration for Cloud Run and Firebase Hosting preview channels. Do not apply it to the live domain before owner approval. See [release checklist](docs/WEBSITE_RELEASE.md).
+The rebuilt site requires a Next.js server for authenticated operations, verification and submission adapters. The legacy root Firebase Hosting configuration remains intact for reference. `apps/web/Dockerfile` builds a non-root standalone Node 22 server, with local environment files excluded from the build/upload. The owner deployed Cloud Run `dil-website` and used the separate `firebase.next-preview.json` rewrite configuration to publish to the existing live Hosting site; the filename does not determine the Hosting channel. Keep the pinned revision and rollback plan for future changes. The live homepage remains noindex and forms remain disabled. See [release checklist and post-launch status](docs/WEBSITE_RELEASE.md).
 
 ### Branded credential tools
 

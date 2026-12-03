@@ -1,6 +1,6 @@
 # Website release and acceptance
 
-The older static Vite app remains on the existing Hosting release until the controlled Next.js cutover is completed. This checklist does not authorize new paid resources, a live domain change or production certificate issuance.
+Website v2 is live on the existing Firebase Hosting site and custom domain as of 2026-12-03 IST. The checklist below records earlier gates and the current post-launch acceptance status at the end. It does not authorize future deployment, paid resources, domain changes or production certificate issuance.
 
 ## 1. Owner checks
 
@@ -18,7 +18,7 @@ Start `npm run dev` in apps/web and visit `http://localhost:3000/admin-login`. C
 
 Read list/count first. Check an existing approved QR ID against the verification page and ensure the public result contains no recipient name. Check invalid ID and service failure states. If the owner approves a clearly marked synthetic live record, issue exactly once, verify the list and row, generate its QR and check the public result; do not overwrite or delete real records. Generated QR uses the canonical production domain, so check its path on the preview host before launch. Sign out and verify private routes cannot be accessed.
 
-## 4. Proposed hosting preview, after owner approval
+## 4. Historical proposed hosting preview (superseded by the owner-authorized direct live cutover)
 
 From the repository root, review Cloud Run source deployment costs/roles, default project and active hosting site. Confirm the service name is not occupied by unrelated applications. The optional Dockerfile builds noindex output, runs as non-root, and excludes local environment files; server flags must be configured explicitly. Deploy the **website service only**, not the backend:
 
@@ -51,3 +51,24 @@ Before activating public image previews, verify the archive gate plus prefix-res
 - Backend PR #7 merged, main `21ef6b362b3407ad7a63ae031bd2ea23a839bc2c`; owner ran 31/31 tests (98.45% overall line coverage; archive 100% line coverage), deployed Gen 2 app, and disclosed only the safe runtime configuration showing exact bucket, both flags true and dedicated service account. Website PR #5 merged, main `ab72ad07e47657618171ac049409bbca52c80ee0`. Owner explicitly reported both live certificate upload and live certificate image display passed. Do not infer live hiding, duplicate/unauthorized test success, or final privacy approval.
 - Fresh release check: Node 22 clean install, lint/typecheck, 41/41 unit tests, full 44/44 Playwright Chromium regression, standalone build and zero production audit vulnerabilities. Actual standalone server smoke with Dockerfile's ignore-scripts install, ALLOW_INDEXING=true build, copied static/public assets and runtime gates disabled returned 200 for homepage, admin, verification, legal, robots and sitemap; canonical sitemap produced. No cloud service created by local tests.
 - Owner authorized frontend deployment. The execution environment has no authenticated Google Cloud/Firebase CLI; owner deploys from Mac. Check actual Hosting site and service name before any live operation, and keep old Hosting version for rollback. Cloud Run service should use a dedicated unprivileged website runtime identity, not the backend's Sheets/Storage account. Start with noindex preview, runtime flags for authenticated admin, verification/archive/image, public Firebase client config and submissions off until retention/consent/abuse review is approved. Do not upload .env.local; use a temporary allowlisted runtime env file. After preview acceptance build production image using Docker ARG `ALLOW_INDEXING=true` (source deploy of Dockerfile defaults false; runtime env alone does not change built robots/sitemap). Pin verified Cloud Run revision in the approved Hosting release. Preserve QR routes, legal pages and current contact links. Record live domain verification and rollback reference after deployment.
+
+## 2026-12-03 IST — live website and post-launch acceptance
+
+The owner prepared the allowlisted public Firebase configuration, created a dedicated website runtime identity, deployed Cloud Run `dil-website` revision `dil-website-00001-pm6` (deployment output: 100% traffic), and confirmed the existing Firebase Hosting website was live. No new Hosting site/channel was requested. The backend `app` and existing certificate bucket are unchanged. The committed frontend release at the time of deployment was main `276f6ae20a72e8ad0492a779af0b77a05c307db7`; the two uncommitted local portfolio screenshots were not included in the clean git archive. The exact Hosting release ID/rollback reference has not been supplied.
+
+### Verified on the public website
+
+- The new homepage rendered on `https://devinnovations.co.in/`, `https://beermuggame-e46d3.web.app/` and `https://beermuggame-e46d3.firebaseapp.com/`. Canonical homepage URL is the custom domain. Dark/light toggle switched the actual rendered theme.
+- `/admin-login` displays the restricted Google account and authenticator sign-in UI. No authenticated session, token, real records or production administrator mutation was accessed during this check. Owner completed authentication/TOTP locally earlier.
+- `/verify` renders and a clearly non-existent synthetic certificate lookup returned “Certificate not found,” not a service error. Prior owner-reported live archive/upload and public PNG display passed; this check did not repeat a valid recipient lookup, publication/hiding, archive mutation or duplicate test.
+- `/legal/privacy`, `/privacy-policy` and `/terms` load, preserving the distinction between the website data-use notice and legacy BeerMug app documents.
+- Both forms are disabled after hydration, with email alternatives; homepage meta robots is `noindex, nofollow`. The notice still describes the preview state. Do not activate public collection without the privacy/security gates below.
+
+### Outstanding work (ordered)
+
+1. **Conversion and privacy (M3):** confirm latest contact row subject and one-row uniqueness, actual tab headers and restricted access; confirm retention, rights/withdrawal workflow, consent evidence, processors/log practices, and distributed abuse/idempotency protection. Approve final website notice and perform a controlled end-to-end production form acceptance before enabling public forwarding. Do not send duplicate test writes or accept résumés.
+2. **Live operations (M4):** owner signs in with approved Google account/TOTP on the live domain, checks registry/list/count (previous 502 not independently resolved), confirms an existing approved public certificate image and hides/re-shows only a synthetic or explicitly authorized image; verify duplicate archive rejection, unauthenticated/non-approved private access rejection, effective least-privilege role review and recipient permission/retention. Do not mutate historical records.
+3. **Discoverability and quality (M5):** after review, build with `ALLOW_INDEXING=true` (not merely a runtime variable), validate canonical host, robots, sitemap and indexing scope; verify public search setup, mobile performance, Core Web Vitals, accessibility, links and image loading. Admin/API/private verification and draft notice stay non-indexable according to their intentional policy.
+4. **Operations/release (M6):** record exact Firebase Hosting release/version and rollback reference, deployed revision/commit, monitoring, errors/uptime, cost alerts, artifact cleanup, and owner acceptance. Update public-facing “preview” language once the associated gates are approved.
+
+No public submissions, authentication, permissions, DNS, deployment, or storage changes were performed during the read-only live check. Earlier automated frontend and backend evidence remains valid for its tested scope; no new full regression or legal compliance certification is claimed.
