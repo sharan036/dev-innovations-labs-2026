@@ -76,3 +76,34 @@ The owner reports that live-domain administrator login, TOTP, certificate count 
 4. **Operations/release (M6):** record exact Firebase Hosting release/version and rollback reference, deployed revision/commit, monitoring, errors/uptime, cost alerts, artifact cleanup, and owner acceptance. Update public-facing “preview” language once the associated gates are approved.
 
 No public submissions, authentication, permissions, DNS, deployment, or storage changes were performed during the read-only live check. Earlier automated frontend and backend evidence remains valid for its tested scope; no new full regression or legal compliance certification is claimed.
+
+## 2026-12-03 IST — live forms and optimization candidate
+
+Owner updated the website runtime flag to true, Cloud Run revision `dil-website-00002-7q2`, and republished the existing Hosting site. Owner confirmed /api/submission-status returned enabled:true; live homepage refresh verified both submit controls enabled. No duplicate submissions were made. Earlier live admin/TOTP/count and secured certificate administration were owner-confirmed. Privacy approval and the unresolved specific evidence are tracked separately, not implied by feature flag activation.
+
+See [production optimization](PRODUCTION_OPTIMIZATION.md) for actual Lighthouse baseline, candidate changes, privacy/retention proposal, benchmarks and Cloud Monitoring plan.
+
+### Approved production build / hosting promotion (not executed)
+
+Run only from an approved clean checkout of the merged frontend change, after preview regression and privacy approval. Source deploy's Dockerfile ARG defaults false; a runtime env var alone will not make the site indexable. Explicitly build the approved image in the existing Artifact Registry repository using the scoped web Cloud Build configuration:
+
+```sh
+PROJECT=beermuggame-e46d3
+REGION=us-central1
+TAG="$(git rev-parse --short=12 HEAD)"
+IMAGE="$REGION-docker.pkg.dev/$PROJECT/cloud-run-source-deploy/dil-website:$TAG"
+gcloud builds submit apps/web --config=apps/web/cloudbuild.yaml \
+  --project="$PROJECT" --region="$REGION" \
+  --substitutions="_IMAGE=$IMAGE,_ALLOW_INDEXING=true"
+gcloud run deploy dil-website --image="$IMAGE" \
+  --project="$PROJECT" --region="$REGION"
+# Preserve all existing runtime environment, resource and service identity settings.
+# Check the service revision/robots/sitemap and confirm existing live flags before repinning.
+firebase deploy --only hosting --config firebase.next-preview.json --project "$PROJECT"
+curl -fsS https://devinnovations.co.in/api/health
+curl -fsS https://devinnovations.co.in/api/submission-status
+curl -fsS https://devinnovations.co.in/robots.txt
+curl -fsS https://devinnovations.co.in/sitemap.xml
+```
+
+Record prior revision and prior Hosting release before deployment. Roll back the pinned Hosting release in Firebase Console if acceptance fails; restore previous Cloud Run traffic as needed. Do not redeploy backend, change DNS, reset auth env or modify certificate storage. No live rollout in the candidate work.
