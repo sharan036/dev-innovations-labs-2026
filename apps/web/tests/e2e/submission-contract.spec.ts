@@ -21,7 +21,9 @@ test('browser submissions preserve both legacy contracts without live writes', a
       calls.push({ kind: 'hiring', fields: Object.fromEntries(data.entries()) });
       if (rejectHiring) return new Response('synthetic upstream failure', { status: 503 });
     }
-    return new Response(null, { status: 204 });
+    return new Response(url.pathname === '/contactus'
+      ? 'Your message has been received and saved.'
+      : 'Your application has been received and recorded.');
   };
   const handle = createSubmissionHandler(positions, () => true, fakeFetch);
   await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true } }));

@@ -7,6 +7,23 @@ type Errors = Record<string, string>;
 type Validation<T> = { ok: true; data: T } | { ok: false; errors: Errors };
 
 const legacyBase = 'https://app-3rconxdx6q-uc.a.run.app';
+const sharedFields = ['name', 'email', 'consent', 'website_url'] as const;
+const contactFields = new Set<string>([...sharedFields, 'subject', 'message']);
+const hiringFields = new Set<string>([...sharedFields, 'phone', 'linkedin', 'role', 'coverLetter']);
+const acknowledgements = {
+  contact: 'Your message has been received and saved.',
+  hiring: 'Your application has been received and recorded.',
+} as const;
+
+// No unrequested personal data or file parts should be accepted or echoed.
+function validateFields(form: FormData, allowed: ReadonlySet<string>, errors: Errors) {
+  for (const [field, value] of form) {
+    if (!allowed.has(field) || typeof value !== 'string') {
+      errors.form = 'This form accepts only the listed text fields. File uploads are not accepted.';
+      return;
+    }
+  }
+}
 
 function textField(form: FormData, key: string, errors: Errors, min: number, max: number, multiline = false): string {
   const values = form.getAll(key);
@@ -29,6 +46,7 @@ function basicFields(form: FormData, errors: Errors) {
 
 export function validateContact(form: FormData): Validation<ContactData> {
   const errors: Errors = {};
+  validateFields(form, contactFields, errors);
   const basic = basicFields(form, errors);
   const subject = textField(form, 'subject', errors, 1, 200);
   const message = textField(form, 'message', errors, 10, 2000, true);
@@ -37,6 +55,7 @@ export function validateContact(form: FormData): Validation<ContactData> {
 
 export async function validateHiring(form: FormData, positions: readonly Position[]): Promise<Validation<HiringData>> {
   const errors: Errors = {};
+  validateFields(form, hiringFields, errors);
   const basic = basicFields(form, errors);
   const phone = textField(form, 'phone', errors, 7, 25);
   if (!/^\+?[\d ().-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) errors.phone = 'Enter a valid phone number.';
@@ -78,6 +97,38 @@ export async function readBoundedForm(request: Request, limit: number): Promise<
   return new Response(bytes, { headers: { 'content-type': type } }).formData();
 }
 
+// The existing backend returns these exact HTTP 200 messages only after a
+// confirmed one-row write. A generic 2xx (e.g. a gateway HTML response) is not
+// a receipt. Compare the streamed body against the known short message; never
+// buffer arbitrary responses, expose their contents, or retry on uncertainty.
+async function confirmedReceipt(response: Response, kind: SubmissionKind): Promise<boolean> {
+  if (response.status !== 200 || !response.body) {
+    await response.body?.cancel().catch(() => undefined);
+    return false;
+  }
+  const expected = new TextEncoder().encode(acknowledgements[kind]);
+  const reader = response.body.getReader();
+  let offset = 0;
+  let done = false;
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) {
+        done = true;
+        return offset === expected.byteLength;
+      }
+      if (offset + part.value.byteLength > expected.byteLength) return false;
+      for (const byte of part.value) {
+        if (byte !== expected[offset]) return false;
+        offset += 1;
+      }
+    }
+  } finally {
+    if (!done) await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 // Preserve the old backend's exact payload formats and destinations. No client-supplied URL,
 // sheet ID, tab name, role title, or location is trusted. No retries on mutations.
 export async function sendLegacy(kind: 'contact', data: ContactData, fetcher?: typeof fetch): Promise<boolean>;
@@ -97,9 +148,7 @@ export async function sendLegacy(kind: SubmissionKind, data: ContactData | Hirin
     const response = await fetcher(legacyBase + (kind === 'contact' ? '/contactus' : '/hiring'), {
       method: 'POST', body, headers, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(kind === 'contact' ? 10_000 : 20_000),
     });
-    const accepted = response.ok;
-    await response.body?.cancel().catch(() => undefined);
-    return accepted;
+    return await confirmedReceipt(response, kind);
   } catch { return false; }
 }
 

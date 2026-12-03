@@ -26,3 +26,7 @@ Local/mock functionality is testable now; the 2xx upstream contract is reused bu
 ## Release review
 
 See [integration and privacy release review](../SUBMISSION_PRIVACY_REVIEW.md) for test scope, privacy gates and actual-sheet staging acceptance.
+
+### Contract hardening follow-up — 2026-12-03 IST
+
+The website adapter accepts only declared text fields and validates the established backend's route-specific HTTP 200 write acknowledgement with a bounded streamed comparison. Unexpected acknowledgements remain unconfirmed (no blind retries). This preserves the existing JSON/multipart payload and legacy backend routing; it adds no storage, identity or dependency. The final privacy, consent, abuse and idempotency gates remain open. See [production hardening plan](../PRIVACY_SECURITY_HARDENING.md).
