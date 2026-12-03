@@ -114,7 +114,7 @@ Share only aggregate counts by form kind and outcome, not individual event times
 
 This is a capped inspection, not an exhaustive conversion metric. If the limit is reached, report truncation; no events is not proof of zero leads. An acknowledgment is an upstream acknowledgment, not unique users or verified Sheet rows. Unconfirmed means upstream outcome not proven; don't replay requests. No new log-based metrics, shipping logs or third-party analytics. Before a visitor/conversion tracking integration, approve privacy/consent, retention, access, legitimate event definitions and provider settings.
 
-In existing Search Console, review Performance → Search results over a 28-day window (clicks, impressions, CTR, average position) and mobile/desktop Core Web Vitals once Google provides field data; keep lab Lighthouse and field data separate. Don't re-submit the confirmed sitemap. No ranking promises.
+Owner supplied a three-month Web baseline (20 clicks, 787 impressions, 2.5% CTR, average position 18.6); see [production optimization](PRODUCTION_OPTIMIZATION.md#organic-search-baseline--owner-screenshot-2026-12-03-ist). In existing Search Console, review Performance → Search results over a 28-day window (clicks, impressions, CTR, average position) and mobile/desktop Core Web Vitals once Google provides field data; keep lab Lighthouse and field data separate. Don't re-submit the confirmed sitemap. No ranking promises.
 
 ## 6. Cloud Billing
 
@@ -130,7 +130,8 @@ In existing Search Console, review Performance → Search results over a 28-day 
 - [ ] Record numerical regional check results and dashboard series baseline; distinguish no data from zero.
 - [ ] Alert notification delivery remains unproven without a real incident; do not simulate production failure.
 - [ ] Seven-day request/error/latency/resource baseline recorded; no unverified visitor metrics.
-- [ ] Aggregate submission outcome evidence and Search Console performance baseline recorded.
+- [x] Owner-provided three-month Search Console historical baseline recorded.
+- [ ] Aggregate submission outcome evidence, 28-day Search Console metrics and query/page breakdown recorded.
 - **Not in scope:** monthly budget alerts (owner explicitly declined creation).
 - [ ] Retention, consent, log access and external analytics decisions resolved separately.
 

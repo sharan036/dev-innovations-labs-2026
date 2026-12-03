@@ -98,3 +98,18 @@ Owner reported Google Search Console for the existing Domain property: sitemap l
 
 
 Monitoring configuration and controlled activation are tracked in [PRODUCTION_MONITORING.md](PRODUCTION_MONITORING.md); no cloud monitoring resources or additional client tracking are provisioned by that preparation.
+
+### Organic search baseline — owner screenshot (2026-12-03 IST)
+
+Existing Domain property `devinnovations.co.in`; Performance, Search type Web (text), **3 months** selected. The visible chart spans approximately early September to early December 2026. This is historical Search Console evidence, not a 28-day report or measurement of the newly deployed website alone.
+
+| Metric | Three-month baseline |
+| --- | ---: |
+| Total clicks | 20 |
+| Total impressions | 787 |
+| Average CTR | 2.5% |
+| Average position | 18.6 |
+
+The displayed CTR is consistent with 20/787. Most of this interval predates the December 3 production optimization and indexing-enabled build. The late-chart impression increase is descriptive only; do not attribute it to the new release. Average position is an aggregate search metric, not the rank for a particular query, and the 100/100 technical Lighthouse SEO audit is not a ranking guarantee.
+
+Next: record the existing property's 28-day Web totals, Queries (clicks/impressions/CTR/position) and Pages summaries, then compare with a subsequent complete 28-day post-release window using the same filters. Prioritize high-impression relevant queries with relatively weak CTR or positions near the first results, after reviewing actual query intent. No new marketing routes, keyword stuffing, fabricated traffic targets, duplicate sitemap submission or external analytics without the owner's approval.
