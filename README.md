@@ -18,7 +18,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 | [Project hierarchy and architecture](docs/PROJECT_HIERARCHY.md) | Full sitemap, route structure, proposed code tree, integration/security boundaries, compatibility plan, and milestones |
 | [Required ECC skills](docs/REQUIRED_SKILLS.md) | 12 project-local ECC-derived foundation playbooks, plus future recommendations |
 | [Design system](apps/web/DESIGN.md) | Logo-derived colors, typography and layout direction |
-| [Production optimization](docs/PRODUCTION_OPTIMIZATION.md) | Live PageSpeed and Search Console baselines, crawl controls, preferred site-name candidate, privacy/retention and monitoring readiness |
+| [Production optimization](docs/PRODUCTION_OPTIMIZATION.md) | Live PageSpeed and Search Console baselines, crawl controls, preferred site-name markup (live), privacy/retention and monitoring readiness |
 | [Production monitoring](docs/PRODUCTION_MONITORING.md) | Cloud Run dashboard, canonical uptime check, six enabled alert policies, live-data verification (budget excluded by owner) |
 | [Architecture decisions](docs/adr/README.md) | Architecture decision records |
 
