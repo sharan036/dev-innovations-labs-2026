@@ -60,16 +60,38 @@ For JSONPath exact matching, the matcher content must itself be valid JSON; the 
 
 ## 4. Alerts (review before enabling)
 
-Use an existing verified owner-operated email notification channel if available, or create/verify the channel in the console with the owner's chosen address. Do not enable a policy without a confirmed recipient. Initial proposed settings (calibrate to baseline; not deployed):
+Use an existing verified owner-operated email notification channel if available, or create/verify the channel in the console with the owner's chosen address. Do not enable a policy without a confirmed recipient. Initial settings (calibrate to baseline; see activation evidence below):
 
 | Signal | Starting condition | Response |
 | --- | --- | --- |
 | Public liveness | Failures in at least two check locations for 10 minutes | Check Hosting pin, website health and recent Cloud Run errors |
-| Container 5xx | At least 5 failures per 5 minutes, sustained 10 minutes, by service | Review aggregate error trend and deploy history |
-| Request p95 latency | Over 2 seconds for 15 minutes, by service, with meaningful traffic | Investigate startup/routing/backend; don't use as browser performance |
-| CPU / memory p95 | Over 80% for 15 minutes, by service | Review load, saturation and scaling; no automated resize |
+| Container 5xx | Above 5% and at least 5 failures per 5 minutes, sustained 10 minutes, by service | Review aggregate error trend and deploy history |
+| Request p95 latency | Over 2 seconds for 15 minutes, by service, with at least 20 requests per 5 minutes | Investigate startup/routing/backend; don't use as browser performance |
+| CPU / memory p95 | Over 80% / 85% respectively for 15 minutes, by service | Review load, saturation and scaling; no automated resize |
+| SSL expiry | Fewer than 15 days remaining in any reporting check location for 10 minutes | Review managed certificate and domain status; no DNS changes |
 
 These are preliminary triage thresholds, not an SLA. Handle idle/absent metrics as missing data; the separate uptime monitor checks public liveness. Review each policy's metric, notification channel and cost before enablement, verify it appears enabled and review its condition preview. Record actual policy IDs and alert recipient confirmation. No service changes, forced outage, automated remediation or spend caps.
+
+### Remaining policies: preview and explicit owner activation
+
+Use the standard-library Python helper from the repository root. It generates the three scoped PromQL percentile policies and one SSL expiry policy. It needs an existing enabled email channel and the exact check ID. Preview does not call Google Cloud.
+
+```sh
+python3 ops/monitoring/create_alert_policies.py \
+  --notification-channel "$ALERT_CHANNEL" \
+  --uptime-check-id "$UPTIME_CHECK_ID"
+```
+
+Review the JSON and [Google Cloud Observability pricing](https://cloud.google.com/products/observability/pricing). Then repeat with `--apply` to create the missing policies on the owner-authenticated CLI. The helper checks the project-specific channel and canonical HTTPS check before any writes. It skips an enabled policy with the same name (inspect its actual condition/channel manually), stops for duplicate or disabled matches and never updates/deletes policies. It stops on a failed command; use a fresh inventory before retrying. Run a single instance at a time; concurrent creation is not supported. No application deploy, new check or real email address in the repository.
+
+```sh
+gcloud monitoring policies list --project="$PROJECT" \
+  --format='table(displayName,enabled,severity,name)'
+```
+
+Use the returned channel resource name and the final component of the existing uptime resource name as the two input values. In Metrics Explorer or each condition preview, verify data and units before treating alerts as operational. Distribution bucket counts are aggregated by service and bucket boundary before p95 calculation; latency is in milliseconds and utilization uses fractions. Empty/low-volume signals are not proof of availability. The separate check covers public liveness. Regional TLS minimum uses the existing SSL-expiry metric in days.
+
+Local mock-only checks: `(cd ops/monitoring && python3 -m unittest -v test_alert_policies.py)`. Live API creation, data and notification delivery must be verified separately. No deliberate production failure.
 
 ## 5. Aggregate lead outcomes and Search Console
 
@@ -106,4 +128,8 @@ Official references: [Cloud Run monitoring](https://docs.cloud.google.com/run/do
 
 ## Owner activation evidence — 2026-12-03 IST
 
-Owner validated the dashboard configuration using --validate-only and successfully created dashboard `7c436136-c2df-4cde-ba65-3562a276ac15`. The CLI printed a preview ID during validation; only the subsequent actual create persists the resource. Confirm via dashboard list and inspect charts before claiming data acceptance. The initial uptime check failed with INVALID_ARGUMENT because the exact JSONPath matcher expected a JSON string literal; corrected the command to pass double quotes inside shell single quotes. Corrected create/readback remains pending. No redeploy, alert policy or budget change.
+Owner validated the dashboard configuration using --validate-only and successfully created dashboard `7c436136-c2df-4cde-ba65-3562a276ac15`. The CLI printed a preview ID during validation; only the subsequent actual create persists the resource. Confirm via dashboard list and inspect charts before claiming data acceptance. The initial uptime check failed with INVALID_ARGUMENT because the exact JSONPath matcher expected a JSON string literal; corrected the command to pass double quotes inside shell single quotes. The corrected create succeeded; owner listed one uptime check `dil-website-public-health-_mPGVHv0ZaM` at /api/health every 300 seconds and one dashboard. Healthy regional measurements and populated chart data are still pending acceptance.
+
+- Owner installed gcloud beta commands, created and listed the enabled email channel DIL Production Alerts; the listing omitted verification status (not necessarily required for email). No private recipient address is stored here.
+- Owner created and listed enabled alert policies DIL Website - Downtime (CRITICAL, ID `15294918796125935377`) and DIL Cloud Run - High 5xx Error Rate (ERROR, ID `5360525030566144206`). Downtime uses at least two failing check locations sustained ten minutes; 5xx uses the ratio plus count noise guard above. Actual condition data/notification delivery still need verification.
+- Prepared remaining four policy definitions and a preview/explicit-apply helper; no further cloud mutations or billing changes by the agent.
