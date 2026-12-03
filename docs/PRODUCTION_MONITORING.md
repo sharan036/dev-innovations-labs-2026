@@ -110,17 +110,20 @@ In existing Search Console, review Performance → Search results over a 28-day 
 
 ## 6. Cloud Billing
 
-Check Billing → Budgets & alerts for existing project-scoped budget; review the owner's actual monthly spend and currency, then agree a target amount and notification channel. Proposed alerts: 50%, 80%, and 100% of the approved monthly target, plus forecast warning if useful. Budget alerts are notifications, not a hard spending limit; do not configure spend caps, billing disablement or auto-remediation. Project-level budget covers other workloads in the shared project unless intentionally scoped. No new budget or amount assumed.
+**Owner decision (2026-12-03 IST): skip budget creation.** No budget or spending cap was created. Do not provision a budget, Pub/Sub topic, billing disablement, automatic remediation or billing notification until explicitly requested again. If re-opened later, review project-scoped costs, approved amount, currency and recipients first. Use explicit `--project` and `--billing-project` for account-scoped gcloud commands to avoid the unrelated CLI default project; do not enable APIs or change other projects as a side effect.
 
 ## 7. Acceptance and support
 
 - [x] Owner read-only inventory returned both services and no existing dashboards, uptime checks or policies.
-- [ ] Dashboard passes API validation, created/reused and displays accurate scoped data.
-- [ ] Canonical uptime check created/reused and receives successful check results.
-- [ ] Alert policy conditions reviewed, verified notification recipient and safe test evidence.
+- [x] Dashboard passed API validation and owner confirmed creation/readback.
+- [x] Canonical HTTPS uptime check created and listed.
+- [x] Enabled owner-selected email channel and all six policies created/read back; helper preview and live CLI creation succeeded.
+- [ ] Inspect dashboard data for both services, including the seven chart scopes; distinguish no data from zero.
+- [ ] Check actual healthy uptime measurements from configured checker locations over multiple intervals.
+- [ ] Review actual alert condition previews and incident history; notification delivery remains unproven without a real incident. Do not simulate production failure.
 - [ ] Seven-day request/error/latency/resource baseline recorded; no unverified visitor metrics.
 - [ ] Aggregate submission outcome evidence and Search Console performance baseline recorded.
-- [ ] Owner-approved monthly budget alerts verified.
+- **Not in scope:** monthly budget alerts (owner explicitly declined creation).
 - [ ] Retention, consent, log access and external analytics decisions resolved separately.
 
 Official references: [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring), [Cloud Run metric descriptors](https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z), [dashboards API](https://docs.cloud.google.com/monitoring/dashboards/api-dashboard), [dashboard CLI validation](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/dashboards/create), [uptime CLI](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/uptime/create), [Cloud Monitoring alert policies](https://docs.cloud.google.com/monitoring/alerts/using-alerting-ui), [pricing](https://cloud.google.com/products/observability/pricing), [budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets).
@@ -132,4 +135,16 @@ Owner validated the dashboard configuration using --validate-only and successful
 
 - Owner installed gcloud beta commands, created and listed the enabled email channel DIL Production Alerts; the listing omitted verification status (not necessarily required for email). No private recipient address is stored here.
 - Owner created and listed enabled alert policies DIL Website - Downtime (CRITICAL, ID `15294918796125935377`) and DIL Cloud Run - High 5xx Error Rate (ERROR, ID `5360525030566144206`). Downtime uses at least two failing check locations sustained ten minutes; 5xx uses the ratio plus count noise guard above. Actual condition data/notification delivery still need verification.
-- Prepared remaining four policy definitions and a preview/explicit-apply helper; no further cloud mutations or billing changes by the agent.
+- Owner merged PR #15 at `d3436e0`, previewed the four definitions, and ran the explicit apply command. All four creates succeeded. Final CLI readback confirmed six enabled policies:
+
+| Policy | Severity | Policy ID |
+| --- | --- | --- |
+| DIL Website - Downtime | CRITICAL | `15294918796125935377` |
+| DIL Cloud Run - High 5xx Error Rate | ERROR | `5360525030566144206` |
+| DIL Cloud Run - High p95 Latency | WARNING | `17262410804273795073` |
+| DIL Cloud Run - High CPU | WARNING | `17262410804273798540` |
+| DIL Cloud Run - High Memory | WARNING | `16462257054651390520` |
+| DIL Website - SSL Expiry | WARNING | `17422232211084821425` |
+
+- Budget inventory printed no rows. The account-scoped CLI command prompted for API enablement in an unrelated default project and the owner allowed it; no budget was created. Do not alter or disable that unrelated project's services as part of DIL monitoring. Owner explicitly declined budget creation.
+- Resource provisioning is complete for the requested scope. Actual dashboard metrics, check outcomes, policy evaluation and alert delivery must not be inferred from successful creation. No website/backend redeployment or live failure injection.
