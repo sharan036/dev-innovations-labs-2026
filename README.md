@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding is live and owner-confirmed administrator/TOTP/certificate workflows passed. Public indexing is enabled: the fresh production Lighthouse audit reports SEO 100/100, accessibility and best practices 100/100, and performance 97 mobile / 100 desktop. Owner-confirmed Search Console sitemap discovery (3 URLs) and homepage indexing passed. Final privacy, real-user field measurements and operational hardening remain open. Legacy source retained.
+- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding is live and owner-confirmed administrator/TOTP/certificate workflows passed. Public indexing is enabled: the fresh production Lighthouse audit reports SEO 100/100, accessibility and best practices 100/100, and performance 97 mobile / 100 desktop. Owner-confirmed Search Console sitemap discovery (3 URLs) and homepage indexing passed. The first privacy-hardening candidate is merged and CI verified; owner-approved access-hardening maintenance passed public liveness/availability checks, with observation and end-to-end acceptance still open. Final privacy, real-user field measurements and remaining operational hardening remain open. Legacy source retained.
 
 ## Documentation
 
@@ -19,7 +19,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 | [Required ECC skills](docs/REQUIRED_SKILLS.md) | 12 project-local ECC-derived foundation playbooks, plus future recommendations |
 | [Design system](apps/web/DESIGN.md) | Logo-derived colors, typography and layout direction |
 | [Production optimization](docs/PRODUCTION_OPTIMIZATION.md) | Live PageSpeed and Search Console baselines, crawl controls, preferred site-name markup (live; Google live test and indexing request owner-confirmed), privacy/retention and monitoring readiness |
-| [Privacy and security hardening](docs/PRIVACY_SECURITY_HARDENING.md) | Current candidate, owner privacy decisions, read-only IAM review and release gates |
+| [Privacy and security hardening](docs/PRIVACY_SECURITY_HARDENING.md) | Merged candidate, owner privacy decisions, access-hardening acceptance and remaining release gates |
 | [Production monitoring](docs/PRODUCTION_MONITORING.md) | Cloud Run dashboard, canonical uptime check, six enabled alert policies, live-data verification (budget excluded by owner) |
 | [Architecture decisions](docs/adr/README.md) | Architecture decision records |
 
