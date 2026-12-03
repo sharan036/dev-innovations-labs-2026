@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding is live and owner-confirmed administrator/TOTP/certificate workflows passed. Public indexing is enabled: the fresh production Lighthouse audit reports SEO 100/100, accessibility and best practices 100/100, and performance 97 mobile / 100 desktop. Final privacy, real-user field measurements and operational hardening remain open. Legacy source retained.
+- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding is live and owner-confirmed administrator/TOTP/certificate workflows passed. Public indexing is enabled: the fresh production Lighthouse audit reports SEO 100/100, accessibility and best practices 100/100, and performance 97 mobile / 100 desktop. Owner-confirmed Search Console sitemap discovery (3 URLs) and homepage indexing passed. Final privacy, real-user field measurements and operational hardening remain open. Legacy source retained.
 
 ## Documentation
 

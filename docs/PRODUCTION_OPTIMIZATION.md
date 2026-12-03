@@ -90,3 +90,8 @@ Fresh report: [mobile](https://pagespeed.web.dev/analysis/https-devinnovations-c
 The public homepage now serves index/follow with the canonical custom domain; robots.txt permits crawling and advertises the sitemap with three canonical URLs (home, BeerMug privacy policy and terms). Admin login, verification landing page and website data-use notice remain noindex/nofollow; health and submission-status API responses retain noindex/nofollow and no-store. All ten checked public endpoints returned HTTP 200; health status is ok and submissions remain enabled. No real form submissions, certificate records, authentication or production data were accessed or changed during this verification. See [release record](WEBSITE_RELEASE.md).
 
 The specific Lighthouse SEO target is achieved. Remaining quality work: Search Console sitemap submission and URL inspection, manual structured-data validation, repeated lab/field measurement and the outstanding privacy/release operations follow-ups. No additional source or deployment changes are needed to close the measured SEO target.
+
+
+### Search Console follow-up (2026-12-03 IST)
+
+Owner reported Google Search Console for the existing Domain property: sitemap last read 2026-12-03, 3 discovered pages, 0 discovered videos; homepage URL Inspection shows “URL is on Google”, “Page is indexed” and HTTPS passed. Homepage indexing and sitemap discovery are therefore owner-confirmed, not independently authenticated by the agent. The latest crawl timestamp, selected canonical, separate legal-page index status and re-index request are not yet supplied. Do not infer search ranking or indexing of all three URLs. Do not resubmit the sitemap or repeatedly request indexing.
