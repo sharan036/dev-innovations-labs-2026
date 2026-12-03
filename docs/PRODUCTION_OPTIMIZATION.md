@@ -113,3 +113,26 @@ Existing Domain property `devinnovations.co.in`; Performance, Search type Web (t
 The displayed CTR is consistent with 20/787. Most of this interval predates the December 3 production optimization and indexing-enabled build. The late-chart impression increase is descriptive only; do not attribute it to the new release. Average position is an aggregate search metric, not the rank for a particular query, and the 100/100 technical Lighthouse SEO audit is not a ranking guarantee.
 
 Next: record the existing property's 28-day Web totals, Queries (clicks/impressions/CTR/position) and Pages summaries, then compare with a subsequent complete 28-day post-release window using the same filters. Prioritize high-impression relevant queries with relatively weak CTR or positions near the first results, after reviewing actual query intent. No new marketing routes, keyword stuffing, fabricated traffic targets, duplicate sitemap submission or external analytics without the owner's approval.
+
+### Search query evidence and site-name candidate — 2026-12-03 IST
+
+Owner's screenshot of the same three-month Web Queries report, sorted by clicks, exposes eight rows (not the complete query dataset). CTR below is derived from the visible counts; query positions were not shown.
+
+| Query | Clicks | Impressions | Derived CTR |
+| --- | ---: | ---: | ---: |
+| devinnovations | 5 | 39 | 12.8% |
+| dev innovations labs | 3 | 14 | 21.4% |
+| devinnovation | 1 | 47 | 2.1% |
+| dev innovations | 0 | 64 | 0% |
+| devinsight | 0 | 19 | 0% |
+| devinovations | 0 | 18 | 0% |
+| devinovation | 0 | 13 | 0% |
+| dev technosys | 0 | 12 | 0% |
+
+Six apparent brand variants in these visible rows account for 9 clicks and 195 impressions, but some variants may refer to other entities. Do not treat all visible impressions as qualified brand demand or the table as exhaustive. Do not target unrelated brand terms or spelling variants. Query-level positions are needed to separate ranking from snippet/CTR issues; service-query demand has not been established.
+
+The current canonical home already uses the official brand name in Organization markup and Open Graph, and accurately describes the six approved service capabilities. The missing independent `WebSite` markup is a concrete, low-risk search-appearance improvement: declare name `Dev Innovations Labs`, canonical URL and lowercase canonical domain fallback. [Google site-name guidance](https://developers.google.com/search/docs/appearance/site-names) recommends homepage WebSite structured data and domain fallback. Retain the Organization schema, title/description, all routes, crawl gating and visual design unchanged. No fake aliases, new route, search feature or keyword stuffing; no claim of a ranking or CTR improvement from schema alone.
+
+Local candidate only; owner should include the small change in the next approved release rather than redeploy solely for speculative rankings. After that release, validate the canonical homepage schema, inspect search appearance after recrawl, and compare equivalent periods and query positions. Google controls the selected site name.
+
+Verification: Node 24.22.3 (meets the package engine; production Node 22 CI remains separate), clean npm ci with ignored scripts, lint, strict TypeScript, 42/42 unit tests (95.91% measured line coverage across instrumented files), default preview and explicit ALLOW_INDEXING=true builds passed. Rendered HTML contains one WebSite node and retained Organization, existing canonical and correct robots metadata. Preview Playwright selection: eight HTTP-level tests passed (including both new site-name tests); seven visual tests could not launch because the environment Chromium binary is missing, and Playwright download returned HTTP 403. Indexable build: four targeted HTTP-level Playwright tests passed, including operational noindex/sitemap and safe liveness. No visual regression or live Google indexing claims are made; run full browser CI before merging/deploying.

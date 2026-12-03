@@ -1,7 +1,7 @@
 import { Header } from '@/components/layout/header';
 import { Hero, Services, Work, Products, Process, About, Contact, Footer } from '@/components/sections/landing';
 import { Hiring } from '@/components/sections/hiring';
-import { site, contact } from '@/content/site';
+import { site, contact, websiteStructuredData } from '@/content/site';
 
 const organization = {
   '@context': 'https://schema.org',
@@ -17,6 +17,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData).replace(/</g, '\\u003c') }} />
       <Header />
       <main id="main-content" tabIndex={-1}><Hero/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
       <Footer/>
