@@ -1,6 +1,6 @@
 # Production monitoring — Dev Innovations Labs
 
-Status: **prepared, not provisioned**. Existing project `beermuggame-e46d3`, region `us-central1`, website service `dil-website` and backend service `app`. No application, hosting, IAM, DNS, storage, or data changes. Existing cloud access is required; never copy access tokens, environment values, full request logs, or personal data into this repository or chat.
+Status: **dashboard created by owner; uptime check pending corrected command**. Existing project `beermuggame-e46d3`, region `us-central1`, website service `dil-website` and backend service `app`. No application, hosting, IAM, DNS, storage, or data changes. Existing cloud access is required; never copy access tokens, environment values, full request logs, or personal data into this repository or chat.
 
 ## 1. Establish inventory (read-only)
 
@@ -25,7 +25,7 @@ Review existing policies, dashboards and uptime targets before creating any new 
 
 The checked-in [Cloud Run dashboard](../ops/monitoring/cloud-run-dashboard.json) uses only native service metrics, scoped to the existing project, region and two services. It shows requests/sec, 4xx and 5xx responses/sec, p95 container request latency, CPU/memory utilization p95, mean instance counts. Distribution metrics are aggregated across the matching revision/response series; counts are rates, not unique visitors. Cloud Run request counts include automated traffic, can exclude requests that never reach containers, and do not count cached Firebase Hosting asset traffic. Container latency excludes startup and is not browser LCP or full network latency. An empty graph is missing/not-yet-visible telemetry, not zero traffic or proof of availability.
 
-Validate the dashboard against the actual Cloud Monitoring API before provisioning it. Only create it once after inventory confirms no equivalent dashboard, with owner approval:
+Validate the dashboard against the actual Cloud Monitoring API before provisioning it. The API validate-only request does not persist a dashboard even though the CLI may print a Created message. Only create it once after inventory confirms no equivalent dashboard, with owner approval:
 
 ```sh
 gcloud monitoring dashboards create --project="$PROJECT" \
@@ -52,11 +52,11 @@ gcloud monitoring uptime create "DIL website public health" \
   --protocol=https --port=443 --validate-ssl=true \
   --path=/api/health --request-method=get --status-codes=200 \
   --matcher-type=matches-json-path --json-path='$.status' \
-  --matcher-content=ok --json-path-matcher-type=exact-match \
+  --matcher-content='"ok"' --json-path-matcher-type=exact-match \
   --period=5 --timeout=10 --regions=asia-pacific,europe,usa-iowa
 ```
 
-Re-list and open Monitoring → Uptime checks. Verify actual results from the three configured regions over multiple intervals. Do not simulate a production outage. One five-minute check across three regions schedules roughly 25,920 executions in a 30-day month; billing depends on the project's aggregate usage, and requests can consume Cloud Run resources. Check [observability pricing](https://cloud.google.com/products/observability/pricing), including alert pricing, before provisioning. No new paid synthetic monitor or scheduler is required.
+For JSONPath exact matching, the matcher content must itself be valid JSON; the shell single quotes preserve the inner JSON double quotes around ok. Re-list and open Monitoring → Uptime checks. Verify actual results from the three configured regions over multiple intervals. Do not simulate a production outage. One five-minute check across three regions schedules roughly 25,920 executions in a 30-day month; billing depends on the project's aggregate usage, and requests can consume Cloud Run resources. Check [observability pricing](https://cloud.google.com/products/observability/pricing), including alert pricing, before provisioning. No new paid synthetic monitor or scheduler is required.
 
 ## 4. Alerts (review before enabling)
 
@@ -92,7 +92,7 @@ Check Billing → Budgets & alerts for existing project-scoped budget; review th
 
 ## 7. Acceptance and support
 
-- [ ] Inventory reviewed and duplicate resources excluded.
+- [x] Owner read-only inventory returned both services and no existing dashboards, uptime checks or policies.
 - [ ] Dashboard passes API validation, created/reused and displays accurate scoped data.
 - [ ] Canonical uptime check created/reused and receives successful check results.
 - [ ] Alert policy conditions reviewed, verified notification recipient and safe test evidence.
@@ -102,3 +102,8 @@ Check Billing → Budgets & alerts for existing project-scoped budget; review th
 - [ ] Retention, consent, log access and external analytics decisions resolved separately.
 
 Official references: [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring), [Cloud Run metric descriptors](https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z), [dashboards API](https://docs.cloud.google.com/monitoring/dashboards/api-dashboard), [dashboard CLI validation](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/dashboards/create), [uptime CLI](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/uptime/create), [Cloud Monitoring alert policies](https://docs.cloud.google.com/monitoring/alerts/using-alerting-ui), [pricing](https://cloud.google.com/products/observability/pricing), [budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets).
+
+
+## Owner activation evidence — 2026-12-03 IST
+
+Owner validated the dashboard configuration using --validate-only and successfully created dashboard `7c436136-c2df-4cde-ba65-3562a276ac15`. The CLI printed a preview ID during validation; only the subsequent actual create persists the resource. Confirm via dashboard list and inspect charts before claiming data acceptance. The initial uptime check failed with INVALID_ARGUMENT because the exact JSONPath matcher expected a JSON string literal; corrected the command to pass double quotes inside shell single quotes. Corrected create/readback remains pending. No redeploy, alert policy or budget change.
