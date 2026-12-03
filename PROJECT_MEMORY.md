@@ -378,3 +378,8 @@ The user supplied the official ECC skills catalog for the DIL rebuild. Reviewed 
 
 - Owner merged PR #16 at `3735467` and reported all working after the Uptime checks, Dashboards and Alerting console review. Record qualitative owner acceptance of operational monitoring; do not infer specific uptime percentages, individual time-series points or actual notification delivery.
 - Next: use existing seven-day Cloud Run trends and bounded grouped submission-outcome counts (at most 200 entries), plus Search Console's 28-day aggregate clicks/impressions/CTR/position. No unique visitors, session or conversion-rate claims without valid measurement. No third-party analytics, new log metric, data export, budget or redeploy; privacy/retention decisions remain gated.
+
+## 43. Search Console historical performance baseline (2026-12-03 IST)
+
+- Owner screenshot of the existing Domain property `devinnovations.co.in`, Performance report, Web (text), three months: 20 clicks, 787 impressions, 2.5% average CTR, 18.6 average position. This is the three-month historical baseline, not a 28-day window or evidence of post-release gains.
+- Most of the period precedes the December 3 optimized/indexing-enabled build. No attribution of chart spikes, ranking guarantees or unique-visitor claims. Record matching 28-day totals and query/page breakdown, then compare against a complete post-release window; aggregate form outcome counts and seven-day Cloud Run numerical trends remain pending. No website, DNS, indexing, tracking or budget changes.
