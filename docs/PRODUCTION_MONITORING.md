@@ -1,0 +1,104 @@
+# Production monitoring — Dev Innovations Labs
+
+Status: **prepared, not provisioned**. Existing project `beermuggame-e46d3`, region `us-central1`, website service `dil-website` and backend service `app`. No application, hosting, IAM, DNS, storage, or data changes. Existing cloud access is required; never copy access tokens, environment values, full request logs, or personal data into this repository or chat.
+
+## 1. Establish inventory (read-only)
+
+From the owner's authenticated Mac:
+
+```sh
+PROJECT=beermuggame-e46d3
+REGION=us-central1
+gcloud run services list --project="$PROJECT" --region="$REGION" \
+  --format='table(metadata.name,status.latestReadyRevisionName)'
+gcloud monitoring dashboards list --project="$PROJECT" \
+  --format='table(displayName,name)'
+gcloud monitoring uptime list-configs --project="$PROJECT" \
+  --format='table(displayName,monitoredResource.labels.host,httpCheck.path,period)'
+gcloud monitoring policies list --project="$PROJECT" \
+  --format='table(displayName,enabled)'
+```
+
+Review existing policies, dashboards and uptime targets before creating any new resources. If a relevant object already exists, inspect and reuse it; do not duplicate or overwrite it. Check the existing Cloud Billing budget and notification channel in console. Do not share email addresses, billing IDs, private logs or token values. If permissions are missing, request the minimum relevant Monitoring/Billing role through the owner, not broad project administration.
+
+## 2. Operational dashboard
+
+The checked-in [Cloud Run dashboard](../ops/monitoring/cloud-run-dashboard.json) uses only native service metrics, scoped to the existing project, region and two services. It shows requests/sec, 4xx and 5xx responses/sec, p95 container request latency, CPU/memory utilization p95, mean instance counts. Distribution metrics are aggregated across the matching revision/response series; counts are rates, not unique visitors. Cloud Run request counts include automated traffic, can exclude requests that never reach containers, and do not count cached Firebase Hosting asset traffic. Container latency excludes startup and is not browser LCP or full network latency. An empty graph is missing/not-yet-visible telemetry, not zero traffic or proof of availability.
+
+Validate the dashboard against the actual Cloud Monitoring API before provisioning it. Only create it once after inventory confirms no equivalent dashboard, with owner approval:
+
+```sh
+gcloud monitoring dashboards create --project="$PROJECT" \
+  --config-from-file=ops/monitoring/cloud-run-dashboard.json --validate-only
+
+# Only if validation passes and no equivalent exists:
+gcloud monitoring dashboards create --project="$PROJECT" \
+  --config-from-file=ops/monitoring/cloud-run-dashboard.json
+```
+
+Open Monitoring → Dashboards → DIL Production — Cloud Run. Select a recent 7-day window; confirm both services' labels, data freshness, query behavior and units. Compare against the same interval in each built-in Cloud Run Metrics tab. Record the created dashboard ID and actual observations; do not invent data or treat missing series as failure.
+
+## 3. Public uptime check (one canonical target)
+
+Use the existing uncached `GET https://devinnovations.co.in/api/health`, expected HTTP 200 and JSON status `ok`. This is liveness through the public hosting route, not readiness, certificate, Google Sheets or end-to-end submission validation. No test writes.
+
+After reviewing usage and costs, and only if no equivalent check exists:
+
+```sh
+gcloud monitoring uptime create "DIL website public health" \
+  --project="$PROJECT" \
+  --resource-type=uptime-url \
+  --resource-labels="host=devinnovations.co.in,project_id=$PROJECT" \
+  --protocol=https --port=443 --validate-ssl=true \
+  --path=/api/health --request-method=get --status-codes=200 \
+  --matcher-type=matches-json-path --json-path='$.status' \
+  --matcher-content=ok --json-path-matcher-type=exact-match \
+  --period=5 --timeout=10 --regions=asia-pacific,europe,usa-iowa
+```
+
+Re-list and open Monitoring → Uptime checks. Verify actual results from the three configured regions over multiple intervals. Do not simulate a production outage. One five-minute check across three regions schedules roughly 25,920 executions in a 30-day month; billing depends on the project's aggregate usage, and requests can consume Cloud Run resources. Check [observability pricing](https://cloud.google.com/products/observability/pricing), including alert pricing, before provisioning. No new paid synthetic monitor or scheduler is required.
+
+## 4. Alerts (review before enabling)
+
+Use an existing verified owner-operated email notification channel if available, or create/verify the channel in the console with the owner's chosen address. Do not enable a policy without a confirmed recipient. Initial proposed settings (calibrate to baseline; not deployed):
+
+| Signal | Starting condition | Response |
+| --- | --- | --- |
+| Public liveness | Failures in at least two check locations for 10 minutes | Check Hosting pin, website health and recent Cloud Run errors |
+| Container 5xx | At least 5 failures per 5 minutes, sustained 10 minutes, by service | Review aggregate error trend and deploy history |
+| Request p95 latency | Over 2 seconds for 15 minutes, by service, with meaningful traffic | Investigate startup/routing/backend; don't use as browser performance |
+| CPU / memory p95 | Over 80% for 15 minutes, by service | Review load, saturation and scaling; no automated resize |
+
+These are preliminary triage thresholds, not an SLA. Handle idle/absent metrics as missing data; the separate uptime monitor checks public liveness. Review each policy's metric, notification channel and cost before enablement, verify it appears enabled and review its condition preview. Record actual policy IDs and alert recipient confirmation. No service changes, forced outage, automated remediation or spend caps.
+
+## 5. Aggregate lead outcomes and Search Console
+
+Existing server logs include event `submission_outcome`, `kind`, `outcome`, and `durationMs` only for 200/502 handling. Use a scoped, bounded read-only query; no raw requests, email, messages, certificate IDs or other user data:
+
+```sh
+gcloud logging read \
+  'resource.type="cloud_run_revision" AND resource.labels.service_name="dil-website" AND jsonPayload.event="submission_outcome"' \
+  --project="$PROJECT" --freshness=7d --limit=200 \
+  --format='table(timestamp,jsonPayload.kind,jsonPayload.outcome,jsonPayload.durationMs)'
+```
+
+This is a capped inspection, not an exhaustive conversion metric. If the limit is reached, report truncation; no events is not proof of zero leads. An acknowledgment is an upstream acknowledgment, not unique users or verified Sheet rows. Unconfirmed means upstream outcome not proven; don't replay requests. No new log-based metrics, shipping logs or third-party analytics. Before a visitor/conversion tracking integration, approve privacy/consent, retention, access, legitimate event definitions and provider settings.
+
+In existing Search Console, review Performance → Search results over a 28-day window (clicks, impressions, CTR, average position) and mobile/desktop Core Web Vitals once Google provides field data; keep lab Lighthouse and field data separate. Don't re-submit the confirmed sitemap. No ranking promises.
+
+## 6. Cloud Billing
+
+Check Billing → Budgets & alerts for existing project-scoped budget; review the owner's actual monthly spend and currency, then agree a target amount and notification channel. Proposed alerts: 50%, 80%, and 100% of the approved monthly target, plus forecast warning if useful. Budget alerts are notifications, not a hard spending limit; do not configure spend caps, billing disablement or auto-remediation. Project-level budget covers other workloads in the shared project unless intentionally scoped. No new budget or amount assumed.
+
+## 7. Acceptance and support
+
+- [ ] Inventory reviewed and duplicate resources excluded.
+- [ ] Dashboard passes API validation, created/reused and displays accurate scoped data.
+- [ ] Canonical uptime check created/reused and receives successful check results.
+- [ ] Alert policy conditions reviewed, verified notification recipient and safe test evidence.
+- [ ] Seven-day request/error/latency/resource baseline recorded; no unverified visitor metrics.
+- [ ] Aggregate submission outcome evidence and Search Console performance baseline recorded.
+- [ ] Owner-approved monthly budget alerts verified.
+- [ ] Retention, consent, log access and external analytics decisions resolved separately.
+
+Official references: [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring), [Cloud Run metric descriptors](https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z), [dashboards API](https://docs.cloud.google.com/monitoring/dashboards/api-dashboard), [dashboard CLI validation](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/dashboards/create), [uptime CLI](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/uptime/create), [Cloud Monitoring alert policies](https://docs.cloud.google.com/monitoring/alerts/using-alerting-ui), [pricing](https://cloud.google.com/products/observability/pricing), [budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets).
