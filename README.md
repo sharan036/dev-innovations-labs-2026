@@ -7,7 +7,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding and indexing remain disabled pending approval. Final privacy, authenticated production acceptance, performance and operational hardening remain open. Legacy source retained.
+- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding and indexing remain disabled pending approval. Owner reports the live administrator login, TOTP, certificate count and secure certificate administration were tested. Final conversion/privacy, indexing, performance and operational hardening remain open. Legacy source retained.
 
 ## Documentation
 
@@ -186,9 +186,9 @@ The on-demand Playwright script opens each public homepage at 1440×900 and wait
 - [x] M1 — scaffold the isolated new application, original design system and CI configuration.
 - [x] M2 — implement the single-page marketing website with service, work, product, process, about, hiring and contact sections; owner-approved content and legacy compatibility review remain before release.
 - [ ] M3 — conversion and legal (homepage contact and hiring UI + existing API adapters implemented with mock verification; owner-confirmed contact and hiring readback; latest contact row/subject and uniqueness, final privacy/consent/retention and abuse gates pending; legacy app legal content and preview website data-use notice implemented; final legal review remains pending).
-- [ ] M4 — secure backend deployed, owner completed administrator login/TOTP and confirmed live certificate PNG upload and image display; live hide/duplicate/negative checks and remaining privacy/role review pending.
+- [x] M4 — core secure certificate administration implemented and deployed; owner confirmed live-domain administrator login, TOTP, certificate count and secure administration tested, with earlier live PNG upload/display acceptance. Detailed hide/duplicate/negative acceptance and effective-role/recipient-permission/retention review remain separate security follow-ups unless the owner supplies evidence; do not repeat successful general tests.
 - [ ] M5 — local regression passed; live public routes and theme smoke passed. Enable indexing only in an approved production build, verify sitemap/robots, and complete production accessibility/performance monitoring.
-- [ ] M6 — owner-authorized live cutover completed and public custom domain plus both Firebase aliases verified; record the previous Hosting release/rollback reference and complete authenticated production acceptance.
+- [ ] M6 — owner-authorized live cutover completed and public custom domain plus both Firebase aliases verified; record the previous Hosting release/rollback reference and monitoring evidence; owner reports core authenticated production tests completed.
 
 ## 7. Contribution and release rules
 
