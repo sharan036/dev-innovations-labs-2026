@@ -107,3 +107,12 @@ curl -fsS https://devinnovations.co.in/sitemap.xml
 ```
 
 Record prior revision and prior Hosting release before deployment. Roll back the pinned Hosting release in Firebase Console if acceptance fails; restore previous Cloud Run traffic as needed. Do not redeploy backend, change DNS, reset auth env or modify certificate storage. No live rollout in the candidate work.
+
+
+## 2026-12-03 IST — approved public indexing and live optimization acceptance
+
+The owner provided successful Cloud Build and deployment logs: commit `766a9ccea3ffdd9369fd5716c7573f5603948476`, Build `8a8cab91-72e3-4df8-a687-92b91c8a5f43`, image `dil-website:766a9ccea3ff` digest `sha256:3f4936898ccc7e7ac0b729b189eb0c4d6016570c226882486ca0f74e767ffa98`, Cloud Run revision `dil-website-00005-j5m` serving 100% traffic, existing Firebase Hosting deployment complete and rewrite pinned to latest revision. Build used `_ALLOW_INDEXING=true`, Node 22, clean npm install (433 packages; zero reported vulnerabilities), successful Next.js production build, strict TypeScript and static generation. The agent independently ran 41/41 unit tests against the committed source (95.84% line coverage of tested modules; not whole-application coverage). A fresh local dependency install/full browser regression was not available in the agent workspace; do not claim one. The owner's authenticated Mac performed deployment; exact Hosting version/rollback reference remains unreported.
+
+Independent read-only live verification: HTTP 200 for home, robots, sitemap, both BeerMug legal routes, admin login, verify landing, website privacy notice, health and submission status. Home, robots and sitemap are indexable/canonical as designed; protected pages and the inspected APIs retain non-indexable directives, APIs no-store, health ok, submissions enabled. Dynamic certificate-ID metadata remains noindex in source; no real ID lookup performed. No backend, auth, data, DNS, feature flags or certificate storage changed by the agent.
+
+Fresh Lighthouse report verified SEO 100 on both mobile and desktop, performance 97/100 respectively, accessibility and best practices 100/100 on both devices. See [production optimization results](PRODUCTION_OPTIMIZATION.md#verified-production-result--3-december-2026-ist) for exact metrics and report links. Measured SEO blocker closed; Search Console actual indexing, manual structured-data verification, real-user field evidence, repeated lab runs, privacy/security and monitoring/rollback follow-ups remain separate.

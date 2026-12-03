@@ -67,3 +67,26 @@ Official references: [Google Search Essentials](https://developers.google.com/se
 - Verified with the preserved locked dependencies on Node 24 (project supports Node >=22.18): ESLint, strict TypeScript, 41/41 unit tests; both default production build and standalone ALLOW_INDEXING=true build pass.
 - Local HTTP smoke in both builds: all 12 checked routes/assets returned 200. Default homepage is noindex, empty sitemap, robots disallow; indexable build homepage index/follow, three canonical sitemap entries, operational routes and draft privacy notice still noindex. Liveness and submissions disabled responses are no-store. Optimized logo served 16,524 bytes with one-day cache policy; SSR has the fallback paused artwork and image blur data.
 - Added Chromium regression checks for deferred 3D/loading skeleton, keyboard focus, logo/cache, validation focus, safe liveness and sitemap boundaries; updated former auto-play assumptions. The workspace's Chromium executable is missing and offline npm cache is incomplete (ENOTCACHED), so fresh E2E and clean installation are not claimed. Run full regression on the owner's Mac / CI prior to releasing. No new production Lighthouse score claimed.
+
+
+## Verified production result — 3 December 2026 (IST)
+
+After the owner built with `_ALLOW_INDEXING=true` and deployed the existing website service and Hosting release, a fresh PageSpeed Insights audit at 17:35 IST (Lighthouse 13.6.0) confirmed:
+
+| Category | Baseline mobile → live | Baseline desktop → live |
+| --- | ---: | ---: |
+| Performance | 51 → 97 | 69 → 100 |
+| Accessibility | 100 → 100 | 100 → 100 |
+| Best practices | 100 → 100 | 100 → 100 |
+| SEO | 69 → 100 | 69 → 100 |
+| FCP | 1.0 → 1.0 s | 0.3 → 0.3 s |
+| LCP | 4.1 → 2.5 s | 0.5 → 0.5 s |
+| TBT | 21,850 → 20 ms | 4,740 → 10 ms |
+| CLS | 0 → 0.041 | 0.004 → 0.005 |
+| Speed index | 5.8 → 2.4 s | 1.3 → 0.3 s |
+
+Fresh report: [mobile](https://pagespeed.web.dev/analysis/https-devinnovations-co-in/481un21qkwlsmjo5niptrk?form_factor=mobile) and [desktop](https://pagespeed.web.dev/analysis/https-devinnovations-co-in/481un21qkwlsmjo5niptrk?form_factor=desktop). Both have 10 passed automated SEO audits; structured-data validation remains a manual item. No field data is available. This is one lab run per form factor, not a claim of durable real-user Core Web Vitals, search ranking, or full accessibility compliance.
+
+The public homepage now serves index/follow with the canonical custom domain; robots.txt permits crawling and advertises the sitemap with three canonical URLs (home, BeerMug privacy policy and terms). Admin login, verification landing page and website data-use notice remain noindex/nofollow; health and submission-status API responses retain noindex/nofollow and no-store. All ten checked public endpoints returned HTTP 200; health status is ok and submissions remain enabled. No real form submissions, certificate records, authentication or production data were accessed or changed during this verification. See [release record](WEBSITE_RELEASE.md).
+
+The specific Lighthouse SEO target is achieved. Remaining quality work: Search Console sitemap submission and URL inspection, manual structured-data validation, repeated lab/field measurement and the outstanding privacy/release operations follow-ups. No additional source or deployment changes are needed to close the measured SEO target.
