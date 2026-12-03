@@ -95,3 +95,6 @@ The specific Lighthouse SEO target is achieved. Remaining quality work: Search C
 ### Search Console follow-up (2026-12-03 IST)
 
 Owner reported Google Search Console for the existing Domain property: sitemap last read 2026-12-03, 3 discovered pages, 0 discovered videos; homepage URL Inspection shows “URL is on Google”, “Page is indexed” and HTTPS passed. Homepage indexing and sitemap discovery are therefore owner-confirmed, not independently authenticated by the agent. The latest crawl timestamp, selected canonical, separate legal-page index status and re-index request are not yet supplied. Do not infer search ranking or indexing of all three URLs. Do not resubmit the sitemap or repeatedly request indexing.
+
+
+Monitoring configuration and controlled activation are tracked in [PRODUCTION_MONITORING.md](PRODUCTION_MONITORING.md); no cloud monitoring resources or additional client tracking are provisioned by that preparation.

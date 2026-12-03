@@ -1,0 +1,295 @@
+{
+  "displayName": "DIL Production — Cloud Run",
+  "gridLayout": {
+    "columns": "2",
+    "widgets": [
+      {
+        "title": "Request rate (container requests)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "requests/s",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "5xx response rate",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\" AND metric.labels.response_code_class = \"5xx\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\" AND metric.labels.response_code_class = \"5xx\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "responses/s",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "4xx response rate",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\" AND metric.labels.response_code_class = \"4xx\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\" AND metric.labels.response_code_class = \"4xx\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "responses/s",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Request latency p95 (container)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_latencies\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_PERCENTILE_95"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_latencies\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_PERCENTILE_95"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "ms",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Container CPU utilization p95",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/container/cpu/utilizations\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_PERCENTILE_95"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/container/cpu/utilizations\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_PERCENTILE_95"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "utilization",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Container memory utilization p95",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/container/memory/utilizations\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_PERCENTILE_95"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/container/memory/utilizations\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_PERCENTILE_95"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "utilization",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Active + idle instances",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/container/instance_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"dil-website\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_MEAN",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Website",
+              "minAlignmentPeriod": "300s"
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/container/instance_count\" AND resource.type = \"cloud_run_revision\" AND resource.labels.project_id = \"beermuggame-e46d3\" AND resource.labels.location = \"us-central1\" AND resource.labels.service_name = \"app\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_MEAN",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Backend",
+              "minAlignmentPeriod": "300s"
+            }
+          ],
+          "yAxis": {
+            "label": "instances",
+            "scale": "LINEAR"
+          }
+        }
+      }
+    ]
+  }
+}
