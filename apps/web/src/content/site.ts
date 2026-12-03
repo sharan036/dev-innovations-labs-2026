@@ -9,6 +9,15 @@ export const site = {
   description: 'Dev Innovations Labs helps startups and enterprises build scalable web, mobile, AI and Web3 solutions through thoughtful design and reliable product engineering.',
 } as const;
 
+// Preferred search-result site name; use the canonical domain as the fallback.
+export const websiteStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  alternateName: new URL(site.url).hostname,
+} as const;
+
 export const navigation = [
   { label: 'Services', href: '#services' },
   { label: 'Our work', href: '#work' },

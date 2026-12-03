@@ -42,3 +42,14 @@ test('delivery process communicates discovery through iteration', () => {
   assert.equal(process[0].title, 'Discover');
   assert.equal(process.at(-1).title, 'Launch & improve');
 });
+
+test('preferred website name uses the official brand and canonical homepage', async () => {
+  const { websiteStructuredData } = await import('../../src/content/site.ts');
+  assert.deepEqual(websiteStructuredData, {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Dev Innovations Labs',
+    url: 'https://devinnovations.co.in/',
+    alternateName: 'devinnovations.co.in',
+  });
+});
