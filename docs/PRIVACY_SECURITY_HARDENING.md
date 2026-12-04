@@ -2,6 +2,8 @@
 
 Scope: the live DIL website and its existing authorized integrations. This is an engineering acceptance plan, not a legal compliance certification. Preserve the single homepage, private administrator boundary, existing Sheets/QR contracts and production revision until the owner approves a release. No new tracking service, budget, database, identity, permission, live test write or data deletion is authorized by this document.
 
+**Current audit (2026-12-04 IST):** [Project audit](PROJECT_AUDIT.md) supersedes historical open/candidate states below. P01–P04 accepted and deployed. Scoped credential and IAM mitigation and core certificate workflows were already accepted; only S01 cross-instance/durable duplicate protection and specific outstanding evidence under S02–S04 remain. Detailed private IAM/key evidence stays outside the public repository. Do not repeat approved prior checks.
+
 ## 1. Current baseline and first candidate
 
 - Contact and hiring are owner-enabled in production. Earlier authorized synthetic backend writes and hiring readback, administrator authentication/TOTP, certificate upload/display and monitoring console checks are completed evidence; do not repeat them merely for a new checklist. The exact latest contact subject/one-row readback, final notice and retention approval are separate open items.
