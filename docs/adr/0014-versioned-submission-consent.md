@@ -1,7 +1,7 @@
 # ADR 0014 — Versioned submission consent evidence
 
 - Date: 2026-12-04 (IST)
-- Status: Owner decisions adopted; v2 implementation candidate; live schema, exact notice text and rollout not approved.
+- Status: Accepted and released 2026-12-04 IST; owner approved live schema, exact v2 notice and coordinated rollout. See [production acceptance](../PRIVACY_ACCEPTANCE.md).
 
 ## Context
 
