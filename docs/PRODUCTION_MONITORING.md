@@ -1,6 +1,6 @@
 # Production monitoring — Dev Innovations Labs
 
-Status: **dashboard created by owner; uptime check pending corrected command**. Existing project `beermuggame-e46d3`, region `us-central1`, website service `dil-website` and backend service `app`. No application, hosting, IAM, DNS, storage, or data changes. Existing cloud access is required; never copy access tokens, environment values, full request logs, or personal data into this repository or chat.
+Status (2026-12-04 IST): **dashboard, public uptime check and six policies provisioned and owner-confirmed operational; actual memory warning delivered; seven-day numerical baseline pending.** See [current project audit](PROJECT_AUDIT.md). Existing project `beermuggame-e46d3`, region `us-central1`, website service `dil-website` and backend service `app`. No application, hosting, IAM, DNS, storage, or data changes. Existing cloud access is required; never copy access tokens, environment values, full request logs, or personal data into this repository or chat.
 
 ## 1. Establish inventory (read-only)
 
@@ -128,12 +128,12 @@ Owner supplied a three-month Web baseline (20 clicks, 787 impressions, 2.5% CTR,
 - [x] Enabled owner-selected email channel and all six policies created/read back; helper preview and live CLI creation succeeded.
 - [x] Owner confirmed the uptime, dashboards and alerting console checks were working (qualitative owner acceptance, not independent metric readback).
 - [ ] Record numerical regional check results and dashboard series baseline; distinguish no data from zero.
-- [ ] Alert notification delivery remains unproven without a real incident; do not simulate production failure.
+- [x] Actual high-memory warning email delivered (owner evidence, 2026-12-03 IST). This verifies that policy/channel delivery, not all other policies. Do not simulate production failure.
 - [ ] Seven-day request/error/latency/resource baseline recorded; no unverified visitor metrics.
 - [x] Owner-provided three-month Search Console historical baseline recorded.
 - [ ] Aggregate submission outcome evidence, 28-day Search Console metrics and query/page breakdown recorded.
 - **Not in scope:** monthly budget alerts (owner explicitly declined creation).
-- [ ] Retention, consent, log access and external analytics decisions resolved separately.
+- [x] Retention/rights and versioned consent accepted at scoped operational/release level (P02–P04; see [privacy acceptance](PRIVACY_ACCEPTANCE.md)). Ongoing legal/log access and retention review remains tracked; no external analytics added.
 
 Official references: [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring), [Cloud Run metric descriptors](https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z), [dashboards API](https://docs.cloud.google.com/monitoring/dashboards/api-dashboard), [dashboard CLI validation](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/dashboards/create), [uptime CLI](https://docs.cloud.google.com/sdk/gcloud/reference/monitoring/uptime/create), [Cloud Monitoring alert policies](https://docs.cloud.google.com/monitoring/alerts/using-alerting-ui), [pricing](https://cloud.google.com/products/observability/pricing), [budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets).
 
@@ -159,3 +159,7 @@ Owner validated the dashboard configuration using --validate-only and successful
 - Resource provisioning is complete for the requested scope. Actual dashboard metrics, check outcomes, policy evaluation and alert delivery must not be inferred from successful creation. No website/backend redeployment or live failure injection.
 
 - After reviewing the requested Monitoring console checks, the owner reported all working. Record owner-confirmed operational views; no individual time-series values, uptime percentage, incident history or delivered notification evidence were supplied. Proceed with bounded read-only outcome counts and Search Console/Cloud Run baseline.
+
+## Reconciled operational acceptance — 2026-12-04 IST
+
+The owner previously supplied an actual high-memory warning for the backend `app`. The optimized revision `app-00025-voq` initially showed median p95 memory utilization 43.95% (8 finite samples, none above 85%) versus 95.95% (131 finite samples, 126 above 85%) on `app-00024-diz`. See [backend memory readback](https://github.com/sharan036/Dev-backend/blob/main/README.md#initial-production-memory-readback-2026-12-04-ist). This is initial before/after evidence, not a new measurement of active `app-00027-wez`. Dashboard, uptime and all six policy provisions need not be recreated. O01 representative 24-hour workload observation and O03 seven-day numerical series and aggregate receipt counts remain; no false incident, live load test, new collector, threshold change or budget.

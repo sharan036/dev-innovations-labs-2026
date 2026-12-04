@@ -1,6 +1,7 @@
 # Dev Innovations Labs — Project Memory
 
-Last reviewed: 2026-12-02 (IST)
+Last reviewed: 2026-12-04 (IST)
+Current audit: [PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) — last recorded 77.5/100; see current evidence before repeating earlier checks.
 Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
 
 ## 1. Project identity and baseline
@@ -438,3 +439,10 @@ The user supplied the official ECC skills catalog for the DIL rebuild. Reviewed 
 - Backend PR #13 `430f15dd08691fe966af64566ce350377feb6add` staged `app-00026-wab`, gate enabled on `app-00027-wez`; configuration preserved, 100% traffic. Website PR #25 `d442b1ef4f6a6e9b82daae428792e4535d80158a` built with indexing on (Cloud Build `02572b1d-4186-4bdb-88b1-67788beacaab`, SUCCESS), image digest `sha256:6c3a956296aab443cce75994afe448fd27d9e224cb2bd0ce047e392d289de9a2`, revision `dil-website-00008-lwh` 100%; Hosting pin released. Owner live health ok, submissions enabled, version v2 notice/forms passed, robots allows, temporary website directory cleanup passed.
 - Prior website `dil-website-00007-qzp` / `fh-6f25e4125181002b`; prior backend stage with gate off `app-00026-wab`. Keep rollback history/pin; exact prior Hosting release ID not retrieved (REST 403, CLI live channel confirmed). Roll back website first.
 - Internal audit P02–P04 now complete at scoped operational/release level, 77.5/100 (+7.5 from 70). No verified fresh real receipt/live withdrawal or universal legacy consent coverage claimed; actual outcomes, legal applicability/log retention and remaining audit checkpoints still tracked. See [privacy acceptance evidence](docs/PRIVACY_ACCEPTANCE.md#production-acceptance-evidence--2026-12-04-ist) and [website release evidence](docs/WEBSITE_RELEASE.md). No additional release needed for documentation.
+
+## 2026-12-04 IST — Audit evidence reconciliation
+
+- Owner requested checking yesterday's completed work before listing S01–S04, F01, O01–O03 and SEO01 as pending. Reviewed existing conversation/owner readbacks and current committed website/backend source and documentation. See [current audit](docs/PROJECT_AUDIT.md) for accepted scope vs specific remaining evidence; previous historical entries are retained. Audit remains 77.5/100, P01–P04 20/20; no duplicated points and no unsupported per-row allocations.
+- S01 has bounded per-instance limits and exact no-retry receipt semantics, not authoritative cross-instance limits/durable idempotency. Scoped credential mitigation and IAM changes already accepted; observe authorized dependencies and privately verify effective permissions before further changes. S04 core certificate flows accepted; use isolated regression and prior owner evidence, only follow up specifically undocumented live security/withdrawal outcomes.
+- F01 prior contact/hiring and current isolated consent tests are valid; only ordinary production receipt/notification confirmation remains. O01 memory optimization delivered initial 95.95% to 43.95% median p95 (old 131/new 8 points); observe representative later-revision workload. O02 known rollback refs retained, exact latest prior Hosting release ID unavailable (403). O03 requested monitoring operational, actual memory alert delivered, numerical seven-day/submission baseline outstanding. SEO01 technical target and live markup/index request complete; refreshed index, 28-day traffic and field data remain observations.
+- Do not repeat production tests, deploy, create budgets or retain temporary test data. Documentation-only change; no fresh runtime/CI execution or private records acquired.

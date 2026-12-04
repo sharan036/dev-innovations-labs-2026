@@ -4,6 +4,8 @@
 **Scope:** Next.js website (`apps/web`), contact/hiring legacy API adapters, website data-use notice.
 **Release decision:** **NO-GO for live personal-data collection until the backend and privacy approval gates below are closed.** The current preview must keep `DIL_SUBMISSIONS_ENABLED=false`. This is an engineering readiness review, not a legal compliance certification.
 
+**Current status (2026-12-04 IST):** historical NO-GO/candidate decisions below preceded the owner-approved live release. P01–P04 are now accepted at operational/release scope, including notice and versioned consent. Existing ContactUs/HiringData acceptance and isolated unit/CI evidence need not be repeated. F01 retains only ordinary production subject/one-row/consent and notification confirmation; S01 retains distributed abuse/idempotency. See [project audit](PROJECT_AUDIT.md) and [privacy acceptance](PRIVACY_ACCEPTANCE.md). No new production dummy records.
+
 ## 1. Confirmed data flow and inventory
 
 Browser → same-origin Next.js form API → existing Cloud Run backend (`https://app-3rconxdx6q-uc.a.run.app`) → backend-controlled storage (existing Google Sheets tabs, with owner-confirmed synthetic readbacks; precise private settings and all release gates not independently confirmed).

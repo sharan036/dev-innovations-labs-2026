@@ -7,13 +7,14 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Website:** https://devinnovations.co.in/
 - **Repository:** https://github.com/sharan036/dev-innovations-labs-2026
 - **Active development:** `development`
-- **Status (2026-12-03 IST):** Website v2 is live on https://devinnovations.co.in/ and the existing Firebase Hosting aliases. Cloud Run provides the Next.js runtime; public contact/hiring forwarding is live and owner-confirmed administrator/TOTP/certificate workflows passed. Public indexing is enabled: the fresh production Lighthouse audit reports SEO 100/100, accessibility and best practices 100/100, and performance 97 mobile / 100 desktop. Owner-confirmed Search Console sitemap discovery (3 URLs) and homepage indexing passed. The first privacy-hardening candidate is live as of 2026-12-04 IST (P01, owner-confirmed health/availability/indexing); owner-approved access-hardening maintenance passed public liveness/availability checks, with observation and end-to-end acceptance still open. Final privacy, real-user field measurements and remaining operational hardening remain open. Legacy source retained.
+- **Status (2026-12-04 IST):** Website v2 and existing backend are live; owner-confirmed health/availability, deployed notice v2 and matching consent forms passed. P01–P04 are complete at scoped operational/release level. The latest recorded internal audit is **77.5/100**; see [current project audit and remaining evidence](docs/PROJECT_AUDIT.md). Earlier Lighthouse measurements: SEO, accessibility and best practices 100/100 desktop/mobile, performance 100 desktop/97 mobile. Sitemap discovery, homepage indexing, and Google live URL test/request indexing accepted; final recrawl/field metrics remain follow-ups. Core admin/certificate workflows, scoped access hardening, memory fix and monitoring setup already accepted; only specific remaining verification/observation and S01 distributed protection remain. Legacy source retained.
 
 ## Documentation
 
 | Document | Purpose |
 | --- | --- |
 | [PROJECT_MEMORY.md](PROJECT_MEMORY.md) | Living record of legacy architecture, decisions, risks, and progress |
+| [Project audit — 77.5/100](docs/PROJECT_AUDIT.md) | Current score, accepted P01–P04, reconciled S01–S04 / F01 / O01–O03 / SEO01 evidence and remaining tasks |
 | [Competitor research](docs/COMPETITOR_RESEARCH.md) | Seven public technology-company website benchmarks, sourced observations and DIL-specific opportunities |
 | [Project hierarchy and architecture](docs/PROJECT_HIERARCHY.md) | Full sitemap, route structure, proposed code tree, integration/security boundaries, compatibility plan, and milestones |
 | [Required ECC skills](docs/REQUIRED_SKILLS.md) | 12 project-local ECC-derived foundation playbooks, plus future recommendations |
