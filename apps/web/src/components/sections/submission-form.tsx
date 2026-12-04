@@ -91,8 +91,8 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
       </div>
       {hiring ? <>
         <div className="form-row">
-          <InputField id={prefix+'phone'} name="phone" label="Phone number" placeholder="+91…" type="tel" autoComplete="tel" required maxLength={25} error={errors.phone}/>
-          <InputField id={prefix+'linkedin'} name="linkedin" label="LinkedIn profile" placeholder="https://www.linkedin.com/in/…" type="url" autoComplete="url" required maxLength={500} error={errors.linkedin}/>
+          <InputField id={prefix+'phone'} name="phone" label="Phone number (optional)" placeholder="+91…" type="tel" autoComplete="tel" maxLength={25} error={errors.phone}/>
+          <InputField id={prefix+'linkedin'} name="linkedin" label="LinkedIn profile (optional)" placeholder="https://www.linkedin.com/in/…" type="url" autoComplete="url" maxLength={500} error={errors.linkedin}/>
         </div>
         <div className="form-field">
           <label htmlFor={prefix+'role'}>Role of interest *</label>
@@ -103,7 +103,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
           {errors.role && <span className="field-error" id={prefix+'role-error'}>{errors.role}</span>}
         </div>
         <MessageField id={prefix+'cover'} name="coverLetter" label="Cover letter" placeholder="Tell us about your experience, skills and what you would like to build." rows={4} required minLength={10} maxLength={2000} error={errors.coverLetter}/>
-        <p className="form-detail">Résumé uploads are not available yet. Please use your LinkedIn profile and cover letter.</p>
+        <p className="form-detail">Applications are for adults (18+). Résumé uploads are not available; use your cover letter. A phone number and LinkedIn profile are optional.</p>
       </> : <>
         <InputField id={prefix+'subject'} name="subject" label="Subject / service" placeholder="What are you interested in?" list="inquiry-services" required maxLength={200} error={errors.subject}/>
         <datalist id="inquiry-services">{services.map(service => <option key={service.title} value={service.title}/>)}</datalist>
@@ -112,7 +112,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
       <input type="hidden" name="noticeVersion" value={NOTICE_VERSION}/>
       <input name="website_url" tabIndex={-1} autoComplete="off" hidden aria-hidden="true"/>
       <div className="consent-field">
-        <label className="consent-label"><input type="checkbox" name="consent" value="yes" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? prefix+'consent-error' : undefined}/><span>I agree to share these details with Dev Innovations Labs for {hiring ? 'recruitment and follow-up' : 'responding to my inquiry'}. *</span></label>
+        <label className="consent-label"><input type="checkbox" name="consent" value="yes" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? prefix+'consent-error' : undefined}/><span>{hiring ? 'I am 18 or older and agree to share these details with Dev Innovations Labs for recruitment and follow-up.' : 'I agree to share these details with Dev Innovations Labs for responding to my inquiry.'} *</span></label>
         {errors.consent && <span className="field-error" id={prefix+'consent-error'}>{errors.consent}</span>}
       </div>
       <button type="submit" className="button button-cyan form-submit" disabled={pending || availability !== 'enabled'}>{pending ? 'Sending…' : hiring ? 'Submit application' : 'Send inquiry'} <Send size={17} aria-hidden="true"/></button>

@@ -1,7 +1,7 @@
 # ADR 0014 — Versioned submission consent evidence
 
 - Date: 2026-12-04 (IST)
-- Status: Candidate approved for implementation review; live schema, notice and rollout not approved.
+- Status: Owner decisions adopted; v2 implementation candidate; live schema, exact notice text and rollout not approved.
 
 ## Context
 
@@ -9,7 +9,7 @@ The first website privacy candidate validates an affirmative checkbox, but does 
 
 ## Decision
 
-Use a fixed version tied to the exact approved notice and consent language. Reject missing/stale/duplicate versions and unchecked consent before forwarding. New website requests use separate versioned submission endpoints; the backend validates the exact version and affirmative assertion, derives purpose from the route and uses its existing server receipt time. Append evidence to the same row, leaving existing columns and legacy routes intact. Use a distinct success message only after the confirmed atomic row write; never fall back or retry an unconfirmed mutation. Keep the new backend endpoints disabled by default until separate schema and rollout approval.
+Use a fixed version tied to the exact approved notice and consent language. Version `dil-website-v2` supersedes the unreleased v1 candidate after the owner approved optional phone/LinkedIn and adult-only hiring. The `consent-v1` URL identifies the endpoint protocol, not the notice version. Omitted or blank optional hiring fields are stored as empty C/D cells, and nonblank fields retain validation. Only versioned hiring accepts omitted fields; legacy contracts remain unchanged. Reject missing/stale/duplicate versions and unchecked consent before forwarding. New website requests use separate versioned submission endpoints; the backend validates the exact version and affirmative assertion, derives purpose from the route and uses its existing server receipt time. Append evidence to the same row, leaving existing columns and legacy routes intact. Use a distinct success message only after the confirmed atomic row write; never fall back or retry an unconfirmed mutation. Keep the new backend endpoints disabled by default until separate schema and rollout approval.
 
 Store only the version, route purpose, affirmative caller assertion and nullable withdrawal time, not IP/user-agent or extra personal identifiers. No claim of authenticated identity or verified legal consent; legacy/direct traffic does not obtain this evidence automatically. Preserve the exact approved notice text/version through the source history; future substantive changes require a new version and coordinated release. Withdrawal is a restricted, verified manual rights workflow, not a public unauthenticated update API.
 
