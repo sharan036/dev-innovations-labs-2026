@@ -75,3 +75,7 @@ The first substantial remaining application-development item is S01. Security im
 - Prefer existing evidence and read-only aggregate observations. Do not introduce fake traffic, production form records, certificate mutations, exports of private records, retained temporary test data or broad permission changes. Keep private IAM/credential details out of public docs. If an independently authorized isolated test is necessary, verify exact cleanup; preserve operational logs and release/rollback evidence.
 - Keep remaining checkpoint status separate from the last recorded aggregate. Advance only for newly evidenced closure using the agreed score rubric, and record any score reconciliation explicitly.
 - Documentation reconciliation only; no code, dependency, API, IAM, storage, DNS, monitoring, Hosting or production data changes. No fresh runtime checks or new test execution implied.
+
+## Additional owner-requested feature — résumé uploads
+
+The [optional private PDF upload candidate](RESUME_UPLOADS.md) expands the previously accepted no-file hiring scope. Both upload flags remain off by default. New v3 notice approval, private scanner/bucket access, retention/reconciliation, authoritative S01 abuse protection and isolated acceptance are prerequisites to production activation. Existing privacy v2 acceptance and recorded **77.5/100** are unchanged; no new points awarded for this feature candidate.

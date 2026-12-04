@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, 
 import { ArrowUpRight, Send } from 'lucide-react';
 import { positions } from '@/content/hiring';
 import { contact, services } from '@/content/site';
-import { NOTICE_VERSION } from '@/content/privacy';
+import { NOTICE_VERSION, RESUME_NOTICE_VERSION } from '@/content/privacy';
 
 type Kind = 'contact' | 'hiring';
 type Fields = Record<string, string>;
@@ -30,6 +30,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
   const hiring = kind === 'hiring';
   const [state, setState] = useState<State>(initial);
   const [availability, setAvailability] = useState<'checking' | 'enabled' | 'unavailable'>('checking');
+  const [resumeUploads, setResumeUploads] = useState(false);
   const locked = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -41,7 +42,11 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
       try {
         const response = await fetch('/api/submission-status', { cache: 'no-store', signal: AbortSignal.any([abort.signal, AbortSignal.timeout(5000)]) });
         const result: unknown = await response.json();
-        if (!abort.signal.aborted) setAvailability(response.ok && !!result && typeof result === 'object' && 'enabled' in result && result.enabled === true ? 'enabled' : 'unavailable');
+        if (!abort.signal.aborted) {
+          const enabled = response.ok && !!result && typeof result === 'object' && 'enabled' in result && result.enabled === true;
+          setAvailability(enabled ? 'enabled' : 'unavailable');
+          setResumeUploads(enabled && 'resumeUploads' in result && result.resumeUploads === true);
+        }
       } catch {
         if (!abort.signal.aborted) setAvailability('unavailable');
       }
@@ -50,6 +55,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
     return () => abort.abort();
   }, []);
   const prefix = kind + '-';
+  const uploadFlow = hiring && resumeUploads;
   const pending = state.status === 'pending';
   const errors = state.errors;
 
@@ -61,7 +67,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
     locked.current = true;
     setState({ status: 'pending', message: 'Sending…', errors: {} });
     try {
-      const response = await fetch('/api/' + kind, { method: 'POST', body: data, signal: AbortSignal.timeout(30_000) });
+      const response = await fetch('/api/' + kind, { method: 'POST', body: data, signal: AbortSignal.timeout(uploadFlow ? 55_000 : 30_000) });
       const result: unknown = await response.json();
       const payload = result && typeof result === 'object' ? result as Record<string, unknown> : {};
       const message = typeof payload.message === 'string' ? payload.message : 'Unable to confirm receipt. Please contact us by email.';
@@ -103,16 +109,20 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
           {errors.role && <span className="field-error" id={prefix+'role-error'}>{errors.role}</span>}
         </div>
         <MessageField id={prefix+'cover'} name="coverLetter" label="Cover letter" placeholder="Tell us about your experience, skills and what you would like to build." rows={4} required minLength={10} maxLength={2000} error={errors.coverLetter}/>
-        <p className="form-detail">Applications are for adults (18+). Résumé uploads are not available; use your cover letter. A phone number and LinkedIn profile are optional.</p>
+        {uploadFlow ? <>
+          <InputField id={prefix+'resume'} name="resume" label="Résumé (optional)" type="file" accept=".pdf,application/pdf" aria-describedby={prefix+'resume-help'} error={errors.resume}/>
+          <p className="form-detail" id={prefix+'resume-help'}>PDF only, up to 2 MiB. Do not include identity documents or unrelated sensitive information. We scan attachments before storing them privately.</p>
+        </> : <p className="form-detail">You can submit an application with your cover letter. Résumé attachment is currently unavailable.</p>}
+        <p className="form-detail">Applications are for adults (18+). A phone number and LinkedIn profile are optional.</p>
       </> : <>
         <InputField id={prefix+'subject'} name="subject" label="Subject / service" placeholder="What are you interested in?" list="inquiry-services" required maxLength={200} error={errors.subject}/>
         <datalist id="inquiry-services">{services.map(service => <option key={service.title} value={service.title}/>)}</datalist>
         <MessageField id={prefix+'message'} name="message" label="Project details" placeholder="Share your goals, requirements and any useful context." rows={5} required minLength={10} maxLength={2000} error={errors.message}/>
       </>}
-      <input type="hidden" name="noticeVersion" value={NOTICE_VERSION}/>
+      <input type="hidden" name="noticeVersion" value={uploadFlow ? RESUME_NOTICE_VERSION : NOTICE_VERSION}/>
       <input name="website_url" tabIndex={-1} autoComplete="off" hidden aria-hidden="true"/>
       <div className="consent-field">
-        <label className="consent-label"><input type="checkbox" name="consent" value="yes" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? prefix+'consent-error' : undefined}/><span>{hiring ? 'I am 18 or older and agree to share these details with Dev Innovations Labs for recruitment and follow-up.' : 'I agree to share these details with Dev Innovations Labs for responding to my inquiry.'} *</span></label>
+        <label className="consent-label"><input type="checkbox" name="consent" value="yes" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? prefix+'consent-error' : undefined}/><span>{hiring ? (uploadFlow ? 'I am 18 or older and agree to share these details and any attached résumé with Dev Innovations Labs for recruitment and follow-up, including private storage and malware scanning.' : 'I am 18 or older and agree to share these details with Dev Innovations Labs for recruitment and follow-up.') : 'I agree to share these details with Dev Innovations Labs for responding to my inquiry.'} *</span></label>
         {errors.consent && <span className="field-error" id={prefix+'consent-error'}>{errors.consent}</span>}
       </div>
       <button type="submit" className="button button-cyan form-submit" disabled={pending || availability !== 'enabled'}>{pending ? 'Sending…' : hiring ? 'Submit application' : 'Send inquiry'} <Send size={17} aria-hidden="true"/></button>

@@ -81,3 +81,47 @@ test('browser submissions preserve both versioned consent contracts without live
   expect(calls).toHaveLength(3);
   expect(calls[2]).toEqual(calls[1]);
 });
+
+test('enabled hiring accepts an optional PDF and sends v3 to the real adapter without live writes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let forwards = 0;
+  const handle = createSubmissionHandler(positions, () => true, async (url, init) => {
+    forwards++;
+    expect(String(url)).toMatch(/\/hiring\/resume-v1$/);
+    const data = init?.body as FormData;
+    const file = data.get('resume');
+    expect(file).toBeInstanceOf(File);
+    expect((file as File).name).toBe('resume.pdf');
+    expect(data.get('noticeVersion')).toBe('dil-website-v3');
+    return new Response('Your application and consent acknowledgment have been saved.');
+  }, Date.now, () => true);
+  await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true, resumeUploads: true } }));
+  await page.route('**/api/hiring', async route => {
+    const incoming = route.request();
+    const response = await handle(new Request(incoming.url(), {
+      method: incoming.method(), headers: await incoming.allHeaders(),
+      body: new Uint8Array(incoming.postDataBuffer()!),
+    }), 'hiring');
+    await route.fulfill({ status: response.status, json: await response.json() });
+  });
+  await page.goto('/#hiring');
+  const form = page.locator('#hiring form');
+  await expect(form.getByLabel('Résumé (optional)')).toBeVisible();
+  await expect(page.locator('#contact input[type=file]')).toHaveCount(0);
+  await form.getByLabel('Full name').fill('Synthetic Applicant');
+  await form.getByLabel('Email address').fill('test@example.invalid');
+  await form.getByLabel('Role of interest').selectOption('FE-FRESHER');
+  await form.getByLabel('Cover letter').fill('Synthetic application test only.');
+  await form.getByLabel('Résumé (optional)').setInputFiles({ name: 'invalid.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not pdf') });
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', {name:'Submit application'}).click();
+  await expect(form.getByRole('alert')).toContainText('Review the highlighted fields');
+  await expect(form.getByLabel('Résumé (optional)')).toHaveAttribute('aria-invalid','true');
+  expect(forwards).toBe(0);
+  await form.getByLabel('Résumé (optional)').setInputFiles({ name: 'synthetic.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n') });
+  await form.getByRole('button', {name:'Submit application'}).click();
+  await expect(form.getByRole('status')).toContainText('Your application has been received.');
+  expect(forwards).toBe(1);
+  await expect(form.getByLabel('Résumé (optional)')).toHaveValue('');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+});

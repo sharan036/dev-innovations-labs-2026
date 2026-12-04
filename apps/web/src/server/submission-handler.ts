@@ -2,7 +2,8 @@ import { positions } from '@/content/hiring';
 import { createSubmissionHandler } from './submissions';
 
 export const submissionsEnabled = () => process.env.DIL_SUBMISSIONS_ENABLED === 'true';
-const submit = createSubmissionHandler(positions, submissionsEnabled);
+export const resumesEnabled = () => submissionsEnabled() && process.env.DIL_RESUME_UPLOADS_ENABLED === 'true';
+const submit = createSubmissionHandler(positions, submissionsEnabled, fetch, Date.now, resumesEnabled);
 
 // Count acknowledged requests and upstream failures without inspecting customer data.
 export async function handleSubmission(request: Request, kind: 'contact' | 'hiring') {
