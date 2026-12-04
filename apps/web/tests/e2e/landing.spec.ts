@@ -5,7 +5,7 @@ test.use({ colorScheme: 'dark' });
 for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
   test.describe(`${width}x${height}`, () => {
     test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
-    test('renders all landing sections, accessible links, and no horizontal overflow', async ({ page }) => {
+    test('renders all landing sections, accessible links, and no horizontal overflow', async ({ page }, testInfo) => {
       // Full-page screenshots can be slow on software-rendered CI browsers.
       test.setTimeout(60_000);
       const errors: string[] = [];
@@ -51,7 +51,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       expect(errors).toEqual([]);
       await expect(page.locator('.innovation-scene')).toHaveAttribute('data-renderer', 'fallback');
       await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
-      await page.screenshot({ path: `test-results/landing-${width}.png`, fullPage: true });
+      await page.screenshot({ path: testInfo.outputPath(`landing-${width}.png`), fullPage: true });
     });
 
     test('navigation and contact call-to-action work', async ({ page }) => {
@@ -95,7 +95,7 @@ test('reduced-motion fallback is interactive, without requiring WebGL', async ({
   await expect(scene).toHaveAttribute('data-motion', 'paused');
 });
 
-test('3D renderer loads only after play, and gracefully falls back when WebGL is unavailable', async ({ page }) => {
+test('3D renderer loads only after play, and gracefully falls back when WebGL is unavailable', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -140,5 +140,5 @@ test('3D renderer loads only after play, and gracefully falls back when WebGL is
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   if (hasWebGL) await expect(scene).toHaveAttribute('data-palette', 'dark');
   expect(errors).toEqual([]);
-  await page.screenshot({ path: 'test-results/innovation-motion.png' });
+  await page.screenshot({ path: testInfo.outputPath('innovation-motion.png') });
 });

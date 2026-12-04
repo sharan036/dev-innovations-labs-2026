@@ -102,7 +102,7 @@ test('preview API refuses live writes and rejects cross-origin requests', async 
 });
 
 for (const width of [1440, 768, 390]) {
-  test(`new sections fit both themes at ${width}px`, async ({ page }) => {
+  test(`new sections fit both themes at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#hiring');
     await expect(page.locator('#hiring form')).toBeVisible();
@@ -111,8 +111,8 @@ for (const width of [1440, 768, 390]) {
     await page.getByRole('button', { name: 'Light mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme','light');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
-    await page.locator('#hiring').screenshot({path:`test-results/hiring-light-${width}.png`});
-    await page.locator('#contact').screenshot({path:`test-results/contact-light-${width}.png`});
+    await page.locator('#hiring').screenshot({path:testInfo.outputPath(`hiring-light-${width}.png`)});
+    await page.locator('#contact').screenshot({path:testInfo.outputPath(`contact-light-${width}.png`)});
   });
 }
 
