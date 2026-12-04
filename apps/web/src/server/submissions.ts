@@ -31,7 +31,7 @@ function textField(form: FormData, key: string, errors: Errors, min: number, max
   const values = form.getAll(key);
   const raw = values[0];
   const value = typeof raw === 'string' ? raw.trim() : '';
-  if (values.length !== 1 || value.length < min || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) || (!multiline && /[\r\n\t]/.test(value))) {
+  if (values.length !== 1 || typeof raw !== 'string' || value.length < min || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) || (!multiline && /[\r\n\t]/.test(value))) {
     errors[key] = 'Enter a valid value between ' + min + ' and ' + max + ' characters.';
   }
   return value;
@@ -60,10 +60,10 @@ export async function validateHiring(form: FormData, positions: readonly Positio
   const errors: Errors = {};
   validateFields(form, hiringFields, errors);
   const basic = basicFields(form, errors);
-  const phone = textField(form, 'phone', errors, 7, 25);
-  if (!/^\+?[\d ().-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) errors.phone = 'Enter a valid phone number.';
-  const linkedin = textField(form, 'linkedin', errors, 8, 500);
-  try {
+  const phone = form.has('phone') ? textField(form, 'phone', errors, 0, 25) : '';
+  if (phone && (!/^\+?[\d ().-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15)) errors.phone = 'Enter a valid phone number.';
+  const linkedin = form.has('linkedin') ? textField(form, 'linkedin', errors, 0, 500) : '';
+  if (linkedin) try {
     const url = new URL(linkedin);
     if (url.protocol !== 'https:' || url.username || url.password || !['linkedin.com', 'www.linkedin.com'].includes(url.hostname) || !url.pathname.startsWith('/in/') || url.pathname.length <= 4) throw new Error();
   } catch { errors.linkedin = 'Enter an HTTPS LinkedIn profile URL.'; }
@@ -72,7 +72,7 @@ export async function validateHiring(form: FormData, positions: readonly Positio
   if (!position) errors.role = 'Choose a role from the list.';
   const coverLetter = textField(form, 'coverLetter', errors, 10, 2000, true);
   // The deployed backend does not accept uploads until private storage and scanning are approved.
-  if (form.has('resume')) errors.resume = 'Résumé uploads are not accepted. Use your LinkedIn profile and cover letter.';
+  if (form.has('resume')) errors.resume = 'Résumé uploads are not accepted. Use your cover letter; a LinkedIn profile is optional.';
   if (Object.keys(errors).length || !position) return { ok: false, errors };
   return { ok: true, data: { ...basic, phone, linkedin, coverLetter, id: position.id, title: position.title, location: position.location } };
 }

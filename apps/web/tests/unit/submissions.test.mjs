@@ -10,18 +10,18 @@ const acknowledgements = {
 const contact = () => new FormData();
 function validContact() {
   const form = contact();
-  for (const [key, value] of Object.entries({name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes',noticeVersion:'dil-website-v1'})) form.set(key,value);
+  for (const [key, value] of Object.entries({name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes',noticeVersion:'dil-website-v2'})) form.set(key,value);
   return form;
 }
 function validApplication() {
   const form = new FormData();
-  for (const [key,value] of Object.entries({name:'Test Applicant',email:'test@example.invalid',phone:'+91 1234567890',linkedin:'https://www.linkedin.com/in/test',coverLetter:'I am interested in this field.',role:'FE-FRESHER',consent:'yes',noticeVersion:'dil-website-v1'})) form.set(key,value);
+  for (const [key,value] of Object.entries({name:'Test Applicant',email:'test@example.invalid',phone:'+91 1234567890',linkedin:'https://www.linkedin.com/in/test',coverLetter:'I am interested in this field.',role:'FE-FRESHER',consent:'yes',noticeVersion:'dil-website-v2'})) form.set(key,value);
   return form;
 }
 test('contact validates and forwards precisely the versioned JSON contract', async () => {
   const parsed = validateContact(validContact());
   assert.equal(parsed.ok, true);
-  assert.deepEqual(parsed.data,{name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes',noticeVersion:'dil-website-v1'});
+  assert.deepEqual(parsed.data,{name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes',noticeVersion:'dil-website-v2'});
   const calls=[];
   const result = await sendConsentSubmission('contact', parsed.data, async (url,init) => {calls.push([url,init]);return new Response(acknowledgements.contact);});
   assert.equal(result,true);
@@ -50,7 +50,7 @@ test('hiring maps the selected original role to trusted legacy ID, title and loc
   assert.equal(forwarded.get('title'),parsed.data.title);
   assert.equal(forwarded.has('resume'),false);
   assert.equal(forwarded.get('consent'),'yes');
-  assert.equal(forwarded.get('noticeVersion'),'dil-website-v1');
+  assert.equal(forwarded.get('noticeVersion'),'dil-website-v2');
 });
 test('hiring rejects forged role, malformed profile URL, phone and all uploaded PDFs', async () => {
   for (const [field,value] of [['role','unknown'],['linkedin','javascript:alert(1)'],['phone','abc'],['coverLetter','short'],['consent','']]) {
@@ -212,7 +212,8 @@ test('missing, stale, duplicate or forged notice versions never reach the backen
     for (const mutate of [
       form => form.delete('noticeVersion'),
       form => form.set('noticeVersion', 'old-version'),
-      form => form.append('noticeVersion', 'dil-website-v1'),
+      form => form.set('noticeVersion', 'dil-website-v1'),
+      form => form.append('noticeVersion', 'dil-website-v2'),
       form => form.set('noticeVersion', new File(['private'], 'hidden.txt')),
       form => form.set('consent', 'no'),
       form => form.set('purpose', 'marketing'),
@@ -245,5 +246,25 @@ test('legacy acknowledgement and absent versioned endpoint fail without fallback
     }), 'contact');
     assert.equal(response.status, 502);
     assert.equal(calls, 1);
+  }
+});
+
+test('approved hiring contract allows missing or blank optional phone and LinkedIn, but rejects malformed, duplicate or file values', async () => {
+  for (const field of ['phone', 'linkedin']) {
+    for (const value of [undefined, '', '   ']) {
+      const form = validApplication();
+      if (value === undefined) form.delete(field); else form.set(field, value);
+      const result = await validateHiring(form, positions);
+      assert.equal(result.ok, true, field);
+      assert.equal(result.data[field], '');
+      assert.equal(await sendConsentSubmission('hiring', result.data, async (_url, init) => {
+        assert.equal(init.body.get(field), '');
+        return new Response(acknowledgements.hiring);
+      }), true);
+    }
+    for (const mutate of [form => form.append(field, ''), form => form.set(field, new File([''], 'fake.txt'))]) {
+      const form = validApplication(); mutate(form);
+      assert.equal((await validateHiring(form, positions)).ok, false, field);
+    }
   }
 });

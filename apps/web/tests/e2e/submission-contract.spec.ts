@@ -52,14 +52,14 @@ test('browser submissions preserve both versioned consent contracts without live
   expect(calls).toEqual([{ kind: 'contact', fields: {
     name: 'Synthetic inquiry', email: 'synthetic@example.invalid',
     subject: '=1+2', message: 'Synthetic integration test only.',
-    consent: 'yes', noticeVersion: 'dil-website-v1',
+    consent: 'yes', noticeVersion: 'dil-website-v2',
   } }]);
 
   const hiring = page.locator('#hiring form');
   await hiring.getByLabel('Full name').fill('Synthetic applicant');
   await hiring.getByLabel('Email address').fill('synthetic@example.invalid');
-  await hiring.getByLabel('Phone number').fill('+91 1234567890');
-  await hiring.getByLabel('LinkedIn profile').fill('https://www.linkedin.com/in/synthetic');
+  await expect(hiring.getByLabel('Phone number')).not.toHaveAttribute('required', '');
+  await expect(hiring.getByLabel('LinkedIn profile')).not.toHaveAttribute('required', '');
   await hiring.getByLabel('Role of interest').selectOption('FE-FRESHER');
   await hiring.getByLabel('Cover letter').fill('Synthetic integration test only.');
   await expect(hiring.locator('input[type=file]')).toHaveCount(0);
@@ -70,10 +70,10 @@ test('browser submissions preserve both versioned consent contracts without live
   await expect(hiring.getByLabel('Full name')).toHaveValue('Synthetic applicant');
   const role = positions.find(position => position.id === 'FE-FRESHER')!;
   expect(calls[1]).toEqual({ kind: 'hiring', fields: {
-    name: 'Synthetic applicant', email: 'synthetic@example.invalid', phone: '+91 1234567890',
-    linkedin: 'https://www.linkedin.com/in/synthetic', coverLetter: 'Synthetic integration test only.',
+    name: 'Synthetic applicant', email: 'synthetic@example.invalid', phone: '',
+    linkedin: '', coverLetter: 'Synthetic integration test only.',
     id: role.id, title: role.title, location: role.location,
-    consent: 'yes', noticeVersion: 'dil-website-v1',
+    consent: 'yes', noticeVersion: 'dil-website-v2',
   } });
   rejectHiring = false;
   await hiring.getByRole('button', { name: 'Submit application' }).click();

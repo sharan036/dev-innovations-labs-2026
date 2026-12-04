@@ -31,7 +31,7 @@ test('website data-use notice is distinct and linked from both forms', async ({ 
   await expect(notice.getByRole('heading',{level:1})).toHaveText('Website data-use notice');
   await expect(notice.locator('main')).toContainText('theme preference');
   await expect(notice.locator('main')).toContainText('review closed inquiries after 180 days');
-  await expect(notice.locator('main')).toContainText('dil-website-v1');
+  await expect(notice.locator('main')).toContainText('dil-website-v2');
   await expect(notice.locator('main')).toContainText('Privacy request');
   await expect(notice.locator('main')).not.toContainText('This privacy policy applies to the BeerMug Filling app');
   await expect(notice.getByRole('link',{name:'Return home'})).toHaveAttribute('href','/#home');
@@ -72,11 +72,14 @@ test('versioned notice remains noindex and both rendered forms carry its identif
   const notice = await request.get('/legal/privacy');
   expect(notice.status()).toBe(200);
   const noticeHtml = await notice.text();
-  expect(noticeHtml).toContain('dil-website-v1');
+  expect(noticeHtml).toContain('dil-website-v2');
   expect(noticeHtml).toContain('noindex');
   expect(noticeHtml).toContain('hr@devinnovations.co.in');
+  expect(noticeHtml).toContain('18 years or older');
+  expect(noticeHtml).toContain('optional phone number and LinkedIn profile');
+  expect(noticeHtml).toContain('outside India');
   const home = await request.get('/');
   const html = await home.text();
   expect(html.match(/name="noticeVersion"/g)).toHaveLength(2);
-  expect(html.match(/value="dil-website-v1"/g)).toHaveLength(2);
+  expect(html.match(/value="dil-website-v2"/g)).toHaveLength(2);
 });
