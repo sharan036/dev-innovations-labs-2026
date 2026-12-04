@@ -15,3 +15,4 @@
 | [0011](0011-private-certificate-cloud-archive.md) | Private Cloud Storage certificate archive | Accepted (gated) | 2026-12-03 |
 | [0012](0012-opt-in-public-certificate-images.md) | Opt-in public verification images | Accepted (gated) | 2026-12-03 |
 | [0013](0013-dedicated-certificate-bucket.md) | Dedicated certificate archive bucket | Accepted (gated) | 2026-12-03 |
+| [0014](0014-versioned-submission-consent.md) | Versioned submission consent evidence | Candidate (gated) | 2026-12-04 |

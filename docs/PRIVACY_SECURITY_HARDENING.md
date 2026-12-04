@@ -10,7 +10,9 @@ Scope: the live DIL website and its existing authorized integrations. This is an
 - The website notice describes the current collection and acknowledges that retention and consent evidence are unresolved. No final retention period, legal approval or additional data collection has been invented. The notice stays noindex until approval.
 - The existing privacy review describes pre-activation release gates. Production was activated by the owner afterward; this is not evidence that the remaining privacy/security gates were closed. See [submission review](SUBMISSION_PRIVACY_REVIEW.md), [release evidence](WEBSITE_RELEASE.md) and [optimization](PRODUCTION_OPTIMIZATION.md).
 
-## 2. Owner decision register (not yet approved)
+## 2. Initial proposal (superseded by the 2026-12-04 operating design)
+
+See [privacy rights and retention](PRIVACY_RIGHTS_AND_RETENTION.md) for the owner-approved review triggers and revised legal retention gate. The original proposal below is historical, not a deletion authorization.
 
 | Data category | Proposed operating rule, subject to owner and applicable legal review |
 | --- | --- |
