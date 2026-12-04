@@ -1,31 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { positions } from '../../src/content/hiring.ts';
-import { validateContact, validateHiring, sendLegacy, readBoundedForm, createSubmissionHandler } from '../../src/server/submissions.ts';
+import { validateContact, validateHiring, sendConsentSubmission, readBoundedForm, createSubmissionHandler } from '../../src/server/submissions.ts';
 
 const acknowledgements = {
-  contact: 'Your message has been received and saved.',
-  hiring: 'Your application has been received and recorded.',
+  contact: 'Your message and consent acknowledgment have been saved.',
+  hiring: 'Your application and consent acknowledgment have been saved.',
 };
 const contact = () => new FormData();
 function validContact() {
   const form = contact();
-  for (const [key, value] of Object.entries({name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes'})) form.set(key,value);
+  for (const [key, value] of Object.entries({name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes',noticeVersion:'dil-website-v1'})) form.set(key,value);
   return form;
 }
 function validApplication() {
   const form = new FormData();
-  for (const [key,value] of Object.entries({name:'Test Applicant',email:'test@example.invalid',phone:'+91 1234567890',linkedin:'https://www.linkedin.com/in/test',coverLetter:'I am interested in this field.',role:'FE-FRESHER',consent:'yes'})) form.set(key,value);
+  for (const [key,value] of Object.entries({name:'Test Applicant',email:'test@example.invalid',phone:'+91 1234567890',linkedin:'https://www.linkedin.com/in/test',coverLetter:'I am interested in this field.',role:'FE-FRESHER',consent:'yes',noticeVersion:'dil-website-v1'})) form.set(key,value);
   return form;
 }
-test('contact validates and forwards precisely the legacy JSON contract', async () => {
+test('contact validates and forwards precisely the versioned JSON contract', async () => {
   const parsed = validateContact(validContact());
   assert.equal(parsed.ok, true);
-  assert.deepEqual(parsed.data,{name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.'});
+  assert.deepEqual(parsed.data,{name:'Test User',email:'test@example.invalid',subject:'Web development',message:'A local test of the inquiry form.',consent:'yes',noticeVersion:'dil-website-v1'});
   const calls=[];
-  const result = await sendLegacy('contact', parsed.data, async (url,init) => {calls.push([url,init]);return new Response(acknowledgements.contact);});
+  const result = await sendConsentSubmission('contact', parsed.data, async (url,init) => {calls.push([url,init]);return new Response(acknowledgements.contact);});
   assert.equal(result,true);
-  assert.match(calls[0][0], /\/contactus$/);
+  assert.match(calls[0][0], /\/contactus\/consent-v1$/);
   assert.deepEqual(JSON.parse(calls[0][1].body),parsed.data);
 });
 test('rejects invalid contact and missing consent, duplicate and spam fields', () => {
@@ -42,14 +42,15 @@ test('hiring maps the selected original role to trusted legacy ID, title and loc
   assert.equal('resume' in parsed.data,false);
   assert.equal(positions.length,10);
   const calls=[];
-  assert.equal(await sendLegacy('hiring',parsed.data,async(url,init)=>{calls.push([url,init]);return new Response(acknowledgements.hiring);}),true);
-  assert.match(calls[0][0],/\/hiring$/);
+  assert.equal(await sendConsentSubmission('hiring',parsed.data,async(url,init)=>{calls.push([url,init]);return new Response(acknowledgements.hiring);}),true);
+  assert.match(calls[0][0],/\/hiring\/consent-v1$/);
   const forwarded=calls[0][1].body;
   assert.ok(forwarded instanceof FormData);
   assert.equal(forwarded.get('id'),'FE-FRESHER');
   assert.equal(forwarded.get('title'),parsed.data.title);
   assert.equal(forwarded.has('resume'),false);
-  assert.equal(forwarded.has('consent'),false);
+  assert.equal(forwarded.get('consent'),'yes');
+  assert.equal(forwarded.get('noticeVersion'),'dil-website-v1');
 });
 test('hiring rejects forged role, malformed profile URL, phone and all uploaded PDFs', async () => {
   for (const [field,value] of [['role','unknown'],['linkedin','javascript:alert(1)'],['phone','abc'],['coverLetter','short'],['consent','']]) {
@@ -62,9 +63,9 @@ test('hiring rejects forged role, malformed profile URL, phone and all uploaded 
 });
 test('upstream non-2xx, redirects and network failures do not become success',async()=>{
   const parsed=validateContact(validContact());
-  assert.equal(await sendLegacy('contact',parsed.data,async()=>new Response('private',{status:500})),false);
-  assert.equal(await sendLegacy('contact',parsed.data,async()=>new Response(null,{status:302})),false);
-  assert.equal(await sendLegacy('contact',parsed.data,async()=>{throw new Error('network')}),false);
+  assert.equal(await sendConsentSubmission('contact',parsed.data,async()=>new Response('private',{status:500})),false);
+  assert.equal(await sendConsentSubmission('contact',parsed.data,async()=>new Response(null,{status:302})),false);
+  assert.equal(await sendConsentSubmission('contact',parsed.data,async()=>{throw new Error('network')}),false);
 });
 test('bounded form reader rejects unsupported media type and oversized requests',async()=>{
   const form=validContact();
@@ -78,7 +79,7 @@ test('enabled handler validates before forwarding, maps data, and acknowledges o
   const calls=[];
   const handle=createSubmissionHandler(positions,()=>true,async(url,init)=>{
     calls.push([url,init]);
-    return new Response(url.endsWith('/contactus') ? acknowledgements.contact : acknowledgements.hiring);
+    return new Response(url.endsWith('/contactus/consent-v1') ? acknowledgements.contact : acknowledgements.hiring);
   });
   const request = (body,origin='http://127.0.0.1:3100') => new Request('http://localhost:3100/api', {method:'POST',headers:{origin,host:'127.0.0.1:3100'},body});
   assert.equal((await handle(request(validContact(),'https://wrong.invalid'),'contact')).status,403);
@@ -90,7 +91,7 @@ test('enabled handler validates before forwarding, maps data, and acknowledges o
   const applicationResult=await handle(request(validApplication()),'hiring');
   assert.equal(applicationResult.status,200);assert.equal((await applicationResult.json()).accepted,true);
   assert.equal(calls.length,2);
-  assert.match(calls[0][0],/\/contactus$/);
+  assert.match(calls[0][0],/\/contactus\/consent-v1$/);
   assert.equal(calls[1][1].body.get('id'),'FE-FRESHER');
   const failing=createSubmissionHandler(positions,()=>true,async()=>new Response('private error',{status:500}));
   const response=await failing(request(validContact()),'contact');
@@ -132,7 +133,7 @@ test('only exact route-specific HTTP 200 durable-write acknowledgements are acce
   const inquiry = validateContact(validContact()).data;
   const application = (await validateHiring(validApplication(), positions)).data;
   for (const [kind, data] of [['contact', inquiry], ['hiring', application]]) {
-    assert.equal(await sendLegacy(kind, data, async () => new Response(acknowledgements[kind])), true);
+    assert.equal(await sendConsentSubmission(kind, data, async () => new Response(acknowledgements[kind])), true);
     for (const [status, body] of [
       [200, '<html>OK</html>'],
       [200, acknowledgements[kind === 'contact' ? 'hiring' : 'contact']],
@@ -141,7 +142,7 @@ test('only exact route-specific HTTP 200 durable-write acknowledgements are acce
       [201, acknowledgements[kind]],
       [204, null],
     ]) {
-      assert.equal(await sendLegacy(kind, data, async () => new Response(body, { status })), false, kind + ':' + status);
+      assert.equal(await sendConsentSubmission(kind, data, async () => new Response(body, { status })), false, kind + ':' + status);
     }
   }
 });
@@ -170,14 +171,14 @@ test('receipt comparison accepts split chunks, rejects truncated receipts and ca
       controller.close();
     },
   });
-  assert.equal(await sendLegacy('contact', inquiry, async () => new Response(split)), true);
-  assert.equal(await sendLegacy('contact', inquiry, async () => new Response(bytes.slice(0, -1))), false);
+  assert.equal(await sendConsentSubmission('contact', inquiry, async () => new Response(split)), true);
+  assert.equal(await sendConsentSubmission('contact', inquiry, async () => new Response(bytes.slice(0, -1))), false);
   let cancelled = false;
   const oversized = new ReadableStream({
     start(controller) { controller.enqueue(new Uint8Array(bytes.length + 1)); },
     cancel() { cancelled = true; },
   });
-  assert.equal(await sendLegacy('contact', inquiry, async () => new Response(oversized)), false);
+  assert.equal(await sendConsentSubmission('contact', inquiry, async () => new Response(oversized)), false);
   assert.equal(cancelled, true);
 });
 
@@ -200,4 +201,49 @@ test('undeclared fields and uploads are rejected before the backend receives any
     assert.ok(!body.includes('synthetic.txt'));
   }
   assert.equal(calls, 0);
+});
+
+test('missing, stale, duplicate or forged notice versions never reach the backend', async () => {
+  let calls = 0;
+  const handle = createSubmissionHandler(positions, () => true, async () => {
+    calls++; return new Response(acknowledgements.contact);
+  });
+  for (const kind of ['contact', 'hiring']) {
+    for (const mutate of [
+      form => form.delete('noticeVersion'),
+      form => form.set('noticeVersion', 'old-version'),
+      form => form.append('noticeVersion', 'dil-website-v1'),
+      form => form.set('noticeVersion', new File(['private'], 'hidden.txt')),
+      form => form.set('consent', 'no'),
+      form => form.set('purpose', 'marketing'),
+    ]) {
+      const form = kind === 'contact' ? validContact() : validApplication();
+      mutate(form);
+      const result = await handle(new Request('https://devinnovations.co.in/api/' + kind, {
+        method: 'POST', headers: { origin: 'https://devinnovations.co.in' }, body: form,
+      }), kind);
+      assert.equal(result.status, 422);
+    }
+  }
+  assert.equal(calls, 0);
+});
+
+test('legacy acknowledgement and absent versioned endpoint fail without fallback or replay', async () => {
+  for (const [status, body] of [
+    [200, 'Your message has been received and saved.'],
+    [404, 'Not found'],
+    [503, 'Consent endpoint disabled'],
+  ]) {
+    let calls = 0;
+    const handle = createSubmissionHandler(positions, () => true, async (url) => {
+      calls++;
+      assert.match(url, /contactus\/consent-v1$/);
+      return new Response(body, { status });
+    });
+    const response = await handle(new Request('https://devinnovations.co.in/api/contact', {
+      method: 'POST', headers: { origin: 'https://devinnovations.co.in' }, body: validContact(),
+    }), 'contact');
+    assert.equal(response.status, 502);
+    assert.equal(calls, 1);
+  }
 });

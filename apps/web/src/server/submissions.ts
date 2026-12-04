@@ -1,18 +1,20 @@
 import type { Position } from '../content/hiring';
+import { NOTICE_VERSION } from '../content/privacy.ts';
 
 export type SubmissionKind = 'contact' | 'hiring';
-export type ContactData = Readonly<{ name: string; email: string; subject: string; message: string }>;
-export type HiringData = Readonly<{ name: string; email: string; phone: string; linkedin: string; coverLetter: string; id: string; title: string; location: string }>;
+type ConsentEvidence = Readonly<{ consent: 'yes'; noticeVersion: typeof NOTICE_VERSION }>;
+export type ContactData = ConsentEvidence & Readonly<{ name: string; email: string; subject: string; message: string }>;
+export type HiringData = ConsentEvidence & Readonly<{ name: string; email: string; phone: string; linkedin: string; coverLetter: string; id: string; title: string; location: string }>;
 type Errors = Record<string, string>;
 type Validation<T> = { ok: true; data: T } | { ok: false; errors: Errors };
 
-const legacyBase = 'https://app-3rconxdx6q-uc.a.run.app';
-const sharedFields = ['name', 'email', 'consent', 'website_url'] as const;
+const backendBase = 'https://app-3rconxdx6q-uc.a.run.app';
+const sharedFields = ['name', 'email', 'consent', 'noticeVersion', 'website_url'] as const;
 const contactFields = new Set<string>([...sharedFields, 'subject', 'message']);
 const hiringFields = new Set<string>([...sharedFields, 'phone', 'linkedin', 'role', 'coverLetter']);
 const acknowledgements = {
-  contact: 'Your message has been received and saved.',
-  hiring: 'Your application has been received and recorded.',
+  contact: 'Your message and consent acknowledgment have been saved.',
+  hiring: 'Your application and consent acknowledgment have been saved.',
 } as const;
 
 // No unrequested personal data or file parts should be accepted or echoed.
@@ -40,8 +42,9 @@ function basicFields(form: FormData, errors: Errors) {
   const email = textField(form, 'email', errors, 3, 255);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
   if (form.getAll('consent').length !== 1 || form.get('consent') !== 'yes') errors.consent = 'Please confirm you agree to share these details.';
+  if (form.getAll('noticeVersion').length !== 1 || form.get('noticeVersion') !== NOTICE_VERSION) errors.consent = 'The privacy notice has changed or is missing. Reload the page and review it before submitting.';
   if (form.getAll('website_url').length > 1 || (form.has('website_url') && form.get('website_url') !== '')) errors.form = 'Unable to accept this submission.';
-  return { name, email };
+  return { name, email, consent: 'yes' as const, noticeVersion: NOTICE_VERSION };
 }
 
 export function validateContact(form: FormData): Validation<ContactData> {
@@ -129,11 +132,11 @@ async function confirmedReceipt(response: Response, kind: SubmissionKind): Promi
   }
 }
 
-// Preserve the old backend's exact payload formats and destinations. No client-supplied URL,
+// Use only versioned consent endpoints; the legacy endpoint must never be used as a fallback. No client-supplied URL,
 // sheet ID, tab name, role title, or location is trusted. No retries on mutations.
-export async function sendLegacy(kind: 'contact', data: ContactData, fetcher?: typeof fetch): Promise<boolean>;
-export async function sendLegacy(kind: 'hiring', data: HiringData, fetcher?: typeof fetch): Promise<boolean>;
-export async function sendLegacy(kind: SubmissionKind, data: ContactData | HiringData, fetcher: typeof fetch = fetch): Promise<boolean> {
+export async function sendConsentSubmission(kind: 'contact', data: ContactData, fetcher?: typeof fetch): Promise<boolean>;
+export async function sendConsentSubmission(kind: 'hiring', data: HiringData, fetcher?: typeof fetch): Promise<boolean>;
+export async function sendConsentSubmission(kind: SubmissionKind, data: ContactData | HiringData, fetcher: typeof fetch = fetch): Promise<boolean> {
   let body: BodyInit;
   const headers = new Headers();
   if (kind === 'hiring' && 'id' in data) {
@@ -145,7 +148,7 @@ export async function sendLegacy(kind: SubmissionKind, data: ContactData | Hirin
     body = JSON.stringify(data);
   }
   try {
-    const response = await fetcher(legacyBase + (kind === 'contact' ? '/contactus' : '/hiring'), {
+    const response = await fetcher(backendBase + (kind === 'contact' ? '/contactus/consent-v1' : '/hiring/consent-v1'), {
       method: 'POST', body, headers, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(kind === 'contact' ? 10_000 : 20_000),
     });
     return await confirmedReceipt(response, kind);
@@ -187,11 +190,11 @@ export function createSubmissionHandler(positions: readonly Position[], enabled:
     if (kind === 'contact') {
       const result = validateContact(form);
       if (!result.ok) return reply(422, { message: 'Review the highlighted fields.', errors: result.errors });
-      accepted = await sendLegacy('contact', result.data, fetcher);
+      accepted = await sendConsentSubmission('contact', result.data, fetcher);
     } else {
       const result = await validateHiring(form, positions);
       if (!result.ok) return reply(422, { message: 'Review the highlighted fields.', errors: result.errors });
-      accepted = await sendLegacy('hiring', result.data, fetcher);
+      accepted = await sendConsentSubmission('hiring', result.data, fetcher);
     }
     if (!accepted) return reply(502, { message: 'We could not confirm receipt. Please contact us by email before submitting again.' });
     return reply(200, { accepted: true, message: kind === 'contact' ? 'Your inquiry has been received.' : 'Your application has been received.' });

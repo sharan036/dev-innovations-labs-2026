@@ -2,28 +2,28 @@ import { test, expect } from '@playwright/test';
 import { positions } from '../../src/content/hiring';
 import { createSubmissionHandler, type SubmissionKind } from '../../src/server/submissions';
 
-// Exercise the real adapter with a fake legacy endpoint. This is deliberately
+// Exercise the real adapter with a fake versioned endpoint. This is deliberately
 // NOT an implementation or a simulation of the private Google Sheets backend.
-test('browser submissions preserve both legacy contracts without live writes', async ({ page }) => {
+test('browser submissions preserve both versioned consent contracts without live writes', async ({ page }) => {
   const calls: { kind: string; fields: Record<string, unknown> }[] = [];
   let rejectHiring = true;
   const fakeFetch: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
     expect(url.origin).toBe('https://app-3rconxdx6q-uc.a.run.app');
     expect(init?.method).toBe('POST');
-    if (url.pathname === '/contactus') {
+    if (url.pathname === '/contactus/consent-v1') {
       calls.push({ kind: 'contact', fields: JSON.parse(String(init?.body)) });
     } else {
-      expect(url.pathname).toBe('/hiring');
+      expect(url.pathname).toBe('/hiring/consent-v1');
       expect(init?.body).toBeInstanceOf(FormData);
       const data = init!.body as FormData;
       expect(data.has('resume')).toBe(false);
       calls.push({ kind: 'hiring', fields: Object.fromEntries(data.entries()) });
       if (rejectHiring) return new Response('synthetic upstream failure', { status: 503 });
     }
-    return new Response(url.pathname === '/contactus'
-      ? 'Your message has been received and saved.'
-      : 'Your application has been received and recorded.');
+    return new Response(url.pathname === '/contactus/consent-v1'
+      ? 'Your message and consent acknowledgment have been saved.'
+      : 'Your application and consent acknowledgment have been saved.');
   };
   const handle = createSubmissionHandler(positions, () => true, fakeFetch);
   await page.route('**/api/submission-status', route => route.fulfill({ json: { enabled: true } }));
@@ -52,6 +52,7 @@ test('browser submissions preserve both legacy contracts without live writes', a
   expect(calls).toEqual([{ kind: 'contact', fields: {
     name: 'Synthetic inquiry', email: 'synthetic@example.invalid',
     subject: '=1+2', message: 'Synthetic integration test only.',
+    consent: 'yes', noticeVersion: 'dil-website-v1',
   } }]);
 
   const hiring = page.locator('#hiring form');
@@ -72,6 +73,7 @@ test('browser submissions preserve both legacy contracts without live writes', a
     name: 'Synthetic applicant', email: 'synthetic@example.invalid', phone: '+91 1234567890',
     linkedin: 'https://www.linkedin.com/in/synthetic', coverLetter: 'Synthetic integration test only.',
     id: role.id, title: role.title, location: role.location,
+    consent: 'yes', noticeVersion: 'dil-website-v1',
   } });
   rejectHiring = false;
   await hiring.getByRole('button', { name: 'Submit application' }).click();

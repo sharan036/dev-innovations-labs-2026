@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, 
 import { ArrowUpRight, Send } from 'lucide-react';
 import { positions } from '@/content/hiring';
 import { contact, services } from '@/content/site';
+import { NOTICE_VERSION } from '@/content/privacy';
 
 type Kind = 'contact' | 'hiring';
 type Fields = Record<string, string>;
@@ -81,7 +82,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
       <div><p className="form-kicker">{hiring ? 'CAREER INTEREST' : 'PROJECT INQUIRY'}</p><h3 id={prefix + 'form-title'}>{hiring ? 'Introduce yourself.' : 'Tell us what you need.'}</h3></div>
       <span className="form-index" aria-hidden="true">{hiring ? '01' : '02'}</span>
     </div>
-    <p className="form-detail">Fields marked * are required. Read our <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">website data-use notice (opens in a new tab)</a> before sharing your information.</p>
+    <p className="form-detail">Fields marked * are required. Read our <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">website data-use notice (opens in a new tab)</a> before sharing your information. You can withdraw your agreement by emailing <a href={`mailto:${contact.email}?subject=Privacy%20request`}>{contact.email}</a>.</p>
     {availability !== 'enabled' && <p className="form-detail form-availability" aria-live="polite">{availability === 'checking' ? <><span className="loading-skeleton" aria-hidden="true"/> Checking online submission availability…</> : <>Online submissions are currently paused. Please do not enter personal information while the service is unavailable. <a href={`mailto:${contact.email}?subject=${hiring ? 'Career%20inquiry' : 'Project%20inquiry'}`}>Contact us directly by email.</a></>}</p>}
     <fieldset disabled={pending || availability !== 'enabled'} className="form-fields">
       <div className="form-row">
@@ -108,6 +109,7 @@ export function SubmissionForm({ kind }: { kind: Kind }) {
         <datalist id="inquiry-services">{services.map(service => <option key={service.title} value={service.title}/>)}</datalist>
         <MessageField id={prefix+'message'} name="message" label="Project details" placeholder="Share your goals, requirements and any useful context." rows={5} required minLength={10} maxLength={2000} error={errors.message}/>
       </>}
+      <input type="hidden" name="noticeVersion" value={NOTICE_VERSION}/>
       <input name="website_url" tabIndex={-1} autoComplete="off" hidden aria-hidden="true"/>
       <div className="consent-field">
         <label className="consent-label"><input type="checkbox" name="consent" value="yes" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? prefix+'consent-error' : undefined}/><span>I agree to share these details with Dev Innovations Labs for {hiring ? 'recruitment and follow-up' : 'responding to my inquiry'}. *</span></label>
