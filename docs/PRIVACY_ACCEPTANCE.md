@@ -1,6 +1,6 @@
 # P02–P04 privacy operational acceptance
 
-Date: 2026-12-04 IST. Owner policy decisions adopted; production acceptance **not recorded**. This is an operating and evidence checklist, not a legal certification. The owner is accountable for the review and delegates access only to named, authorized operators. Do not put actual records, private spreadsheet IDs, private user identifiers, access tokens, mailing content or credentials in this repository or support chats.
+Date: 2026-12-04 IST. Owner operating policy adopted, production rollout accepted 2026-12-04 IST. **P02–P04 complete for the scoped internal project audit** (not legal certification or proof of a fresh production submission). This is an operating and evidence checklist, not a legal certification. The owner is accountable for the review and delegates access only to named, authorized operators. Do not put actual records, private spreadsheet IDs, private user identifiers, access tokens, mailing content or credentials in this repository or support chats.
 
 ## P02 — retention and privacy rights operation
 
@@ -47,15 +47,27 @@ After successful isolated acceptance, deploy matching backend with versioned gat
 | Gate | Evidence required | State |
 | --- | --- | --- |
 | P02 policy | Owner adoption of rules and process | Adopted 2026-12-04 IST |
-| P02 operational | Inventory, restricted register, documented review/hold and synthetic rights workflow | Pending |
-| P03 approval | Owner-confirmed facts, exact notice text/commit approved | Facts confirmed; exact release pending |
-| P03 live | Notice and form markup verified on public URL with matching revision | Pending |
-| P04 schema | Read-only results, manual dependency checks, separately approved header change | Pending |
-| P04 isolated | Atomic row/readback negative cases, withdrawal and cleanup verified | Pending |
-| P04 live | Matched backend + website and pinned Hosting release, health and monitoring evidence | Pending |
+| P02 operational | Inventory, restricted register, documented review/hold and synthetic rights workflow | Accepted — owner attestation and isolated tabletop; legal review continues |
+| P03 approval | Owner-confirmed facts, exact notice text/commit approved | Accepted — owner approved v2 release |
+| P03 live | Notice and form markup verified on public URL with matching revision | Passed — owner production readback |
+| P04 schema | Read-only results, manual dependency checks, separately approved header change | Accepted — owner inspected empty ranges, added headers, confirmed no conflicts |
+| P04 isolated | Atomic row/readback negative cases, withdrawal and cleanup verified | Passed — mock/loopback tests and in-memory rights tabletop |
+| P04 live | Matched backend + website and pinned Hosting release, health and monitoring evidence | Passed for release/configuration; real receipt outcome monitoring ongoing |
 
 Do not change audit status merely because this document or a candidate PR is merged.
 
 ## V2 candidate verification (local, 2026-12-04 IST)
 
 A tests-first optional-field regression failed on the previous validation as expected. The modified website passed lint, TypeScript, 56/56 unit tests (submission module 100% measured line coverage, 97.58% branch coverage), and an indexing-enabled production build using the already installed matching dependency tree. The read-only schema checker passed 3/3 mock tests. The disposable isolated checkout was removed and verified absent. Fresh install and browser E2E are separate PR CI gates; no production records or credentials were used.
+
+## Production acceptance evidence — 2026-12-04 IST
+
+- Owner confirmed all prospective columns in `ContactUs!F:I` and `HiringData!K:N` were empty and added only the approved header labels; owner subsequently confirmed no conflicting formulas/dependencies, the restricted rights register ready, monthly review and verified withdrawal process operational, and approved activation. The scoped API checker returned HTTP 403; no IAM permissions were granted or altered to bypass it. Manual acceptance is owner-attested, not a raw Sheet dump or independently authenticated inspection.
+- Owner separately confirmed the retention inventory review (Sheets/mail and copies, certificate records, applicable Drive/export/backup copies, HR/rights register, logging sinks and holds/legal questions). CLI readback showed global log storage periods 30 days and 400 days (latter locked), certificate storage US-CENTRAL1, soft-delete 604800 seconds (seven days). This is not a conclusion that these periods/locations satisfy statutory requirements; track applicability, legal minima, location and any gaps through the approved retention review. No bucket, IAM, logging or deletion changes.
+- Isolated in-memory tabletop rehearsal: simulated approved requests with verified channel and exact record, rejected foreign/unverified and duplicate requests, set separate UTC withdrawal time, restricted further use, preserved original version/purpose/affirmed evidence and legal hold, checked unaffected record and cleared all synthetic case data. PASS; no files, live Sheet or email calls. This tests the manual policy logic in a simulation, not a production rights-case transaction or automated rights system.
+- Website PR #25 pinned `d442b1ef4f6a6e9b82daae428792e4535d80158a`; [CI 47284705739](https://github.com/sharan036/dev-innovations-labs-2026/actions/runs/47284705739) passed clean install, lint, TypeScript, 56/56 unit and 53/53 browser tests. Backend PR #13 pinned `430f15dd08691fe966af64566ce350377feb6add`; [CI 47284710314](https://github.com/sharan036/Dev-backend/actions/runs/47284710314) passed 40/40 tests. Owner repeated clean Node 22.21.1 checks and 40/40 tests, 98.77% line/95.24% branch/91.58% function coverage; no reported dependency vulnerabilities in the owner build/install output or CI. Atomic append/range order, optional blank fields, stale/forged evidence, failure/no-retry behavior were verified with injected and SDK loopback adapters only.
+- Backend staged with gate off at `app-00026-wab`; owner pre/post configuration verification PASS, 100% traffic and website health/submission-status PASS. Owner separately enabled `DIL_CONSENT_EVIDENCE_ENABLED=true` on `app-00027-wez` at 100% traffic while preserving runtime configuration; owner persisted the setting to the existing private local environment.
+- Cloud Build `02572b1d-4186-4bdb-88b1-67788beacaab` SUCCESS (2m13s), indexing enabled; image tag `d442b1ef4f6a`, digest `sha256:6c3a956296aab443cce75994afe448fd27d9e224cb2bd0ce047e392d289de9a2`. Frontend revision `dil-website-00008-lwh` at 100% traffic; owner verified direct Cloud Run notice v2 before Firebase Hosting release. Firebase CLI reported release complete; rewrite pinned to the latest revision.
+- Canonical live owner checks: health ok, submissions enabled, notice v2 and both form version markers passed; robots permits crawling and references the canonical sitemap. Temporary website deploy directory cleanup explicitly passed. Backend scripts used run-owned temporary directories with EXIT cleanup; no retained raw tests or synthetic production records.
+- Rollback: prior frontend `dil-website-00007-qzp`, pin `fh-6f25e4125181002b`; Firebase live-channel listing confirmed. The Hosting REST release-list request returned 403; exact prior release ID not retrieved, use existing Hosting release history/pin. Prior staged backend `app-00026-wab` has gate off. Roll back website first, then backend only if necessary.
+- Internal scoped audit: P02, P03 and P04 each move from partial (2.5/5) to complete (5/5), adding 7.5 points: **77.5/100** from 70/100. This is a project checkpoint score, not a formal legal compliance, vulnerability or Lighthouse assessment. Owner-confirmed operational controls are accepted as operational evidence, not independently inspected private records. No real consent receipt or live withdrawal was intentionally generated; observe normal authorized processing and monitor outcomes. Legacy endpoints/historical rows do not imply consent evidence; no backfill or deletion, and legal requirements and log-retention gaps remain tracked.
