@@ -16,3 +16,4 @@
 | [0012](0012-opt-in-public-certificate-images.md) | Opt-in public verification images | Accepted (gated) | 2026-12-03 |
 | [0013](0013-dedicated-certificate-bucket.md) | Dedicated certificate archive bucket | Accepted (gated) | 2026-12-03 |
 | [0014](0014-versioned-submission-consent.md) | Versioned submission consent evidence | Candidate (gated) | 2026-12-04 |
+| [0015](0015-private-resume-upload.md) | Optional private résumé upload | Candidate (gated) | 2026-12-04 |

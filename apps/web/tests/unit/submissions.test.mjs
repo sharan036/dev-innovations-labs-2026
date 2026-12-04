@@ -268,3 +268,33 @@ test('approved hiring contract allows missing or blank optional phone and Linked
     }
   }
 });
+
+test('optional PDF upload is gated, versioned, bounded and forwarded once with a generic filename', async () => {
+  const make = () => { const f = validApplication(); f.set('noticeVersion','dil-website-v3'); return f; };
+  const form = make();
+  form.set('resume', new File(['%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n'],'synthetic.pdf',{type:'application/pdf'}));
+  assert.equal((await validateHiring(form,positions)).ok,false);
+  const parsed=await validateHiring(form,positions,true);
+  assert.equal(parsed.ok,true);
+  let calls=0;
+  assert.equal(await sendConsentSubmission('hiring',parsed.data,async(url,init)=>{
+    calls++;assert.match(url,/\/hiring\/resume-v1$/);
+    assert.equal(init.body.get('resume').name,'resume.pdf');
+    assert.equal(init.body.get('noticeVersion'),'dil-website-v3');
+    return new Response(acknowledgements.hiring);
+  }),true);
+  assert.equal(calls,1);
+  for(const file of [new File(['not pdf'],'fake.pdf',{type:'application/pdf'}),new File(['%PDF-1.7\n%%EOF'],'wrong.exe',{type:'application/pdf'}),new File(['%PDF-1.7\n',new Uint8Array(2*1024*1024),'%%EOF'],'big.pdf',{type:'application/pdf'})]){
+    const invalid=make();invalid.set('resume',file);
+    assert.equal((await validateHiring(invalid,positions,true)).ok,false);
+  }
+  const duplicate=make();duplicate.append('resume',form.get('resume'));duplicate.append('resume',form.get('resume'));
+  assert.equal((await validateHiring(duplicate,positions,true)).ok,false);
+  const without=make();without.set('resume',new File([], '', {type:'application/octet-stream'}));
+  assert.equal((await validateHiring(without,positions,true)).ok,true);
+  const forged=validApplication();forged.set('resume',form.get('resume'));
+  assert.equal((await validateHiring(forged,positions,true)).ok,false);
+  const handle=createSubmissionHandler(positions,()=>true,async()=>new Response(acknowledgements.hiring),Date.now,()=>true);
+  assert.equal((await handle(new Request('https://devinnovations.co.in/api/hiring',{method:'POST',headers:{origin:'https://devinnovations.co.in'},body:form}),'hiring')).status,200);
+  assert.equal((await handle(new Request('https://devinnovations.co.in/api/hiring',{method:'POST',headers:{origin:'https://devinnovations.co.in'},body:without}),'hiring')).status,200);
+});

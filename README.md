@@ -22,6 +22,7 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 | [Production optimization](docs/PRODUCTION_OPTIMIZATION.md) | Live PageSpeed and Search Console baselines, crawl controls, preferred site-name markup (live; Google live test and indexing request owner-confirmed), privacy/retention and monitoring readiness |
 | [Privacy and security hardening](docs/PRIVACY_SECURITY_HARDENING.md) | Merged candidate, owner privacy decisions, access-hardening acceptance and remaining release gates |
 | [Privacy rights and retention](docs/PRIVACY_RIGHTS_AND_RETENTION.md) | Approved operating design, draft rights process and versioned consent release gates |
+| [Optional résumé upload candidate](docs/RESUME_UPLOADS.md) | Private PDF uploads, scanning, retention and activation checklist (disabled by default) |
 | [Production monitoring](docs/PRODUCTION_MONITORING.md) | Cloud Run dashboard, canonical uptime check, six enabled alert policies, live-data verification (budget excluded by owner) |
 | [Architecture decisions](docs/adr/README.md) | Architecture decision records |
 
@@ -41,7 +42,7 @@ Proposed business positioning: **digital product engineering** with a focus on w
 | `/#services` | Six existing capability summaries |
 | `/#work`, `/#products` | Approved projects and products, genuine images and official links |
 | `/#process`, `/#about` | Delivery approach and company overview |
-| `/#hiring` | Career-interest form, ten legacy role IDs, no résumé upload; role availability must be confirmed |
+| `/#hiring` | Career-interest form, ten legacy role IDs; optional PDF upload candidate gated off pending approval; role availability must be confirmed |
 | `/#contact` | Validated inquiry form and original email/WhatsApp alternatives |
 | Legal / data use | Existing BeerMug Filling app policy and terms at original URLs; separate website data-use preview notice |
 | Certificate verification | Preserve existing QR links and minimal public verification (planned) |
