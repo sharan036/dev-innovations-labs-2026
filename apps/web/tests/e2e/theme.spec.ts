@@ -4,7 +4,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
   test.describe(`light edition ${width}x${height}`, () => {
     test.use({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: 'light' });
 
-    test('renders the light palette, preserving the original landing layout and portfolio', async ({ page }) => {
+    test('renders the light palette, preserving the original landing layout and portfolio', async ({ page }, testInfo) => {
       // Full-page screenshots can be slow on software-rendered CI browsers.
       test.setTimeout(60_000);
       const errors: string[] = [];
@@ -53,7 +53,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
         return images.filter(element => !(element as HTMLImageElement).naturalWidth).length;
       });
       expect(broken).toBe(0);
-      await page.screenshot({ path: `test-results/light-${width}.png`, fullPage: true });
+      await page.screenshot({ path: testInfo.outputPath(`light-${width}.png`), fullPage: true });
       await page.locator('.hero-actions').getByRole('link', { name: 'Explore our work' }).click();
       await expect(page).toHaveURL(/#work$/);
       if (width <= 900) {

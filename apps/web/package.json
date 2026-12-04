@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-test-coverage tests/unit/*.test.mjs",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/test-e2e.mjs",
     "refresh:portfolio": "node scripts/refresh-portfolio.mjs",
     "dev:clean": "node scripts/prepare-dev.mjs --clean && npm run dev",
     "test:operations-ui": "node scripts/test-operations-ui.mjs"

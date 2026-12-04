@@ -50,7 +50,7 @@ test('former projects URL redirects to the existing work section and the old has
 });
 
 for (const width of [1440, 390]) {
-  test(`legal pages remain readable in both themes at ${width}px`, async ({ page }) => {
+  test(`legal pages remain readable in both themes at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion:'reduce' });
     for (const path of ['/privacy-policy','/terms','/legal/privacy']) {
@@ -64,7 +64,7 @@ for (const width of [1440, 390]) {
       await page.getByRole('button',{name:'Light mode'}).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
     }
-    await page.screenshot({path:`test-results/legal-${width}.png`,fullPage:true});
+    await page.screenshot({path:testInfo.outputPath(`legal-${width}.png`),fullPage:true});
   });
 }
 

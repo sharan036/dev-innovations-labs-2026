@@ -134,3 +134,15 @@ Owner reported Google Search Console for the existing Domain property: sitemap l
 - Owner reported “URL is available to Google” and subsequently confirmed tested HTML contains `{"@context":"https://schema.org","@type":"WebSite","name":"Dev Innovations Labs","url":"https://devinnovations.co.in/","alternateName":"devinnovations.co.in"}`, and confirmed Request Indexing. This is owner-supplied evidence, not agent-authenticated Search Console access.
 - Earlier supplied HTML showed the old Vite title, asset paths and Organization-only JSON-LD; the exact origin of that copy was not established. Independent readback returned HTTP 200, new Next.js title/assets and both schemas for browser, Googlebot and Google-InspectionTool user-agent strings; these are simulated user agents, not actual Google crawls. Owner's subsequent live-test schema confirmation closes the tested-HTML discrepancy.
 - No duplicate indexing request or sitemap submission is needed. Await Google recrawl and confirmation of the updated indexed version; no claim of indexing completion, ranking change, or selected site name. No production configuration or application changes are required.
+
+## 2026-12-04 IST — P01 privacy adapter live acceptance
+
+Owner executed the separately approved pinned release of `bcc240386aef6c20c92d2aa4f4ed0a384f6cc76b` (not the later consent candidate on main). Earlier wrong-repository and Zsh object-name attempts stopped before build/upload; the corrected command used braced variable expansion.
+
+- Cloud Build `8c9c3f39-1fde-46a6-971e-3f084c88aa88`: SUCCESS (1m26s), `_ALLOW_INDEXING=true`, Next.js production build/TypeScript passed, zero reported dependency vulnerabilities.
+- Image tag `bcc240386aef`, digest `sha256:6d35ba98b4ecf1ddf67fbfe3a9dc988229a5772e17467620d5bea7275b675da9`.
+- Cloud Run `dil-website-00007-qzp` serving 100% traffic; Firebase Hosting release succeeded, pinned to current revision. Prior ready revision `dil-website-00006-nqh`, previous live release ID `1796304014099000`, previous version `f3ff794661eb9486` captured. Preserve rollback references and images/release history.
+- Owner public readback: health `{"status":"ok"}`, submission status `{"enabled":true}`, robots allows public crawling and advertises canonical sitemap. These checks do not establish a fresh live Sheet write, notification delivery or updated Lighthouse measurement. No live test records created in this release.
+- Consent PR #23 and backend PR #11 are merged but not authorized for production activation. Keep P01 pinned until column availability, approved schema, matching staged backend and final notice/rights workflow are verified. Full browser CI for the consent candidate passed (run 47278248188).
+
+For future temporary release archives, create an exact run-owned directory with `mktemp -d` and install `trap 'rm -rf -- "$DEPLOY_DIR"' EXIT` immediately in the release subshell. Remove that directory after testing/release even on failure; do not remove release history, source provenance, logs or live records. Keep no raw test outputs or dumps in the repo or cloud storage. See AGENTS.md.
