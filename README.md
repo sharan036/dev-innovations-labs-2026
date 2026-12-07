@@ -9,6 +9,8 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 - **Active development:** `development`
 - **Status (2026-12-04 IST):** Website v2 and existing backend are live; owner-confirmed health/availability, deployed notice v2 and matching consent forms passed. P01–P04 are complete at scoped operational/release level. The latest recorded internal audit is **77.5/100**; see [current project audit and remaining evidence](docs/PROJECT_AUDIT.md). Earlier Lighthouse measurements: SEO, accessibility and best practices 100/100 desktop/mobile, performance 100 desktop/97 mobile. Sitemap discovery, homepage indexing, and Google live URL test/request indexing accepted; final recrawl/field metrics remain follow-ups. Core admin/certificate workflows, scoped access hardening, memory fix and monitoring setup already accepted; only specific remaining verification/observation and S01 distributed protection remain. Legacy source retained.
 
+**Production release / recovery:** [Safe Hosting-only restoration command](#production-hosting-restoration-nextjs).
+
 ## Documentation
 
 | Document | Purpose |
@@ -216,7 +218,59 @@ Preview defaults are safe: `DIL_SECURE_OPERATIONS_ENABLED=false` and `DIL_CERTIF
 
 ### Release candidate and hosting
 
-The rebuilt site requires a Next.js server for authenticated operations, verification and submission adapters. The legacy root Firebase Hosting configuration remains intact for reference. `apps/web/Dockerfile` builds a non-root standalone Node 22 server, with local environment files excluded from the build/upload. The owner deployed Cloud Run `dil-website` and used the separate `firebase.next-preview.json` rewrite configuration to publish to the existing live Hosting site; the filename does not determine the Hosting channel. Keep the pinned revision and rollback plan for future changes. The live homepage remains noindex and forms remain disabled. See [release checklist and post-launch status](docs/WEBSITE_RELEASE.md).
+The rebuilt site requires a Next.js server for authenticated operations, verification and submission adapters. The legacy root Firebase Hosting configuration remains intact for reference. `apps/web/Dockerfile` builds a non-root standalone Node 22 server, with local environment files excluded from the build/upload. The owner deployed Cloud Run `dil-website` and used the separate `firebase.next-preview.json` rewrite configuration to publish to the existing live Hosting site; the filename does not determine the Hosting channel. Keep the pinned revision and rollback plan for future changes. As verified on 2026-12-07 IST, the live homepage allows indexing and submissions are enabled; résumé upload activation remains separately gated. See [release checklist and post-launch status](docs/WEBSITE_RELEASE.md).
+
+### Production Hosting restoration (Next.js)
+
+**Do not run bare `firebase deploy --only hosting` from the repository root.** The default `firebase.json` still publishes the legacy Vite `dist/` output; production Next.js uses `firebase.next-preview.json`, which rewrites requests to the pinned `dil-website` Cloud Run revision. A Hosting release can replace the public website even when the new Cloud Run service is healthy.
+
+Run the following owner-approved recovery procedure from the repository root (the `dev036` checkout on the owner's Mac) when the existing Cloud Run website is healthy but Hosting is serving the legacy site. Use the authenticated Firebase CLI (verified with 15.37.0) and Node.js 22.21.1 via nvm. Confirm the latest ready Cloud Run revision is the intended production revision before deploying, because Hosting pins the latest revision. This is a **live Hosting-only deployment**, not a new Cloud Run build or backend release.
+
+```bash
+nvm use v22.21.1
+
+bash <<'RESTORE'
+set -euo pipefail
+
+PROJECT=beermuggame-e46d3
+DEPLOY_DIR="$(mktemp -d)"
+trap 'rm -rf "$DEPLOY_DIR"' EXIT
+
+git fetch origin main
+
+git archive origin/main \
+  apps/web/public \
+  firebase.next-preview.json |
+  tar -x -C "$DEPLOY_DIR"
+
+curl -fsS \
+  https://dil-website-775877524546.us-central1.run.app/api/health |
+  python3 -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ok"; print("Cloud Run health: PASS")'
+
+(
+  cd "$DEPLOY_DIR"
+
+  firebase deploy --only hosting \
+    --config firebase.next-preview.json \
+    --project "$PROJECT"
+)
+
+curl -fsS https://devinnovations.co.in/ |
+  python3 -c 'import sys; assert "/_next/static/" in sys.stdin.read(); print("New website: PASS")'
+
+curl -fsS https://devinnovations.co.in/api/health |
+  python3 -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ok"; print("Production health: PASS")'
+
+curl -fsS https://devinnovations.co.in/legal/privacy |
+  python3 -c 'import sys; assert "dil-website-v3" in sys.stdin.read(); print("Privacy notice v3: PASS")'
+
+echo "Production restoration: PASS"
+RESTORE
+```
+
+The command uses committed `origin/main` assets/configuration, excludes local uncommitted changes, and removes its temporary deployment directory on exit. Do not use `git restore` or `git clean` to prepare this release. Do not rerun blindly if a verification fails; check the active Hosting release and the intended Cloud Run revision. Keep the previous known-good Hosting release available for rollback.
+
+**Verified 2026-12-07 IST:** the owner restored the public site with this procedure; independent read-only checks then passed for the custom domain, Firebase Hosting alias, direct Cloud Run homepage, JSON health, submission-status availability, privacy notice v3, robots.txt and the canonical sitemap (8/8). No new website image, backend release, real form submissions or test records were required. The earlier legacy-serving regression was confirmed, but the exact initiating release type/account remains to be verified in Firebase Hosting release history.
 
 ### Branded credential tools
 
