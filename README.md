@@ -11,6 +11,8 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 
 **Production release / recovery:** [Safe Hosting-only restoration command](#production-hosting-restoration-nextjs).
 
+**Design candidate (not live):** [Cinematic two-section landing preview](docs/LANDING_PREVIEW.md) — local route `/landing-preview`, existing homepage unchanged.
+
 ## Documentation
 
 | Document | Purpose |
