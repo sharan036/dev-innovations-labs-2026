@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styles from './cinematic-landing.module.css';
 
 const media = {
@@ -14,6 +15,18 @@ const navigation = [
   { label: 'About', href: '#about' },
   { label: 'Contact us', href: '/#contact' },
 ] as const;
+
+function subscribeMotion(notify: () => void) {
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+}
+
+function motionSnapshot() {
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function serverMotionSnapshot() { return false; }
 
 function MotionVideo({ src, active, className }: Readonly<{ src: string; active: boolean; className: string }>) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -48,7 +61,7 @@ function MotionVideo({ src, active, className }: Readonly<{ src: string; active:
 }
 
 function Action({ href, children }: Readonly<{ href: string; children: string }>) {
-  return <a className={styles.action} href={href}>{children}<span aria-hidden="true" className={styles.actionLine}/></a>;
+  return <Link className={styles.action} href={href}>{children}<span aria-hidden="true" className={styles.actionLine}/></Link>;
 }
 
 function Envelope() {
@@ -57,18 +70,11 @@ function Envelope() {
 
 export function CinematicLanding() {
   const [motionChoice, setMotionChoice] = useState<boolean | null>(null);
-  const [systemMotion, setSystemMotion] = useState(false);
+  const systemMotion = useSyncExternalStore(subscribeMotion, motionSnapshot, serverMotionSnapshot);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const motion = motionChoice ?? systemMotion;
 
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setSystemMotion(!preference.matches);
-    sync();
-    preference.addEventListener('change', sync);
-    return () => preference.removeEventListener('change', sync);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -94,22 +100,23 @@ export function CinematicLanding() {
         <MotionVideo src={media.hero} active={motion} className={styles.heroVideo}/>
         <div className={styles.scrim} aria-hidden="true"/>
         <header className={styles.header}>
+          <a className={styles.skip} href="#cinematic-title">Skip to content</a>
           <a href="#home" className={styles.brand} aria-label="Dev Innovations Labs home">
             <Image src="/brand/logo-nav.webp" width={38} height={38} alt="" className={styles.logo} />
             <span>dev innovations<span className={styles.brandSuffix}> labs</span></span>
           </a>
           <nav className={styles.desktopNav} aria-label="Main navigation">
-            {navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
+            {navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
           </nav>
-          <a className={styles.contact} href="/#contact">Contact us <Envelope/></a>
+          <Link className={styles.contact} href="/#contact">Contact us <Envelope/></Link>
           <button ref={menuButton} type="button" className={styles.menuButton} aria-expanded={menuOpen} aria-controls="cinematic-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(open => !open)}>
             <span/><span/><span/>
           </button>
           <nav id="cinematic-menu" className={styles.mobileNav} aria-label="Mobile navigation" hidden={!menuOpen}>
-            {navigation.map(item => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
+            {navigation.map(item => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>)}
           </nav>
         </header>
-        <h1 id="cinematic-title" className={styles.headline}>
+        <h1 id="cinematic-title" className={styles.headline} tabIndex={-1}>
           <span>SCALING</span><span>THE</span><span>PLATFORM</span>
           <span className={styles.indent}>FOR</span><span className={styles.indent}>YOUR</span><span className={styles.indent + ' ' + styles.accent}>BUSINESS</span>
         </h1>
