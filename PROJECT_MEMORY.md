@@ -4,6 +4,10 @@ Last reviewed: 2026-12-04 (IST)
 Current audit: [PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) — last recorded 77.5/100; see current evidence before repeating earlier checks.
 Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
 
+## Design review — 2026-12-09 IST
+
+Owner supplied the Targo-style two-section layout as a new DIL design direction. Implemented isolated development-only `/landing-preview` candidate with DIL logo/copy, Quantico, supplied video URLs, exact cyan/paper styling, responsive menu and motion preferences. Existing homepage, forms, API contracts and deployment settings remain unchanged. Preview not approved for production; review media rights, actual playback, contrast, responsive rendering and feature preservation. See [design review and local verification](docs/LANDING_PREVIEW.md).
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
