@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, type LucideIcon } from 'lucide-react';
-import { services, projects, products, process, contact, navigation } from '@/content/site';
+import { services, projects, products, process as deliverySteps, contact, navigation } from '@/content/site';
 import { Brand } from '@/components/layout/brand';
 import { SubmissionForm } from './submission-form';
 import { InnovationScene } from './innovation-scene';
@@ -12,7 +12,7 @@ const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
   code: Code2, mobile: Smartphone, ai: Sparkles, product: Boxes, cloud: Cloud, web3: Network,
 };
 
-export function Hero() {
+export function Hero({ videoEnabled = false }: Readonly<{ videoEnabled?: boolean }>) {
   return (
     <section className="hero" id="home" aria-labelledby="hero-heading">
       <div className="hero-landscape" aria-hidden="true"/>
@@ -27,7 +27,7 @@ export function Hero() {
           </div>
           <div className="hero-note"><span className="small-square" /> Partnering with startups, growing businesses and enterprises.</div>
         </div>
-        {process.env.NEXT_PUBLIC_DIL_HERO_VIDEO === 'true' ? <HeroMotion /> : <InnovationScene />}
+        {videoEnabled ? <HeroMotion /> : <InnovationScene />}
       </div>
       <div className="shell hero-stripe" aria-label="Core capabilities">
         <span>STRATEGY</span><span className="stripe-divider"/><span>DESIGN</span><span className="stripe-divider"/><span>ENGINEERING</span><span className="stripe-divider"/><span>DELIVERY</span>
@@ -135,7 +135,7 @@ export function Process() {
           <p className="section-description">We work closely with you at every stage, bringing clear goals, thoughtful design and reliable engineering together to realize your vision.</p>
         </div>
         <ol className="process-list">
-          {process.map((step, i) => <li key={step.title}><div className="process-node"><span>{String(i + 1).padStart(2, '0')}</span></div><h3>{step.title}</h3><p>{step.description}</p></li>)}
+          {deliverySteps.map((step, i) => <li key={step.title}><div className="process-node"><span>{String(i + 1).padStart(2, '0')}</span></div><h3>{step.title}</h3><p>{step.description}</p></li>)}
         </ol>
       </div>
     </section>
