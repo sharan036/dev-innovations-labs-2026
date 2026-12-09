@@ -11,6 +11,8 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 
 **Production release / recovery:** [Safe Hosting-only restoration command](#production-hosting-restoration-nextjs).
 
+**Homepage motion candidate:** On the `design/home-hero-motion` branch, run `NEXT_PUBLIC_DIL_HERO_VIDEO=true npm run dev` from `apps/web` to preview the existing homepage with the supplied sphere video replacing only its right-hand illustration. The build-time flag defaults off; the existing scene remains the default. See [verification notes](docs/HERO_MOTION.md).
+
 ## Documentation
 
 | Document | Purpose |
