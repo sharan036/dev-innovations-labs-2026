@@ -1,5 +1,19 @@
 import { test, expect } from '@playwright/test';
 
+test('homepage returns HTTP 200 and selects the configured hero without crashing', async ({ page, request }) => {
+  const response = await request.get('/');
+  expect(response.status()).toBe(200);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  if (process.env.NEXT_PUBLIC_DIL_HERO_VIDEO === 'true') {
+    await expect(page.locator('[data-hero-motion]')).toHaveCount(1);
+  } else {
+    await expect(page.locator('[data-hero-motion]')).toHaveCount(0);
+    await expect(page.locator('.innovation-scene')).toHaveAttribute('data-renderer', 'fallback');
+  }
+});
+
 test.describe('Opt-in homepage sphere video', () => {
   test.skip(process.env.NEXT_PUBLIC_DIL_HERO_VIDEO !== 'true', 'Video candidate is explicitly opt-in');
 
