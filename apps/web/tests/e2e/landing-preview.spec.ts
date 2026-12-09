@@ -27,13 +27,18 @@ test.describe('DIL cinematic landing candidate', () => {
     await expect(page.getByRole('link', { name: 'Learn more' })).toHaveAttribute('href', '/#services');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('video')).toHaveCount(2);
+    for (const video of await page.locator('video').all()) {
+      await expect(video).toHaveAttribute('loop', '');
+      await expect(video).toHaveAttribute('playsinline', '');
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
   });
 
   test('mobile menu supports selection, Escape and no horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(previewPath);
-    const menu = page.getByRole('button', { name: 'Open menu' });
+    const menu = page.locator('button[aria-controls="cinematic-menu"]');
+    await expect(menu).toHaveAccessibleName('Open menu');
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
