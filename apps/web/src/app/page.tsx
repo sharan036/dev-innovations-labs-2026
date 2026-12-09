@@ -14,12 +14,13 @@ const organization = {
 };
 
 export default function Home() {
+  const videoEnabled = process.env.NEXT_PUBLIC_DIL_HERO_VIDEO === 'true';
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData).replace(/</g, '\\u003c') }} />
       <Header />
-      <main id="main-content" tabIndex={-1}><Hero/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
+      <main id="main-content" tabIndex={-1}><Hero videoEnabled={videoEnabled}/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
       <Footer/>
     </>
   );
