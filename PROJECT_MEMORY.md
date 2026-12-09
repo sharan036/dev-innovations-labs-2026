@@ -4,6 +4,10 @@ Last reviewed: 2026-12-04 (IST)
 Current audit: [PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) — last recorded 77.5/100; see current evidence before repeating earlier checks.
 Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
 
+## Homepage motion candidate — 2026-12-09 IST
+
+Owner requested retaining the existing homepage and replacing only its right-side hero motion with the sphere video from the previous Targo-inspired preview. The isolated topic branch adds an opt-in build-time video component and preserves all original sections, themes, APIs and hosting. Existing first-party artwork is the fallback. Media permission, browser playback, layout and release acceptance remain pending; see [hero motion notes](docs/HERO_MOTION.md).
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
