@@ -1,7 +1,12 @@
+import type { Metadata } from 'next';
 import { Header } from '@/components/layout/header';
 import { Hero, Services, Work, Products, Process, About, Contact, Footer } from '@/components/sections/landing';
 import { Hiring } from '@/components/sections/hiring';
 import { site, contact, websiteStructuredData } from '@/content/site';
+
+export const metadata: Metadata = {
+  other: { 'google-adsense-account': 'ca-pub-5438517061877572' },
+};
 
 const organization = {
   '@context': 'https://schema.org',

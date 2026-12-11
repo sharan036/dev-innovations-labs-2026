@@ -34,3 +34,16 @@ test('site-name schema is not duplicated across legal or operational routes', as
     expect(structuredData(await response.text()).filter((schema) => schema['@type'] === 'WebSite'), path).toEqual([]);
   }
 });
+
+test('AdSense verification metadata is present exactly once in the homepage head', async ({ page, request }) => {
+  const response = await request.get('/');
+  expect(response.ok()).toBeTruthy();
+  const head = (await response.text()).match(/<head(?:\s[^>]*)?>[\s\S]*?<\/head>/i)?.[0] ?? '';
+  expect(head).toContain('<meta name="google-adsense-account" content="ca-pub-5438517061877572"');
+  await page.goto('/');
+  const tag = page.locator('head meta[name="google-adsense-account"]');
+  await expect(tag).toHaveCount(1);
+  await expect(tag).toHaveAttribute('content', 'ca-pub-5438517061877572');
+  await page.goto('/legal/privacy');
+  await expect(page.locator('meta[name="google-adsense-account"]')).toHaveCount(0);
+});
