@@ -18,6 +18,11 @@ for (const { width, columns } of [{width:1440,columns:3},{width:768,columns:2},{
     const previous = page.getByRole('link',{name:'Previous process step'});
     const next = page.getByRole('link',{name:'Next process step'});
     await expect(track.locator('article')).toHaveCount(4);
+    await expect(deck.locator('.process-slide-number')).toHaveCount(0);
+    await expect(deck.locator('.process-node svg')).toHaveCount(4);
+    await expect(deck.getByRole('button',{name:'Play process slides'})).toBeDisabled();
+    await expect(deck.locator('.process-slide-status')).toHaveText('Discover');
+    expect(await deck.innerText()).not.toMatch(/\b0[1-4]\b/);
     await expect(deck).toHaveAttribute('data-active-step','1');
     await expect(previous).toHaveAttribute('aria-disabled','true');
     await next.click();
@@ -94,3 +99,60 @@ test('no-JS process links retain access to all steps and original project links'
     await expect(page.getByRole('link',{name:'Visit project: MODRAN'})).toHaveAttribute('href','https://soulbound-flare.vercel.app/');
   }finally{await context.close();}
 });
+
+test('process autoplay advances, loops and pauses during interaction', async ({page}) => {
+  test.setTimeout(65_000);
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const deck=page.locator('.process-slides');
+  await expect(deck).toHaveAttribute('data-autoplay','paused');
+  await deck.scrollIntoViewIfNeeded();
+  await page.mouse.move(0,0);
+  await expect(deck).toHaveAttribute('data-autoplay','playing');
+  for (const step of ['2','3','4','1']) {
+    await expect(deck).toHaveAttribute('data-active-step',step,{timeout:9000});
+  }
+  await deck.hover();
+  await expect(deck).toHaveAttribute('data-autoplay','paused');
+  await deck.getByRole('button',{name:'Pause process slides'}).click();
+  await page.mouse.move(0,0);
+  await page.locator('body').click({position:{x:0,y:0}});
+  await expect(deck.getByRole('button',{name:'Play process slides'})).toBeVisible();
+  await expect(deck).toHaveAttribute('data-autoplay','paused');
+  await deck.getByRole('button',{name:'Play process slides'}).click();
+  await page.mouse.move(0,0);
+  await page.locator('body').click({position:{x:0,y:0}});
+  await deck.scrollIntoViewIfNeeded();
+  await expect(deck).toHaveAttribute('data-autoplay','playing');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(deck).toHaveAttribute('data-autoplay','paused');
+  await expect(deck.getByRole('button',{name:'Play process slides'})).toBeDisabled();
+});
+
+for (const width of [390,768,1440]) {
+  test(`footer retains real links and fits both themes at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/');
+    const footer=page.locator('.dil-footer');
+    await expect(footer.getByRole('heading',{name:'Build what comes next.'})).toBeVisible();
+    await expect(footer.getByRole('link',{name:'Start a project'})).toHaveAttribute('href','#contact');
+    const socials=footer.getByRole('group',{name:'Social links'});
+    for(const [name,href] of [['LinkedIn','https://in.linkedin.com/company/devinnovations-india'],['GitHub','https://github.com/DevInnovationsLabs'],['Instagram','https://www.instagram.com/dev_innovations_labs/']] as const){
+      const link=socials.getByRole('link',{name,exact:true});
+      await expect(link).toHaveAttribute('href',href);
+      await expect(link.locator('svg').first()).toBeVisible();
+    }
+    await expect(footer.getByRole('link',{name:'Verify a certificate'})).toHaveAttribute('href','/verify');
+    await expect(footer.getByRole('link',{name:'Website data-use notice'})).toHaveAttribute('href','/legal/privacy');
+    await expect(footer.getByRole('link',{name:'BeerMug privacy policy'})).toHaveAttribute('href','/privacy-policy');
+    await expect(footer.getByRole('link',{name:'BeerMug terms'})).toHaveAttribute('href','/terms');
+    for(const theme of ['dark','light']){
+      if(theme==='light') await page.getByRole('button',{name:'Light mode'}).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+      expect(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    }
+  });
+}
