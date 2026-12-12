@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { closestStop, sliderStops } from './slider-model';
+import { adjacentStop, closestStop, sliderStops } from './slider-model';
 
-type SliderState = Readonly<{ stops: readonly number[]; active: number; first: number; last: number; total: number }>;
-const initial: SliderState = { stops: [0], active: 0, first: 0, last: 0, total: 0 };
+type SliderState = Readonly<{ stops: readonly number[]; active: number; first: number; last: number; total: number; canPrevious: boolean; canNext: boolean }>;
+const initial: SliderState = { stops: [0], active: 0, first: 0, last: 0, total: 0, canPrevious: false, canNext: false };
 
 export function EditorialSlider({ label, className, children }: Readonly<{ label: string; className: string; children: ReactNode }>) {
   const id = useId();
@@ -28,8 +28,8 @@ export function EditorialSlider({ label, className, children }: Readonly<{ label
       const position = Math.max(0, Math.min(max, node.scrollLeft));
       const visible = cards.map((card, i) => ({ i, start: offsets[i] ?? 0, end: (offsets[i] ?? 0) + card.offsetWidth }))
         .filter(card => card.end > position + 2 && card.start < position + node.clientWidth - 2);
-      const next = { stops, active: closestStop(stops, position), first: (visible[0]?.i ?? 0) + 1, last: (visible.at(-1)?.i ?? 0) + 1, total: cards.length };
-      setState(old => old.active === next.active && old.first === next.first && old.last === next.last && old.total === next.total && old.stops.length === next.stops.length && old.stops.every((offset,i) => Math.abs(offset - (next.stops[i] ?? 0)) < .5) ? old : next);
+      const next = { stops, active: closestStop(stops, position), first: (visible[0]?.i ?? 0) + 1, last: (visible.at(-1)?.i ?? 0) + 1, total: cards.length, canPrevious: adjacentStop(stops, position, -1) !== undefined, canNext: adjacentStop(stops, position, 1) !== undefined };
+      setState(old => old.active === next.active && old.first === next.first && old.last === next.last && old.total === next.total && old.canPrevious === next.canPrevious && old.canNext === next.canNext && old.stops.length === next.stops.length && old.stops.every((offset,i) => Math.abs(offset - (next.stops[i] ?? 0)) < .5) ? old : next);
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(measure); }
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
@@ -52,20 +52,26 @@ export function EditorialSlider({ label, className, children }: Readonly<{ label
     node.scrollTo({ left: offset, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
+  function move(direction: -1 | 1) {
+    const index = adjacentStop(state.stops, track.current?.scrollLeft ?? 0, direction);
+    if (index !== undefined) go(index);
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
-    const index = event.key === 'ArrowRight' ? state.active + 1 : event.key === 'ArrowLeft' ? state.active - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? state.stops.length - 1 : undefined;
-    if (index === undefined) return;
+    if (!['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
     event.preventDefault();
-    go(Math.max(0, Math.min(state.stops.length - 1, index)));
+    if (event.key === 'ArrowRight') move(1);
+    else if (event.key === 'ArrowLeft') move(-1);
+    else go(event.key === 'Home' ? 0 : state.stops.length - 1);
   }
 
   return <div className="dil-slider" aria-label={label} data-slider-ready={state.total > 0}>
     <div className="dil-slider-controls" hidden={state.stops.length <= 1}>
       <p className="dil-slider-range" aria-live="polite" aria-atomic="true">{state.first}–{state.last} <span>/ {state.total}</span></p>
       <div className="dil-slider-buttons">
-        <button type="button" aria-label={`Previous ${label}`} aria-controls={id} aria-disabled={state.active === 0} onClick={() => go(state.active - 1)}><ChevronLeft size={20} aria-hidden="true"/></button>
-        <button type="button" aria-label={`Next ${label}`} aria-controls={id} aria-disabled={state.active === state.stops.length - 1} onClick={() => go(state.active + 1)}><ChevronRight size={20} aria-hidden="true"/></button>
+        <button type="button" aria-label={`Previous ${label}`} aria-controls={id} aria-disabled={!state.canPrevious} onClick={() => move(-1)}><ChevronLeft size={20} aria-hidden="true"/></button>
+        <button type="button" aria-label={`Next ${label}`} aria-controls={id} aria-disabled={!state.canNext} onClick={() => move(1)}><ChevronRight size={20} aria-hidden="true"/></button>
       </div>
     </div>
     <div ref={track} id={id} className={`${className} dil-slider-track`} role="region" aria-label={`${label} slider`} tabIndex={0} onKeyDown={onKeyDown}>
