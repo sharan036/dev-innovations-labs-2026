@@ -26,7 +26,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData).replace(/</g, '\\u003c') }} />
       <Header />
-      <main id="main-content" className="velvet-home" tabIndex={-1}><VelvetHero/><VelvetShowcase/><VelvetServices/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
+      <main id="main-content" className="velvet-home" data-velvet-motion="off" tabIndex={-1}><VelvetHero/><VelvetShowcase/><VelvetServices/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
       <Footer/>
     </>
   );
