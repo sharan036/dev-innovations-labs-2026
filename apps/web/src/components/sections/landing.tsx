@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, type LucideIcon } from 'lucide-react';
+import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, ArrowUpRight, ArrowUp, type LucideIcon } from 'lucide-react';
 import { services, projects, products, contact, navigation } from '@/content/site';
 import { Brand } from '@/components/layout/brand';
 import { SubmissionForm } from './submission-form';
@@ -176,15 +176,59 @@ export function Contact() {
   );
 }
 
+function SocialIcon({ platform }: Readonly<{ platform: 'linkedin' | 'github' | 'instagram' }>) {
+  return <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+    {platform === 'linkedin' ? <path fill="currentColor" d="M5.4 3a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8ZM3.3 9h4.2v12H3.3zM10 9h4v1.7c.6-1.1 1.9-2 3.7-2 3.9 0 4.3 2.5 4.3 5.7V21h-4.2v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H10z"/>
+    : platform === 'github' ? <path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.12c-3.11.68-3.76-1.33-3.76-1.33-.51-1.29-1.24-1.63-1.24-1.63-1.02-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.72 2.61 1.22 3.24.93.1-.73.39-1.23.71-1.51-2.48-.28-5.09-1.24-5.09-5.5 0-1.22.43-2.22 1.15-3-.12-.28-.5-1.41.11-2.94 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.53.23 2.66.11 2.94.71.78 1.14 1.78 1.14 3 0 4.27-2.61 5.22-5.1 5.5.4.34.75 1.02.75 2.07v2.75c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+    : <g fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/></g>}
+  </svg>;
+}
+
 export function Footer() {
+  const socialLinks = [
+    { name: 'LinkedIn', platform: 'linkedin', href: contact.linkedin },
+    { name: 'GitHub', platform: 'github', href: contact.github },
+    { name: 'Instagram', platform: 'instagram', href: contact.instagram },
+  ] as const;
   return (
-    <footer className="site-footer">
-      <div className="shell footer-grid">
-        <div className="footer-brand"><Brand footer/><p>Your technology partner for innovative digital products and meaningful business growth.</p></div>
-        <div><h3>Explore</h3><ul>{navigation.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul></div>
-        <div><h3>Connect</h3><ul><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a href={contact.whatsapp}>WhatsApp</a></li><li><a href="#contact">Start a project</a></li></ul><div className="socials"><a href={contact.linkedin}>LinkedIn</a><a href={contact.github}>GitHub</a><a href={contact.instagram}>Instagram</a></div></div>
+    <footer className="site-footer dil-footer">
+      <div className="shell">
+        <div className="footer-invite">
+          <div>
+            <p className="eyebrow"><span className="small-line"/> LET’S CREATE TOGETHER</p>
+            <h2>Build what comes <span>next.</span></h2>
+            <p>Thoughtful design, reliable technology and a shared vision for your next digital product.</p>
+          </div>
+          <a className="button button-cyan footer-cta" href="#contact">Start a project <ArrowUpRight size={20} aria-hidden="true"/></a>
+        </div>
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Brand footer/>
+            <p>Your technology partner for innovative digital products and meaningful business growth.</p>
+            <div className="socials" role="group" aria-label="Social links">
+              {socialLinks.map(social => <a key={social.platform} href={social.href} className="footer-social"><SocialIcon platform={social.platform}/><span>{social.name}</span><ArrowUpRight className="footer-social-arrow" size={13} aria-hidden="true"/></a>)}
+            </div>
+          </div>
+          <div>
+            <h3>Explore</h3>
+            <ul>{navigation.map(link => <li key={link.href}><a href={link.href}>{link.label}<ArrowUpRight size={13} aria-hidden="true"/></a></li>)}</ul>
+          </div>
+          <div className="footer-connect">
+            <h3>Get in touch</h3>
+            <ul>
+              <li><a href={`mailto:${contact.email}`}><Mail size={17} aria-hidden="true"/><span>{contact.email}</span></a></li>
+              <li><a href={contact.whatsapp}><MessageCircle size={17} aria-hidden="true"/> WhatsApp</a></li>
+            </ul>
+            <h3 className="footer-resources-heading">Resources</h3>
+            <ul><li><Link href="/verify">Verify a certificate <ArrowUpRight size={13} aria-hidden="true"/></Link></li><li><a href="#products">Explore our products <ArrowUpRight size={13} aria-hidden="true"/></a></li></ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span>
+          <div className="footer-legal-links"><a href="/legal/privacy">Website data-use notice</a><a href="/privacy-policy">BeerMug privacy policy</a><a href="/terms">BeerMug terms</a></div>
+          <a className="footer-top" href="#home">Back to top <ArrowUp size={17} aria-hidden="true"/></a>
+        </div>
       </div>
-      <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Dev Innovations Labs. All rights reserved.</span><div className="footer-legal-links"><Link href="/verify">Verify a certificate</Link><a href="/legal/privacy">Website data-use notice</a><a href="/privacy-policy">BeerMug privacy policy</a><a href="/terms">BeerMug terms</a><a href="#home">Back to top</a></div></div>
     </footer>
   );
 }
