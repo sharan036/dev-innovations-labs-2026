@@ -20,8 +20,9 @@ void main(){
 export function createVelvetIconRenderer() {
   const source = document.createElement('canvas');
   source.width = source.height = 256;
-  const gl = source.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, powerPreference: 'low-power' });
-  if (!gl) return undefined;
+  const context = source.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, powerPreference: 'low-power' });
+  if (!context) return undefined;
+  const gl = context;
   const compile = (type: number, code: string) => {
     const shader = gl.createShader(type);
     if (!shader) return null;
@@ -59,25 +60,25 @@ export function createVelvetIconRenderer() {
   gl.viewport(0,0,256,256);
   const xs = [109,690,1280] as const;
   function draw(frame: Frame, targets: readonly HTMLCanvasElement[]) {
-    if (gl!.isContextLost()) return false;
+    if (gl.isContextLost()) return false;
     try {
       for (const [i, video] of [frame.a,frame.b].entries()) {
-        gl!.activeTexture(gl!.TEXTURE0+i);
-        gl!.bindTexture(gl!.TEXTURE_2D,textures[i]!);
-        gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR);
-        gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);
-        gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_S,gl!.CLAMP_TO_EDGE);
-        gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_T,gl!.CLAMP_TO_EDGE);
-        gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,video);
+        gl.activeTexture(gl.TEXTURE0+i);
+        gl.bindTexture(gl.TEXTURE_2D,i === 0 ? textures[0] : textures[1]);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
       }
-      gl!.uniform1f(weight,frame.w);
+      gl.uniform1f(weight,frame.w);
       for (const [i,x] of xs.entries()) {
         const group = targets.filter(canvas => canvas.dataset.velvetCrop === String(i));
         if (!group.length) continue;
         // UNPACK_FLIP_Y means the sheet's top-origin y=282 becomes bottom-origin y=278.
-        gl!.uniform4f(crop,x/1920,278/1080,520/1920,520/1080);
-        gl!.drawArrays(gl!.TRIANGLE_STRIP,0,4);
-        if (gl!.getError() !== gl!.NO_ERROR) return false;
+        gl.uniform4f(crop,x/1920,278/1080,520/1920,520/1080);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        if (gl.getError() !== gl.NO_ERROR) return false;
         for (const canvas of group) {
           const context = canvas.getContext('2d');
           if (!context) continue;
