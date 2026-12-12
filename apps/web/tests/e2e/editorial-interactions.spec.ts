@@ -1,35 +1,44 @@
 import { test, expect } from '@playwright/test';
 
-for (const {width, visible} of [{width:1440,visible:3},{width:768,visible:2},{width:390,visible:1}]) {
-  test(`both carousels paginate correctly at ${width}px`, async ({ page }) => {
+for (const { width, columns } of [{width:1440,columns:3},{width:768,columns:2},{width:390,columns:1}]) {
+  test(`restore services/work grids and slide only the process at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto('/');
-    for (const label of ['services','projects']) {
-      const slider = page.getByRole('region',{name:`${label} slider`});
-      const controls = page.getByRole('group',{name:`${label} pages`});
-      const next = page.getByRole('button',{name:`Next ${label}`});
-      const previous = page.getByRole('button',{name:`Previous ${label}`});
-      const pages = Math.ceil(6/visible);
-      await expect(slider.locator('article')).toHaveCount(6);
-      await expect(controls.getByRole('button')).toHaveCount(pages);
-      await expect(previous).toHaveAttribute('aria-disabled','true');
-      await next.click();
-      await expect(controls.getByRole('button',{name:`Go to ${label} page 2`})).toHaveAttribute('aria-current','true');
-      expect(await slider.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
-      await slider.focus();
-      await page.keyboard.press('End');
-      await expect(next).toHaveAttribute('aria-disabled','true');
-      await expect(controls.getByRole('button',{name:`Go to ${label} page ${pages}`})).toHaveAttribute('aria-current','true');
-      await previous.click();
-      await expect(next).toHaveAttribute('aria-disabled','false');
-      await controls.getByRole('button',{name:`Go to ${label} page 1`}).click();
-      await expect(previous).toHaveAttribute('aria-disabled','true');
-      await expect.poll(()=>slider.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(1);
+    for (const selector of ['#services .services-grid','#work .work-grid']) {
+      const grid = page.locator(selector);
+      await expect(grid.locator('article')).toHaveCount(6);
+      expect(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(columns);
+      expect(await grid.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
     }
+    await expect(page.locator('.dil-slider')).toHaveCount(0);
+    const deck = page.locator('.process-slides');
+    const track = page.getByRole('region',{name:'How we work slides'});
+    const timeline = page.getByRole('list',{name:'Project delivery steps'});
+    const previous = page.getByRole('link',{name:'Previous process step'});
+    const next = page.getByRole('link',{name:'Next process step'});
+    await expect(track.locator('article')).toHaveCount(4);
+    await expect(deck).toHaveAttribute('data-active-step','1');
+    await expect(previous).toHaveAttribute('aria-disabled','true');
+    await next.click();
+    await expect(deck).toHaveAttribute('data-active-step','2');
+    await expect(timeline.getByRole('link',{name:'Design',exact:true})).toHaveAttribute('aria-current','step');
+    await timeline.getByRole('link',{name:'Build & validate',exact:true}).click();
+    await expect(deck).toHaveAttribute('data-active-step','3');
+    await track.focus();
+    await page.keyboard.press('End');
+    await expect(deck).toHaveAttribute('data-active-step','4');
+    await expect(next).toHaveAttribute('aria-disabled','true');
+    await previous.click();
+    await expect(deck).toHaveAttribute('data-active-step','3');
+    await track.focus();
+    await page.keyboard.press('Home');
+    await expect(deck).toHaveAttribute('data-active-step','1');
+    // A native horizontal scroll (as used by touch and trackpad) updates the timeline.
+    await track.evaluate(el => el.scrollTo({left:el.clientWidth*2,behavior:'instant'}));
+    await expect(deck).toHaveAttribute('data-active-step','3');
+    await expect(timeline.getByRole('link',{name:'Build & validate',exact:true})).toHaveAttribute('aria-current','step');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
-    await page.getByRole('link',{name:'Discuss Web development',exact:true}).click();
-    await expect(page).toHaveURL(/#contact$/);
   });
 }
 
@@ -72,15 +81,16 @@ test('remaining section animations trigger only when visible',async({page})=>{
   }
 });
 
-test('no-JS sliders retain all cards, native scrolling and direct links',async({browser,baseURL})=>{
+test('no-JS process links retain access to all steps and original project links',async({browser,baseURL})=>{
   const context=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:390,height:844}});
   try{
     const page=await context.newPage();
     await page.goto('/');
-    const slider=page.getByRole('region',{name:'projects slider'});
-    await expect(slider.locator('article')).toHaveCount(6);
-    expect(await slider.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
-    await expect(page.getByRole('button',{name:'Next projects'})).toBeHidden();
+    const track=page.getByRole('region',{name:'How we work slides'});
+    await expect(track.locator('article')).toHaveCount(4);
+    await page.getByRole('list',{name:'Project delivery steps'}).getByRole('link',{name:'Launch & improve',exact:true}).click();
+    await expect(page).toHaveURL(/#process-slide-4$/);
+    await expect.poll(()=>track.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
     await expect(page.getByRole('link',{name:'Visit project: MODRAN'})).toHaveAttribute('href','https://soulbound-flare.vercel.app/');
   }finally{await context.close();}
 });
