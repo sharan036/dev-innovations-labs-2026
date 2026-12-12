@@ -13,7 +13,7 @@ export function VelvetHero() {
       <div className="velvet-stage">
         <div className="velvet-notch velvet-notch-start" aria-hidden="true"/>
         <div className="velvet-notch velvet-notch-end" aria-hidden="true"/>
-        <div className="velvet-hero-media" data-velvet-hero aria-hidden="true" style={{ backgroundImage: `url("${velvetAssets.heroPoster}")` }}>
+        <div className="velvet-hero-media" data-velvet-hero aria-hidden="true" style={{ backgroundImage: `url("${velvetAssets.heroPoster}"), url("/scene/innovation-core.svg")` }}>
           <video data-velvet-video muted playsInline preload="none" crossOrigin="anonymous" tabIndex={-1}/>
           <video data-velvet-video muted playsInline preload="none" crossOrigin="anonymous" tabIndex={-1}/>
         </div>
