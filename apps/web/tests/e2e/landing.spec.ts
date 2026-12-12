@@ -49,7 +49,8 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       expect(broken).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
       expect(errors).toEqual([]);
-      await expect(page.locator('.innovation-scene')).toHaveAttribute('data-renderer', 'fallback');
+      await expect(page.locator('.velvet-home')).toHaveAttribute('data-velvet-motion', 'off');
+      await expect(page.locator('video[data-velvet-video][src]')).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(`landing-${width}.png`), fullPage: true });
     });
@@ -76,69 +77,3 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
   });
 }
 
-
-test('reduced-motion fallback is interactive, without requiring WebGL', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const scene = page.locator('.innovation-scene');
-  await expect(scene).toHaveAttribute('data-renderer', 'fallback');
-  await expect(scene).toHaveAttribute('data-motion', 'paused');
-  const artwork = page.locator('.scene-fallback-art');
-  await expect(artwork).toHaveAttribute('style', /rotate\(0deg\)/);
-  await page.getByRole('button', { name: 'Rotate illustration right' }).click();
-  await expect(artwork).toHaveAttribute('style', /rotate\(12deg\)/);
-  await page.getByRole('button', { name: 'Rotate illustration left' }).click();
-  await expect(artwork).toHaveAttribute('style', /rotate\(0deg\)/);
-  await page.getByRole('button', { name: 'Play motion' }).click();
-  await expect(scene).toHaveAttribute('data-motion', 'running');
-  await page.getByRole('button', { name: 'Pause motion' }).click();
-  await expect(scene).toHaveAttribute('data-motion', 'paused');
-});
-
-test('3D renderer loads only after play, and gracefully falls back when WebGL is unavailable', async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error' && /shader error|THREE\.WebGLProgram|Module not found|Can't resolve 'three'/i.test(message.text())) errors.push(message.text());
-  });
-  await page.goto('/');
-  const scene = page.locator('.innovation-scene');
-  await expect(scene).toHaveAttribute('data-motion', 'paused');
-  await expect(scene).toHaveAttribute('data-renderer', 'fallback');
-  await expect(scene.locator('canvas')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Play motion' }).click();
-  await expect(scene).toHaveAttribute('data-motion', 'running');
-  const hasWebGL = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2');
-    if (!context) return false;
-    context.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  });
-  if (process.env.PLAYWRIGHT_REQUIRE_WEBGL === '1') expect(hasWebGL).toBeTruthy();
-  if (hasWebGL) {
-    await expect(scene).toHaveAttribute('data-renderer', 'webgl', { timeout: 15000 });
-    await expect(scene.locator('canvas')).toBeVisible();
-  } else {
-    await expect(scene).toHaveAttribute('data-renderer', 'fallback');
-    await expect(scene.locator('.scene-fallback-art')).toBeVisible();
-  }
-  await page.getByRole('button', { name: 'Rotate illustration right' }).click();
-  await page.getByRole('button', { name: 'Pause motion' }).click();
-  await expect(scene).toHaveAttribute('data-motion', 'paused');
-  const toggle = page.getByRole('button', { name: 'Light mode' });
-  if (hasWebGL) await expect(scene).toHaveAttribute('data-palette', 'dark');
-  await toggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(scene).toHaveAttribute('data-motion', 'paused');
-  if (hasWebGL) {
-    await expect(scene).toHaveAttribute('data-palette', 'light');
-    await expect(scene.locator('canvas')).toHaveCount(1);
-  }
-  await toggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  if (hasWebGL) await expect(scene).toHaveAttribute('data-palette', 'dark');
-  expect(errors).toEqual([]);
-  await page.screenshot({ path: testInfo.outputPath('innovation-motion.png') });
-});
