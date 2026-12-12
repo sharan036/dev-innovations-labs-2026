@@ -4,6 +4,10 @@ Last reviewed: 2026-12-04 (IST)
 Current audit: [PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) — last recorded 77.5/100; see current evidence before repeating earlier checks.
 Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
 
+## Editorial motion review — 2026-12-12 IST
+
+Owner supplied MotionSites Lending AI Agents as inspiration for the existing homepage. Topic branch `design/editorial-motion-refresh` retains all eight sections, original 3D interaction, both themes, SEO, AdSense and AdMob configuration. Added original halftone artwork, scoped typography/card/form spacing, finite entrances and one-shot observer with reduced-motion fallback. Public reference description was accessible, not full motion preview/source. No external assets or new dependencies; no production deployment. Build/browser and performance acceptance pending; see apps/web/DESIGN.md.
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
