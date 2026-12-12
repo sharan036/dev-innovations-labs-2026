@@ -28,7 +28,16 @@
     "transitionMs": 200,
     "reduceMotion": true,
     "maximumPixelRatio": 1.5,
-    "targetFrameRate": 30
+    "targetFrameRate": 30,
+    "editorial": {
+      "enterMs": 640,
+      "easing": "cubic-bezier(.22,1,.36,1)",
+      "heroStaggerMs": 60,
+      "cardStaggerMs": 65,
+      "halftoneEnterMs": 1100,
+      "enterTranslatePx": 12,
+      "once": true
+    }
   },
   "lightColors": {
     "ink": "#152D39",
