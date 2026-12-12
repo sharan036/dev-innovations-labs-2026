@@ -24,11 +24,12 @@ export function createLoopPair(videos: readonly [HTMLVideoElement, HTMLVideoElem
     load();
     const a = videos[active];
     const b = videos[active === 0 ? 1 : 0];
-    if (a.error || b.error) { pause(); return undefined; }
+    if (a.error || b.error) { pause(); videos.forEach(video => { video.style.opacity = '0'; }); return undefined; }
     for (const video of videos) if (video.playbackRate !== rate) video.playbackRate = rate;
-    if (a.readyState >= 2 && !a.ended) play(a, now);
+    if (!a.ended) play(a, now);
     if (!fading && (a.currentTime >= end || a.ended)) {
-      if (b.readyState >= 2) { b.currentTime = 0; fading = true; }
+      if (b.readyState >= 1) b.currentTime = 0;
+      fading = true;
     }
     if (fading) play(b, now);
     const w = fading && b.readyState >= 2 ? Math.min(1, b.currentTime / overlap) : 0;
