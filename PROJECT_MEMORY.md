@@ -16,6 +16,10 @@ Owner returned to `design/editorial-motion-refresh` (PR #34) and requested remai
 
 Owner requested rollback of Services and Portfolio sliders on `design/editorial-motion-refresh` (PR #34), retaining the original grids and making only the How we work timeline slide. Restored both grids from the pre-carousel commit; removed retired slider implementation and tests. Added four-step selectable timeline with native detail slides, previous/next, swipe and keyboard navigation. Cursor and remaining section effects preserved. Updated regression coverage; full integrated verification pending (git ls-remote DNS failure). No deployment or main changes.
 
+## Process autoplay and footer polish — 2026-12-12 IST
+
+Owner requested no visible process numbers, auto-next and improved animated footer with social icons. Same editorial PR #34 now uses icon-based steps and six-second viewport-aware autoplay with manual pause/play and reduced-motion protection; Services/Portfolio grids and cursor retained. Footer CTA, grouped links and inline social marks preserve actual URLs and legal/certificate routes. New regression cases added; integrated browser/build acceptance pending. No production changes.
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
