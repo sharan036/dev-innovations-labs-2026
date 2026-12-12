@@ -54,7 +54,10 @@
         "pressScale": 0.75,
         "transitionMs": 180
       },
-      "processIndicatorMs": 300
+      "processIndicatorMs": 300,
+      "processAutoplayMs": 6000,
+      "processVisibleRatio": 0.45,
+      "footerHoverMs": 220
     }
   },
   "lightColors": {
