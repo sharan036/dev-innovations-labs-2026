@@ -14,3 +14,15 @@ export function sliderStops(offsets: readonly number[], pageSize: number, maxScr
 export function closestStop(stops: readonly number[], position: number): number {
   return stops.reduce((best, offset, i) => Math.abs(offset - position) < Math.abs((stops[best] ?? 0) - position) ? i : best, 0);
 }
+
+/** Native swipes may land between page stops; arrows still advance from that position. */
+export function adjacentStop(stops: readonly number[], position: number, direction: -1 | 1): number | undefined {
+  if (direction === 1) {
+    const index = stops.findIndex(stop => stop > position + 2);
+    return index < 0 ? undefined : index;
+  }
+  for (let i = stops.length - 1; i >= 0; i--) {
+    if ((stops[i] ?? 0) < position - 2) return i;
+  }
+  return undefined;
+}
