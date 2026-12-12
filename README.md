@@ -11,6 +11,8 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 
 **Production release / recovery:** [Safe Hosting-only restoration command](#production-hosting-restoration-nextjs).
 
+**Velvet Shield design candidate:** preview the `design/velvet-shield-dil` branch at `/` with the standard `apps/web` dev command. See [design and acceptance notes](apps/web/DESIGN.md#velvet-shield-refresh--proposed-2026-12-12). Production remains unchanged pending review.
+
 ## Documentation
 
 | Document | Purpose |
