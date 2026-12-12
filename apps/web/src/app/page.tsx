@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/layout/header';
-import { Hero, Services, Work, Products, Process, About, Contact, Footer } from '@/components/sections/landing';
+import { Work, Products, Process, About, Contact, Footer } from '@/components/sections/landing';
 import { Hiring } from '@/components/sections/hiring';
+import { VelvetHero, VelvetShowcase, VelvetServices } from '@/components/sections/velvet-landing';
+import './velvet.css';
 import { site, contact, websiteStructuredData } from '@/content/site';
 
 export const metadata: Metadata = {
@@ -24,7 +26,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData).replace(/</g, '\\u003c') }} />
       <Header />
-      <main id="main-content" tabIndex={-1}><Hero/><Services/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
+      <main id="main-content" className="velvet-home" tabIndex={-1}><VelvetHero/><VelvetShowcase/><VelvetServices/><Work/><Products/><Process/><About/><Hiring/><Contact/></main>
       <Footer/>
     </>
   );
