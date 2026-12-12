@@ -16,7 +16,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       const root = page.locator('html');
       // First visits stay dark, even on a light-mode OS.
       await expect(root).toHaveAttribute('data-theme', 'dark');
-      const geometry = () => page.locator('.hero-grid, .hero h1, .hero-stripe, .service, .work-card, .product-art, .process-list, .contact-section').evaluateAll(elements =>
+      const geometry = () => page.locator('.velvet-stage, .velvet-copy h1, .velvet-capabilities, .velvet-card, .work-card, .product-art, .process-list, .contact-section').evaluateAll(elements =>
         elements.map(element => {
           const { x, y, width, height } = element.getBoundingClientRect();
           return [x, y + scrollY, width, height];
@@ -31,10 +31,10 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       await expect(page.getByRole('button', { name: 'Light mode' })).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('#work article')).toHaveCount(6);
       await expect(page.locator('#services article')).toHaveCount(6);
-      await expect(page.locator('.hero-stripe')).toContainText(/STRATEGY.*DESIGN.*ENGINEERING.*DELIVERY/s);
-      await expect(page.locator('.hero-landscape')).toHaveCSS('background-image', /silicon-valley\.svg/);
+      await expect(page.locator('.velvet-capabilities')).toContainText(/STRATEGY.*DESIGN.*ENGINEERING.*DELIVERY/s);
+      await expect(page.locator('.velvet-hero-media')).toHaveCSS('background-image', /images\.higgs\.ai/);
       await expect(page.locator('.hero-wordmark')).toHaveCount(0);
-      await expect(page.locator('.services-grid')).toHaveCSS('grid-template-columns', width > 900 ? /^(\S+\s+){2}\S+$/ : width > 600 ? /^\S+\s+\S+$/ : /^\S+$/);
+      await expect(page.locator('.velvet-services-grid')).toHaveCSS('grid-template-columns', width > 900 ? /^(\S+\s+){2}\S+$/ : width >= 560 ? /^\S+\s+\S+$/ : /^\S+$/);
       const lightGeometry = await geometry();
       expect(lightGeometry).toHaveLength(darkGeometry.length);
       for (let i = 0; i < darkGeometry.length; i++) {
@@ -43,7 +43,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
         }
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
-      await expect(page.locator('.innovation-scene')).toHaveAttribute('data-renderer', 'fallback');
+      await expect(page.locator('.velvet-home')).toHaveAttribute('data-velvet-motion','off');
       const broken = await page.locator('img').evaluateAll(async images => {
         await Promise.all(images.map(element => {
           const img = element as HTMLImageElement;
