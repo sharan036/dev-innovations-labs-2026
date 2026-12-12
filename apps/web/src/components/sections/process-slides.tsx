@@ -75,7 +75,7 @@ export function ProcessSlides() {
             <article id={`process-slide-${index + 1}`} className="process-slide" key={step.title} aria-label={`Step ${index + 1} of ${steps.length}`}>
               <span className="process-slide-number" aria-hidden="true">{stepNumber(index)}</span>
               <div className="process-slide-copy">
-                <p className="eyebrow">STEP {stepNumber(index)} / {stepNumber(lastStep + 0)}</p>
+                <p className="eyebrow">STEP {stepNumber(index)} / {stepNumber(lastStep)}</p>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
               </div>
