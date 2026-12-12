@@ -9,8 +9,8 @@ export function EditorialMotion() {
     if (!root || !('IntersectionObserver' in window)) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const targets = Array.from(root.querySelectorAll<HTMLElement>(
-      '.section-intro, .service, .work-card, .product-copy, .product-art, .process-list li, .about-grid > div, .hiring-copy, .contact-copy'
-    ));
+      '.section-intro, .service, .work-card, .product-copy, .product-art, .process-list li, .about-grid > div:first-child, .about-description, .principles li, .hiring-copy > :is(.eyebrow,h2,.hiring-description,.hiring-note), .hiring-area, .contact-copy, .submission-form .form-heading'
+    )).concat(Array.from(document.querySelectorAll<HTMLElement>('.site-footer .footer-grid > div, .site-footer .footer-bottom')));
     let observer: IntersectionObserver | undefined;
     const connect = () => {
       observer?.disconnect();
@@ -19,6 +19,7 @@ export function EditorialMotion() {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const target = entry.target as HTMLElement;
+          if (target.closest('.dil-slider-track') && entry.intersectionRatio < .12) continue;
           target.dataset.dilEntered = 'true';
           observer?.unobserve(target);
         }
