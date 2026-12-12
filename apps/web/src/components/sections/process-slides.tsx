@@ -137,7 +137,7 @@ export function ProcessSlides() {
         <div className="process-slide-controls">
           <p className="process-slide-status" aria-live={rotating ? 'off' : 'polite'} aria-atomic="true">{steps[active]?.title}</p>
           <div className="process-slide-buttons">
-            <button type="button" className="process-autoplay" aria-label={paused ? 'Play process slides' : 'Pause process slides'} disabled={!allowed} onClick={() => setPaused(value => !value)}>{paused || !allowed ? <Play size={19} aria-hidden="true"/> : <Pause size={19} aria-hidden="true"/>}</button>
+            <button type="button" className="process-autoplay" aria-label={!allowed || paused ? 'Play process slides' : 'Pause process slides'} disabled={!allowed} title={!allowed ? 'Automatic motion is disabled by your reduced-motion preference' : undefined} onClick={() => setPaused(value => !value)}>{paused || !allowed ? <Play size={19} aria-hidden="true"/> : <Pause size={19} aria-hidden="true"/>}</button>
             <a href={`#process-slide-${Math.max(0,active-1)+1}`} aria-label="Previous process step" aria-disabled={active === 0} onClick={event => { event.preventDefault(); go(active - 1); }}><ChevronLeft size={22} aria-hidden="true"/></a>
             <a href={`#process-slide-${Math.min(lastStep,active+1)+1}`} aria-label="Next process step" aria-disabled={active === lastStep} onClick={event => { event.preventDefault(); go(active + 1); }}><ChevronRight size={22} aria-hidden="true"/></a>
           </div>
