@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Code2, Smartphone, Sparkles, Boxes, Cloud, Network, Cat, Mail, MessageCircle, Check, ChevronRight, type LucideIcon } from 'lucide-react';
-import { services, projects, products, process, contact, navigation } from '@/content/site';
+import { services, projects, products, contact, navigation } from '@/content/site';
 import { Brand } from '@/components/layout/brand';
 import { SubmissionForm } from './submission-form';
 import { InnovationScene } from './innovation-scene';
 import { HalftoneArt } from './halftone-art';
-import { EditorialSlider } from './editorial-slider';
+import { ProcessSlides } from './process-slides';
 import { portfolioPlaceholders } from '@/content/portfolio-placeholders';
 
 const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
@@ -45,7 +45,7 @@ export function Services() {
           <div><p className="eyebrow"><span className="small-line"/> WHAT WE DO</p><h2 id="services-heading">Technology that<br/> <span className="accent-text">moves you forward.</span></h2></div>
           <p className="section-description">From vision to launch, our technology services are tailored to your goals, helping you create digital experiences that deliver lasting value.</p>
         </div>
-        <EditorialSlider label="services" className="services-grid">
+        <div className="services-grid">
           {services.map(service => {
             const Icon = icons[service.icon];
             return (
@@ -54,11 +54,10 @@ export function Services() {
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
                 <div className="tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                <a href="#contact" className="text-link service-cta" aria-label={`Discuss ${service.title}`}>Discuss your project <ChevronRight size={17} aria-hidden="true"/></a>
               </article>
             );
           })}
-        </EditorialSlider>
+        </div>
       </div>
     </section>
   );
@@ -73,7 +72,7 @@ export function Work() {
           <div><p className="eyebrow"><span className="small-line"/> SELECTED WORK</p><h2 id="work-heading">Ideas in action.<br/><span className="accent-text">Built for people.</span></h2></div>
           <p className="section-description">Explore how we bring creativity and engineering together across digital experiences, commerce and emerging technology.</p>
         </div>
-        <EditorialSlider label="projects" className="work-grid">
+        <div className="work-grid">
           {projects.map(({ title, category, description, image, alt, url, theme, destination }) => (
             <article key={title} className="work-card">
               <a className={`work-image work-image--${theme}`} href={url} aria-label={`Explore ${title}`}>
@@ -88,7 +87,7 @@ export function Work() {
               </div>
             </article>
           ))}
-        </EditorialSlider>
+        </div>
         <p className="work-caption">HeartFelt and TheROAC feature live-homepage screenshots. Original concept illustrations accompany the other projects.</p>
       </div>
     </section>
@@ -136,9 +135,7 @@ export function Process() {
           <div><p className="eyebrow"><span className="small-line"/> HOW WE WORK</p><h2 id="process-heading">Great ideas become<br/><span className="accent-text">great products.</span></h2></div>
           <p className="section-description">We work closely with you at every stage, bringing clear goals, thoughtful design and reliable engineering together to realize your vision.</p>
         </div>
-        <ol className="process-list">
-          {process.map((step, i) => <li key={step.title}><div className="process-node"><span>{String(i + 1).padStart(2, '0')}</span></div><h3>{step.title}</h3><p>{step.description}</p></li>)}
-        </ol>
+        <ProcessSlides/>
       </div>
     </section>
   );
