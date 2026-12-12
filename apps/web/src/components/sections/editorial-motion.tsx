@@ -10,7 +10,7 @@ export function EditorialMotion() {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const targets = Array.from(root.querySelectorAll<HTMLElement>(
       '.section-intro, .service, .work-card, .product-copy, .product-art, .process-list li, .about-grid > div:first-child, .about-description, .principles li, .hiring-copy > :is(.eyebrow,h2,.hiring-description,.hiring-note), .hiring-area, .contact-copy, .submission-form .form-heading'
-    )).concat(Array.from(document.querySelectorAll<HTMLElement>('.site-footer .footer-grid > div, .site-footer .footer-bottom')));
+    )).concat(Array.from(document.querySelectorAll<HTMLElement>('.dil-footer .footer-invite, .site-footer .footer-grid > div, .site-footer .footer-bottom')));
     let observer: IntersectionObserver | undefined;
     const connect = () => {
       observer?.disconnect();
