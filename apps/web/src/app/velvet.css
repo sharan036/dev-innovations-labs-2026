@@ -154,3 +154,12 @@ body:has(.velvet-home) .desktop-nav { border:1px solid var(--line); border-radiu
   .velvet-home .velvet-marquee-set[aria-hidden='true'] { display:none!important; }
   .velvet-card,.velvet-home .work-card { transition:none; }
 }
+
+.velvet-icon-poster {
+  position:absolute; inset:0; background-size:369.2% auto; background-repeat:no-repeat;
+  mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);
+  pointer-events:none;
+}
+.velvet-card-art:has(canvas[data-live='true']) .velvet-icon-poster,
+.velvet-card:focus-within .velvet-icon-poster { display:none; }
+@media(hover:hover) and (pointer:fine) { .velvet-card:hover .velvet-icon-poster { display:none; } }
