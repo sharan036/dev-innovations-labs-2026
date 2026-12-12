@@ -67,9 +67,9 @@ export function EditorialSlider({ label, className, children }: Readonly<{ label
   }
 
   return <div className="dil-slider" aria-label={label} data-slider-ready={state.total > 0}>
-    <div className="dil-slider-controls" hidden={state.stops.length <= 1}>
-      <p className="dil-slider-range" aria-live="polite" aria-atomic="true">{state.first}–{state.last} <span>/ {state.total}</span></p>
-      <div className="dil-slider-buttons">
+    <div className="dil-slider-controls">
+      <p className="dil-slider-range" aria-live="polite" aria-atomic="true">{state.total ? <>{state.first}–{state.last} <span>/ {state.total}</span></> : "Scroll to explore"}</p>
+      <div className="dil-slider-buttons" hidden={state.stops.length <= 1}>
         <button type="button" aria-label={`Previous ${label}`} aria-controls={id} aria-disabled={!state.canPrevious} onClick={() => move(-1)}><ChevronLeft size={20} aria-hidden="true"/></button>
         <button type="button" aria-label={`Next ${label}`} aria-controls={id} aria-disabled={!state.canNext} onClick={() => move(1)}><ChevronRight size={20} aria-hidden="true"/></button>
       </div>
