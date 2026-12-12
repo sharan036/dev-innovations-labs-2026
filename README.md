@@ -11,6 +11,8 @@ Dev Innovations Labs is a digital product engineering company. This repository c
 
 **Production release / recovery:** [Safe Hosting-only restoration command](#production-hosting-restoration-nextjs).
 
+**Editorial motion refresh (review candidate):** [Design notes](apps/web/DESIGN.md#editorial-motion-refresh--proposed-2026-12-12). Preview the `design/editorial-motion-refresh` branch at `/` using the normal `apps/web` development command. No production changes until approved.
+
 ## Documentation
 
 | Document | Purpose |
