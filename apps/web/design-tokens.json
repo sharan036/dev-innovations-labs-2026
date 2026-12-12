@@ -70,5 +70,30 @@
     "hideTransitionMs": 520,
     "labelRollTransitionMs": 500,
     "menuRevealTransitionMs": 480
+  },
+  "velvet": {
+    "scope": "homepage candidate",
+    "page": "#fcfcfc",
+    "frame": "#100c20",
+    "stage": "#e8e8e8",
+    "ink": "#141123",
+    "lilac": "#a9a5f3",
+    "butter": "#f8ec9e",
+    "muted": "#5d5b66",
+    "soft": "#b7b5c6",
+    "motion": {
+      "seamSeconds": 4,
+      "overlapSeconds": 0.2,
+      "playbackRate": 1.04,
+      "titleMs": 530,
+      "cardMs": 550,
+      "hoverMs": 570,
+      "iconCanvasPx": 256,
+      "iconMaxFps": 24
+    },
+    "layout": {
+      "stackBreakpointPx": 900,
+      "singleColumnBelowPx": 560
+    }
   }
 }
