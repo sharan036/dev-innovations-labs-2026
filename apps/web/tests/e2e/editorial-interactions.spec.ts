@@ -117,12 +117,12 @@ test('process autoplay advances, loops and pauses during interaction', async ({p
   await expect(deck).toHaveAttribute('data-autoplay','paused');
   await deck.getByRole('button',{name:'Pause process slides'}).click();
   await page.mouse.move(0,0);
-  await page.locator('body').click({position:{x:0,y:0}});
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
   await expect(deck.getByRole('button',{name:'Play process slides'})).toBeVisible();
   await expect(deck).toHaveAttribute('data-autoplay','paused');
   await deck.getByRole('button',{name:'Play process slides'}).click();
   await page.mouse.move(0,0);
-  await page.locator('body').click({position:{x:0,y:0}});
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
   await deck.scrollIntoViewIfNeeded();
   await expect(deck).toHaveAttribute('data-autoplay','playing');
   await page.emulateMedia({reducedMotion:'reduce'});
