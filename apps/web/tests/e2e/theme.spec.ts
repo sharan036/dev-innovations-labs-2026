@@ -34,8 +34,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, hei
       await expect(page.locator('.hero-stripe')).toContainText(/STRATEGY.*DESIGN.*ENGINEERING.*DELIVERY/s);
       await expect(page.locator('.hero-landscape')).toHaveCSS('background-image', /silicon-valley\.svg/);
       await expect(page.locator('.hero-wordmark')).toHaveCount(0);
-      await expect(page.locator('.services-grid')).toHaveCSS('--dil-visible', width > 900 ? '3' : width > 600 ? '2' : '1');
-      await expect(page.locator('.services-grid')).toHaveCSS('scroll-snap-type', 'x mandatory');
+      await expect(page.locator('.services-grid')).toHaveCSS('grid-template-columns', width > 900 ? /^(\S+\s+){2}\S+$/ : width > 600 ? /^\S+\s+\S+$/ : /^\S+$/);
       const lightGeometry = await geometry();
       expect(lightGeometry).toHaveLength(darkGeometry.length);
       for (let i = 0; i < darkGeometry.length; i++) {
