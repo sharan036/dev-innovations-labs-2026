@@ -12,6 +12,10 @@ Owner supplied MotionSites Lending AI Agents as inspiration for the existing hom
 
 Owner returned to `design/editorial-motion-refresh` (PR #34) and requested remaining section animations, real sliders and animated cursor. The same branch now has responsive service and portfolio scroll-snap sliders with real page controls, native swipe and keyboard navigation; service inquiry anchors; one-shot section/form-heading/footer effects and a decorative native-cursor halo. Original hero, both themes, all routes/forms and advertising metadata preserved. Slider helper 4/4 tests and isolated strict TypeScript passed on hash-matched files; isolated Chromium responsive fixture passed 1440/768/390px. Full app build and browser suite pending (clone DNS unavailable). No production changes. See apps/web/DESIGN.md.
 
+## Process-only slide correction — 2026-12-12 IST
+
+Owner requested rollback of Services and Portfolio sliders on `design/editorial-motion-refresh` (PR #34), retaining the original grids and making only the How we work timeline slide. Restored both grids from the pre-carousel commit; removed retired slider implementation and tests. Added four-step selectable timeline with native detail slides, previous/next, swipe and keyboard navigation. Cursor and remaining section effects preserved. Updated regression coverage; full integrated verification pending (git ls-remote DNS failure). No deployment or main changes.
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
