@@ -4,6 +4,10 @@ Last reviewed: 2026-12-04 (IST)
 Current audit: [PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) — last recorded 77.5/100; see current evidence before repeating earlier checks.
 Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
 
+## Velvet Shield design review — 2026-12-12 IST
+
+Owner supplied the detailed Nightward/Velvet Shield design brief. Topic branch `design/velvet-shield-dil` starts from the AdSense/AdMob production source; replaces homepage hero and services presentation, adds truthful portfolio marquee and supplied video/poster assets, shared decoder pairs and one keyed WebGL icon renderer. Preserves actual DIL content, all eight sections, navigation, forms, legal/operational routes and ad verification metadata. Native scroll and accessible responsive adaptations replace external Lenis and rigid absolute sizing. Two loop unit tests and isolated strict TypeScript checks passed on hash-verified helper copies; full build/browser/media rights/performance remain pending. No production deployment. See apps/web/DESIGN.md.
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
