@@ -93,8 +93,8 @@ for (const width of [1440, 768, 390]) {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    // The renderer is opt-in; verify the header with the lightweight initial state.
-    await expect(page.locator('.innovation-scene')).toHaveAttribute('data-motion', 'paused');
+    // The header remains independent of decorative video playback.
+    await expect(page.locator('.velvet-stage')).toBeVisible();
     const header = page.locator('.site-header');
     await page.evaluate(() => window.scrollTo({ top: 64, behavior: 'instant' }));
     await expect(header).toHaveAttribute('data-elevated', 'true');
