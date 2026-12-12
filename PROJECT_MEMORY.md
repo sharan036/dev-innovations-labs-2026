@@ -4,6 +4,22 @@ Last reviewed: 2026-12-04 (IST)
 Current audit: [PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) — last recorded 77.5/100; see current evidence before repeating earlier checks.
 Scope: Company website and its related web workflows. This is a living engineering handoff, not a claim that every feature is production-ready.
 
+## Editorial motion review — 2026-12-12 IST
+
+Owner supplied MotionSites Lending AI Agents as inspiration for the existing homepage. Topic branch `design/editorial-motion-refresh` retains all eight sections, original 3D interaction, both themes, SEO, AdSense and AdMob configuration. Added original halftone artwork, scoped typography/card/form spacing, finite entrances and one-shot observer with reduced-motion fallback. Public reference description was accessible, not full motion preview/source. No external assets or new dependencies; no production deployment. Build/browser and performance acceptance pending; see apps/web/DESIGN.md.
+
+## Editorial interactions extension — 2026-12-12 IST
+
+Owner returned to `design/editorial-motion-refresh` (PR #34) and requested remaining section animations, real sliders and animated cursor. The same branch now has responsive service and portfolio scroll-snap sliders with real page controls, native swipe and keyboard navigation; service inquiry anchors; one-shot section/form-heading/footer effects and a decorative native-cursor halo. Original hero, both themes, all routes/forms and advertising metadata preserved. Slider helper 4/4 tests and isolated strict TypeScript passed on hash-matched files; isolated Chromium responsive fixture passed 1440/768/390px. Full app build and browser suite pending (clone DNS unavailable). No production changes. See apps/web/DESIGN.md.
+
+## Process-only slide correction — 2026-12-12 IST
+
+Owner requested rollback of Services and Portfolio sliders on `design/editorial-motion-refresh` (PR #34), retaining the original grids and making only the How we work timeline slide. Restored both grids from the pre-carousel commit; removed retired slider implementation and tests. Added four-step selectable timeline with native detail slides, previous/next, swipe and keyboard navigation. Cursor and remaining section effects preserved. Updated regression coverage; full integrated verification pending (git ls-remote DNS failure). No deployment or main changes.
+
+## Process autoplay and footer polish — 2026-12-12 IST
+
+Owner requested no visible process numbers, auto-next and improved animated footer with social icons. Same editorial PR #34 now uses icon-based steps and six-second viewport-aware autoplay with manual pause/play and reduced-motion protection; Services/Portfolio grids and cursor retained. Footer CTA, grouped links and inline social marks preserve actual URLs and legal/certificate routes. New regression cases added; integrated browser/build acceptance pending. No production changes.
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
