@@ -23,12 +23,10 @@
     "mobileBreakpointPx": 600,
     "navBreakpointPx": 900,
     "radiusPx": 14,
-    "editorialSlider": {
-      "desktopVisible": 3,
-      "tabletVisible": 2,
-      "mobileVisible": 1,
-      "controlPx": 46,
-      "dotTargetPx": 44
+    "processSlides": {
+      "steps": 4,
+      "visible": 1,
+      "controlPx": 46
     }
   },
   "motion": {
@@ -44,7 +42,6 @@
       "halftoneEnterMs": 1100,
       "enterTranslatePx": 12,
       "once": true,
-      "processLineMs": 750,
       "processNodeMs": 550,
       "puzzleMs": 850,
       "catMs": 650,
@@ -56,7 +53,8 @@
         "hoverScale": 1.55,
         "pressScale": 0.75,
         "transitionMs": 180
-      }
+      },
+      "processIndicatorMs": 300
     }
   },
   "lightColors": {
