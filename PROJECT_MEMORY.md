@@ -8,6 +8,10 @@ Scope: Company website and its related web workflows. This is a living engineeri
 
 Owner supplied MotionSites Lending AI Agents as inspiration for the existing homepage. Topic branch `design/editorial-motion-refresh` retains all eight sections, original 3D interaction, both themes, SEO, AdSense and AdMob configuration. Added original halftone artwork, scoped typography/card/form spacing, finite entrances and one-shot observer with reduced-motion fallback. Public reference description was accessible, not full motion preview/source. No external assets or new dependencies; no production deployment. Build/browser and performance acceptance pending; see apps/web/DESIGN.md.
 
+## Editorial interactions extension — 2026-12-12 IST
+
+Owner returned to `design/editorial-motion-refresh` (PR #34) and requested remaining section animations, real sliders and animated cursor. The same branch now has responsive service and portfolio scroll-snap sliders with real page controls, native swipe and keyboard navigation; service inquiry anchors; one-shot section/form-heading/footer effects and a decorative native-cursor halo. Original hero, both themes, all routes/forms and advertising metadata preserved. Slider helper 4/4 tests and isolated strict TypeScript passed on hash-matched files; isolated Chromium responsive fixture passed 1440/768/390px. Full app build and browser suite pending (clone DNS unavailable). No production changes. See apps/web/DESIGN.md.
+
 ## 1. Project identity and baseline
 
 - Brand: **Dev Innovations Labs** (DIL).
