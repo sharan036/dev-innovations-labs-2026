@@ -36,8 +36,8 @@ for (const width of [390, 768, 1440]) {
   });
 }
 
-test('server-rendered content remains visible without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' });
+test('server-rendered content remains visible without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
     await page.goto('/');
