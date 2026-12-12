@@ -19,7 +19,6 @@ export function EditorialMotion() {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const target = entry.target as HTMLElement;
-          if (target.closest('.dil-slider-track') && entry.intersectionRatio < .12) continue;
           target.dataset.dilEntered = 'true';
           observer?.unobserve(target);
         }
