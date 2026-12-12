@@ -22,7 +22,14 @@
     "maxWidthPx": 1280,
     "mobileBreakpointPx": 600,
     "navBreakpointPx": 900,
-    "radiusPx": 14
+    "radiusPx": 14,
+    "editorialSlider": {
+      "desktopVisible": 3,
+      "tabletVisible": 2,
+      "mobileVisible": 1,
+      "controlPx": 46,
+      "dotTargetPx": 44
+    }
   },
   "motion": {
     "transitionMs": 200,
@@ -36,7 +43,20 @@
       "cardStaggerMs": 65,
       "halftoneEnterMs": 1100,
       "enterTranslatePx": 12,
-      "once": true
+      "once": true,
+      "processLineMs": 750,
+      "processNodeMs": 550,
+      "puzzleMs": 850,
+      "catMs": 650,
+      "formHeadingMs": 500,
+      "principleStaggerMs": 80,
+      "cursor": {
+        "diameterPx": 30,
+        "followFactor": 0.28,
+        "hoverScale": 1.55,
+        "pressScale": 0.75,
+        "transitionMs": 180
+      }
     }
   },
   "lightColors": {
