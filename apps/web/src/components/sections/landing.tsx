@@ -5,6 +5,7 @@ import { services, projects, products, process, contact, navigation } from '@/co
 import { Brand } from '@/components/layout/brand';
 import { SubmissionForm } from './submission-form';
 import { InnovationScene } from './innovation-scene';
+import { HalftoneArt } from './halftone-art';
 import { portfolioPlaceholders } from '@/content/portfolio-placeholders';
 
 const icons: Readonly<Record<(typeof services)[number]['icon'], LucideIcon>> = {
@@ -26,7 +27,7 @@ export function Hero() {
           </div>
           <div className="hero-note"><span className="small-square" /> Partnering with startups, growing businesses and enterprises.</div>
         </div>
-        <InnovationScene />
+        <div className="hero-visual"><HalftoneArt/><InnovationScene /></div>
       </div>
       <div className="shell hero-stripe" aria-label="Core capabilities">
         <span>STRATEGY</span><span className="stripe-divider"/><span>DESIGN</span><span className="stripe-divider"/><span>ENGINEERING</span><span className="stripe-divider"/><span>DELIVERY</span>
