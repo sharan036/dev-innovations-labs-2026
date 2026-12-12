@@ -140,13 +140,13 @@
 }
 .dil-editorial .process-step-nav li::before {
   content:''; position:absolute; top:23px; left:0; right:0;
-  height:1px; background:var(--line); pointer-events:none;
+  height:1px; background:var(--line); pointer-events:none; transition:background .3s ease;
 }
 .dil-editorial .process-step-nav li:last-child::before { right:0; }
 .dil-editorial .process-step-nav li[data-step-state='passed']::before { background:var(--cyan); }
 .dil-editorial .process-step-link { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:14px; min-height:80px; width:100%; }
 :root .dil-editorial .process-list.process-step-nav li .process-node {
-  margin:0; width:46px; height:46px; flex-shrink:0;
+  position:relative; left:auto; top:auto; margin:0; width:46px; height:46px; flex-shrink:0;
   background:var(--surface); color:var(--muted); border:1px solid var(--line);
   box-shadow:0 0 0 6px var(--surface);
   transition:background .3s ease,color .3s ease,border-color .3s ease;
@@ -190,5 +190,5 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .dil-editorial .process-slide-track { scroll-behavior:auto; }
-  .dil-editorial .process-slide-buttons a,.dil-editorial .form-field :is(input,select,textarea) { transition:none; }
+  .dil-editorial .process-step-nav li::before,.dil-editorial .process-slide-buttons a,.dil-editorial .form-field :is(input,select,textarea) { transition:none; }
 }
