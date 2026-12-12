@@ -38,6 +38,9 @@ export function EditorialCursor() {
     }
     function down(event: PointerEvent) { if (shown && node && event.pointerType === 'mouse') node.dataset.pressed = 'true'; }
     function up() { if (node) node.dataset.pressed = 'false'; }
+    function focus(event: FocusEvent) {
+      if (event.target instanceof Element && event.target.matches(':focus-visible, input, textarea, select, [contenteditable="true"]')) hide();
+    }
     function out(event: PointerEvent) { if (!event.relatedTarget) hide(); }
     document.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerdown', down, { passive: true });
@@ -45,7 +48,7 @@ export function EditorialCursor() {
     document.addEventListener('pointercancel', hide);
     document.addEventListener('pointerout', out);
     document.addEventListener('keydown', hide);
-    document.addEventListener('focusin', hide);
+    document.addEventListener('focusin', focus);
     document.addEventListener('visibilitychange', hide);
     window.addEventListener('blur', hide);
     media.addEventListener('change', hide);
@@ -57,7 +60,7 @@ export function EditorialCursor() {
       document.removeEventListener('pointercancel', hide);
       document.removeEventListener('pointerout', out);
       document.removeEventListener('keydown', hide);
-      document.removeEventListener('focusin', hide);
+      document.removeEventListener('focusin', focus);
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('blur', hide);
       media.removeEventListener('change', hide);
