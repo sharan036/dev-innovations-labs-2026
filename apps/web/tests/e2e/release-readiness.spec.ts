@@ -18,9 +18,10 @@ test('keyboard skip link moves focus to the main content', async ({ page }) => {
 });
 
 test('initial rendering and brand assets are lightweight', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.innovation-scene canvas')).toHaveCount(0);
-  await expect(page.locator('.innovation-scene')).toHaveAttribute('data-motion','paused');
+  await expect(page.locator('video[data-velvet-video][src]')).toHaveCount(0);
+  await expect(page.locator('.velvet-home')).toHaveAttribute('data-velvet-motion','off');
   const asset = await request.get('/brand/logo-nav.webp');
   expect(asset.ok()).toBeTruthy();
   expect((await asset.body()).length).toBeLessThan(25000);
@@ -35,25 +36,14 @@ test('non-indexable operational routes stay excluded from the sitemap', async ({
   }
 });
 
-test('lazy 3D offers a loading skeleton without covering the landing content', async ({ page }) => {
+test('media failure leaves the homepage content usable', async ({ page }) => {
+  await page.route('https://d8j0ntlcm91z4.cloudfront.net/**', route => route.abort());
+  await page.route('https://images.higgs.ai/**', route => route.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  // Hold subsequent script requests so the loading UI can be checked reliably.
-  let release!: () => void;
-  const barrier = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/_next/static/chunks/*.js', async route => {
-    await barrier;
-    await route.continue();
-  });
-  try {
-    await page.getByRole('button', { name: 'Play motion' }).click();
-    await expect(page.locator('.scene-loading')).toContainText('Loading 3D illustration');
-    await expect(page.locator('.scene-loading .loading-skeleton')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('.scene-fallback-art')).toBeVisible();
-  } finally { release(); }
+  await expect(page.locator('.velvet-stage')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore our work' })).toHaveAttribute('href', '#work');
+  await expect(page.locator('.velvet-card').first().locator('.velvet-static-icon')).toBeVisible();
 });
 
 test('server-side form validation focuses the first invalid field', async ({ page }) => {
