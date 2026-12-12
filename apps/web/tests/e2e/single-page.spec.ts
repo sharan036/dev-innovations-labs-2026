@@ -29,7 +29,7 @@ test('the homepage is the single marketing page and retains its six service card
   const html = await response.text();
   expect(html).toContain('id="services"');
   for (const id of ['work', 'products', 'process', 'about', 'hiring', 'contact']) expect(html).toContain(`id="${id}"`);
-  expect(html.match(/<article class="service">/g)).toHaveLength(6);
+  expect(html.match(/<article class="velvet-card"[^>]*>/g)).toHaveLength(6);
   expect(html).not.toContain('href="/services/');
   expect(html).not.toContain('href="/services"');
   expect(html).toContain('href="#services"');
